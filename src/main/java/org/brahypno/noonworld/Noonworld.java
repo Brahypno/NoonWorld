@@ -9,8 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -27,7 +29,7 @@ import static net.minecraft.commands.Commands.literal;
 public class Noonworld {
     public static final String MODID = "noonworld";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "1", "1"::equals, "1"::equals);
+            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "2", "2"::equals, "2"::equals);
 
     public Noonworld() {
         CHANNEL.messageBuilder(CompoundTag.class, 0, NetworkDirection.PLAY_TO_CLIENT)
@@ -36,6 +38,25 @@ public class Noonworld {
                 .consumerMainThread((tag, context) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                         () -> () -> AspectScreen.receive(tag)))
                 .add();
+        CHANNEL.messageBuilder(RecipeAspects.Table.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RecipeAspects.Table::write)
+                .decoder(RecipeAspects.Table::read)
+                .consumerMainThread((table, context) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                        () -> () -> AspectScreen.receiveRecipes(table)))
+                .add();
+    }
+
+    @SubscribeEvent
+    public static void starting(ServerAboutToStartEvent event) {
+        RecipeAspects.rebuild(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void reload(OnDatapackSyncEvent event) {
+        // Forge also fires this event per login. Send only after the player has joined.
+        if (event.getPlayer() != null) return;
+        RecipeAspects.rebuild(event.getPlayerList().getServer());
+        CHANNEL.send(PacketDistributor.ALL.noArg(), RecipeAspects.snapshot());
     }
 
     static void sync(ServerPlayer player) {
@@ -44,7 +65,10 @@ public class Noonworld {
 
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), RecipeAspects.snapshot());
+            sync(player);
+        }
     }
 
     @SubscribeEvent
@@ -75,6 +99,22 @@ public class Noonworld {
                     })));
         }
         event.getDispatcher().register(literal(MODID).requires(source -> source.hasPermission(2))
-                .then(literal("set").then(target)));
+                .then(literal("set").then(target))
+                .then(literal("get").then(argument("target", EntityArgument.entity()).executes(ctx -> {
+                    if (!(EntityArgument.getEntity(ctx, "target") instanceof LivingEntity living)) {
+                        ctx.getSource().sendFailure(Component.translatable("argument.entity.notfound.entity"));
+                        return 0;
+                    }
+                    var text = living.getDisplayName().copy();
+                    var gear = Aspects.equipped(living);
+                    for (Aspect aspect : Aspect.values()) {
+                        int base = Aspects.innate(living, aspect);
+                        long extra = gear.getOrDefault(aspect, 0L);
+                        if (base + extra > 0) text.append("  ").append(aspect.label())
+                                .append(" " + (base + extra) + " (" + base + " + " + extra + ")");
+                    }
+                    ctx.getSource().sendSuccess(() -> text, false);
+                    return 1;
+                }))));
     }
 }

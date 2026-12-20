@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:chorus_flower",
+    "minecraft:chorus_fruit",
+    "minecraft:chorus_plant",
+    "minecraft:enchanting_table",
+    "minecraft:enderman_spawn_egg",
+    "minecraft:recovery_compass",
+    "minecraft:totem_of_undying"
+  ]
+}

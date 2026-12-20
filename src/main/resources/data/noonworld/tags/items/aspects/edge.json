@@ -1,6 +1,33 @@
 {
   "replace": false,
   "values": [
-    "#minecraft:swords"
+    "#forge:gunpowder",
+    "#forge:shears",
+    "#minecraft:arrows",
+    "#minecraft:swords",
+    "minecraft:bee_spawn_egg",
+    "minecraft:cactus",
+    "minecraft:cave_spider_spawn_egg",
+    "minecraft:evoker_spawn_egg",
+    "minecraft:flint",
+    "minecraft:frog_spawn_egg",
+    "minecraft:goat_spawn_egg",
+    "minecraft:hoglin_spawn_egg",
+    "minecraft:piglin_spawn_egg",
+    "minecraft:pillager_spawn_egg",
+    "minecraft:polar_bear_spawn_egg",
+    "minecraft:pufferfish_spawn_egg",
+    "minecraft:rose_bush",
+    "minecraft:skeleton_spawn_egg",
+    "minecraft:spider_spawn_egg",
+    "minecraft:stray_spawn_egg",
+    "minecraft:target",
+    "minecraft:vex_spawn_egg",
+    "minecraft:vindicator_spawn_egg",
+    "minecraft:witch_spawn_egg",
+    "minecraft:wither_skeleton_spawn_egg",
+    "minecraft:wolf_spawn_egg",
+    "minecraft:zoglin_spawn_egg",
+    "minecraft:zombified_piglin_spawn_egg"
   ]
 }

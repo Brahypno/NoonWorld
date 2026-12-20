@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:raiders",
+    "minecraft:goat",
+    "minecraft:piglin",
+    "minecraft:vex",
+    "minecraft:wolf",
+    "minecraft:zombified_piglin"
+  ]
+}

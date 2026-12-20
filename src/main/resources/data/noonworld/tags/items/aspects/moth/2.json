@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:slimeballs",
+    "minecraft:brewing_stand",
+    "minecraft:dragon_breath",
+    "minecraft:evoker_spawn_egg",
+    "minecraft:fermented_spider_eye",
+    "minecraft:loom",
+    "minecraft:popped_chorus_fruit",
+    "minecraft:slime_block",
+    "minecraft:witch_spawn_egg"
+  ]
+}

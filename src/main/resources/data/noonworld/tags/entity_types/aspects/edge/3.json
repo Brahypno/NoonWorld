@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:hoglin",
+    "minecraft:polar_bear",
+    "minecraft:vindicator",
+    "minecraft:wither_skeleton",
+    "minecraft:zoglin"
+  ]
+}

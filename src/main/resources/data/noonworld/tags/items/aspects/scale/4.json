@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:gems/diamond",
+    "#forge:obsidian",
+    "#forge:storage_blocks/diamond",
+    "minecraft:ancient_debris",
+    "minecraft:crying_obsidian",
+    "minecraft:diamond_boots",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_horse_armor",
+    "minecraft:diamond_leggings",
+    "minecraft:ender_dragon_spawn_egg"
+  ]
+}

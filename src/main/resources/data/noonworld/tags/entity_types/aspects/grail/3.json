@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:giant",
+    "minecraft:hoglin",
+    "minecraft:pig",
+    "minecraft:piglin",
+    "minecraft:piglin_brute"
+  ]
+}

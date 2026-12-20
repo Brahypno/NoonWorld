@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bee_spawn_egg",
+    "minecraft:frog_spawn_egg",
+    "minecraft:mooshroom_spawn_egg",
+    "minecraft:ocelot_spawn_egg",
+    "minecraft:panda_spawn_egg"
+  ]
+}

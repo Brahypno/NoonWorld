@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cat",
+    "minecraft:cave_spider",
+    "minecraft:creeper",
+    "minecraft:endermite",
+    "minecraft:mooshroom",
+    "minecraft:ocelot",
+    "minecraft:parrot",
+    "minecraft:silverfish",
+    "minecraft:spider",
+    "minecraft:vex"
+  ]
+}

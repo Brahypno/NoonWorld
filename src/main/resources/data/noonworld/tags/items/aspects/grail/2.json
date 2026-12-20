@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:gems/emerald",
+    "#forge:storage_blocks/emerald",
+    "minecraft:golden_apple"
+  ]
+}

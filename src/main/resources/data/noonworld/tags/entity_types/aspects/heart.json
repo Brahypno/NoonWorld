@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:armor_stand",
+    "minecraft:donkey",
+    "minecraft:llama",
+    "minecraft:mule",
+    "minecraft:pig",
+    "minecraft:rabbit",
+    "minecraft:snow_golem"
+  ]
+}

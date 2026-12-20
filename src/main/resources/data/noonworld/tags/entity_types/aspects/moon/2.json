@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:axolotl",
+    "minecraft:bat",
+    "minecraft:cat",
+    "minecraft:drowned",
+    "minecraft:glow_squid",
+    "minecraft:phantom",
+    "minecraft:squid",
+    "minecraft:turtle"
+  ]
+}

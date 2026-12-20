@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:dolphin",
+    "minecraft:enderman",
+    "minecraft:sniffer",
+    "minecraft:strider",
+    "minecraft:zombie_horse"
+  ]
+}

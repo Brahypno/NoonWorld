@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:boats",
+    "minecraft:cartography_table",
+    "minecraft:filled_map",
+    "minecraft:spyglass",
+    "minecraft:trader_llama_spawn_egg",
+    "minecraft:wandering_trader_spawn_egg"
+  ]
+}

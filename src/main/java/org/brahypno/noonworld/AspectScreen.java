@@ -46,6 +46,11 @@ public final class AspectScreen extends Screen {
         this.parent = parent;
     }
 
+    static void receiveRecipes(RecipeAspects.Table table) {
+        // An integrated server already owns the cache in this process.
+        if (!Minecraft.getInstance().hasSingleplayerServer()) RecipeAspects.install(table);
+    }
+
     static void receive(CompoundTag values) {
         var player = Minecraft.getInstance().player;
         if (player != null && values != null) Aspects.store(player, values);

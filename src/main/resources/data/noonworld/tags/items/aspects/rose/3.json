@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ender_dragon_spawn_egg",
+    "minecraft:ender_eye",
+    "minecraft:lodestone"
+  ]
+}

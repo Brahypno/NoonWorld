@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:gems/amethyst",
+    "#forge:tools/tridents",
+    "minecraft:amethyst_cluster",
+    "minecraft:clock",
+    "minecraft:disc_fragment_5",
+    "minecraft:echo_shard",
+    "minecraft:heart_of_the_sea",
+    "minecraft:large_amethyst_bud",
+    "minecraft:lightning_rod",
+    "minecraft:medium_amethyst_bud",
+    "minecraft:note_block",
+    "minecraft:small_amethyst_bud"
+  ]
+}

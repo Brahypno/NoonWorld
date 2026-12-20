@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:packed_ice",
+    "minecraft:powder_snow_bucket",
+    "minecraft:sculk",
+    "minecraft:sculk_vein",
+    "minecraft:spawner",
+    "minecraft:stray_spawn_egg",
+    "minecraft:wither_skeleton_spawn_egg"
+  ]
+}

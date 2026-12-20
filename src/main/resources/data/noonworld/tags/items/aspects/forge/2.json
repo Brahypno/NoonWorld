@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:gunpowder",
+    "#forge:ingots/iron",
+    "#forge:nuggets/iron",
+    "#forge:storage_blocks/iron",
+    "#forge:storage_blocks/redstone",
+    "minecraft:blaze_powder",
+    "minecraft:blaze_spawn_egg",
+    "minecraft:brewing_stand",
+    "minecraft:campfire",
+    "minecraft:fire_charge",
+    "minecraft:furnace",
+    "minecraft:iron_golem_spawn_egg",
+    "minecraft:magma_block",
+    "minecraft:magma_cream",
+    "minecraft:netherite_boots",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_leggings",
+    "minecraft:smoker",
+    "minecraft:soul_campfire",
+    "minecraft:wither_spawn_egg"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ancient_debris",
+    "minecraft:cauldron",
+    "minecraft:lava_bucket",
+    "minecraft:smithing_table",
+    "minecraft:tnt"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:end_portal_frame",
+    "minecraft:ender_dragon_spawn_egg",
+    "minecraft:ender_eye",
+    "minecraft:respawn_anchor"
+  ]
+}

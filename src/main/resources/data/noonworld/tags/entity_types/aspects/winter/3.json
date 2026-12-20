@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:skeletons",
+    "minecraft:ghast",
+    "minecraft:phantom",
+    "minecraft:polar_bear",
+    "minecraft:skeleton_horse",
+    "minecraft:snow_golem",
+    "minecraft:zoglin"
+  ]
+}

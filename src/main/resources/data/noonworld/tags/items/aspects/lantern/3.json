@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:bookshelves",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:enchanted_book",
+    "minecraft:end_crystal",
+    "minecraft:ochre_froglight",
+    "minecraft:pearlescent_froglight",
+    "minecraft:sea_lantern",
+    "minecraft:shroomlight",
+    "minecraft:spyglass",
+    "minecraft:verdant_froglight"
+  ]
+}

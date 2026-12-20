@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cod",
+    "minecraft:fox",
+    "minecraft:frog",
+    "minecraft:pufferfish",
+    "minecraft:salmon",
+    "minecraft:tadpole",
+    "minecraft:tropical_fish"
+  ]
+}

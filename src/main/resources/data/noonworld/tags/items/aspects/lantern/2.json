@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:gems/diamond",
+    "#forge:gems/lapis",
+    "#forge:storage_blocks/diamond",
+    "#forge:storage_blocks/lapis",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:end_rod",
+    "minecraft:ender_eye",
+    "minecraft:experience_bottle",
+    "minecraft:glow_ink_sac",
+    "minecraft:glow_item_frame",
+    "minecraft:glowstone",
+    "minecraft:jack_o_lantern",
+    "minecraft:lantern",
+    "minecraft:lectern",
+    "minecraft:redstone_lamp",
+    "minecraft:soul_lantern",
+    "minecraft:spectral_arrow",
+    "minecraft:torchflower",
+    "minecraft:written_book"
+  ]
+}

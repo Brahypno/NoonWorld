@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:nether_stars",
+    "minecraft:blast_furnace",
+    "minecraft:netherite_upgrade_smithing_template"
+  ]
+}

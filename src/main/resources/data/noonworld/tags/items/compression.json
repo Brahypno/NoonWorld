@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:storage_blocks",
+    "minecraft:amethyst_block",
+    "minecraft:bamboo_block",
+    "minecraft:bone_block",
+    "minecraft:clay",
+    "minecraft:dried_kelp_block",
+    "minecraft:glowstone",
+    "minecraft:hay_block",
+    "minecraft:honey_block",
+    "minecraft:honeycomb_block",
+    "minecraft:magma_block",
+    "minecraft:melon",
+    "minecraft:nether_wart_block",
+    "minecraft:quartz_block",
+    "minecraft:slime_block",
+    "minecraft:snow_block"
+  ]
+}

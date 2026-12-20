@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:axolotl_bucket",
+    "minecraft:diamond_boots",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_horse_armor",
+    "minecraft:diamond_leggings"
+  ]
+}

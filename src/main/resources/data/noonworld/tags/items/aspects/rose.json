@@ -1,6 +1,32 @@
 {
   "replace": false,
   "values": [
-    "minecraft:compass"
+    "#forge:gems/emerald",
+    "#forge:storage_blocks/emerald",
+    "#forge:tools/fishing_rods",
+    "#minecraft:compasses",
+    "#minecraft:hanging_signs",
+    "#minecraft:rails",
+    "#minecraft:signs",
+    "minecraft:allay_spawn_egg",
+    "minecraft:brush",
+    "minecraft:camel_spawn_egg",
+    "minecraft:dolphin_spawn_egg",
+    "minecraft:donkey_spawn_egg",
+    "minecraft:enderman_spawn_egg",
+    "minecraft:horse_spawn_egg",
+    "minecraft:ladder",
+    "minecraft:lead",
+    "minecraft:llama_spawn_egg",
+    "minecraft:map",
+    "minecraft:minecart",
+    "minecraft:mule_spawn_egg",
+    "minecraft:name_tag",
+    "minecraft:pillager_spawn_egg",
+    "minecraft:saddle",
+    "minecraft:skeleton_horse_spawn_egg",
+    "minecraft:sniffer_spawn_egg",
+    "minecraft:strider_spawn_egg",
+    "minecraft:zombie_horse_spawn_egg"
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:dusts/prismarine",
+    "#forge:ender_pearls",
+    "#forge:gems/prismarine",
+    "minecraft:axolotl_bucket",
+    "minecraft:crying_obsidian",
+    "minecraft:elder_guardian_spawn_egg",
+    "minecraft:enchanting_table",
+    "minecraft:ghast_spawn_egg",
+    "minecraft:glow_ink_sac",
+    "minecraft:ink_sac",
+    "minecraft:nautilus_shell",
+    "minecraft:prismarine_shard",
+    "minecraft:recovery_compass",
+    "minecraft:respawn_anchor",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:turtle_helmet",
+    "minecraft:warden_spawn_egg"
+  ]
+}

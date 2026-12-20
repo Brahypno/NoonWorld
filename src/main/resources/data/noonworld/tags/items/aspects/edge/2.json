@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:tools/bows",
+    "#minecraft:axes",
+    "minecraft:fletching_table",
+    "minecraft:grindstone",
+    "minecraft:piglin_brute_spawn_egg",
+    "minecraft:ravager_spawn_egg",
+    "minecraft:stonecutter",
+    "minecraft:tnt",
+    "minecraft:warden_spawn_egg"
+  ]
+}

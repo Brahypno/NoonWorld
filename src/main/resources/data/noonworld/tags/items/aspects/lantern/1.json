@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:blaze_spawn_egg",
+    "minecraft:elder_guardian_spawn_egg",
+    "minecraft:glow_squid_spawn_egg",
+    "minecraft:guardian_spawn_egg",
+    "minecraft:villager_spawn_egg",
+    "minecraft:witch_spawn_egg",
+    "minecraft:zombie_villager_spawn_egg"
+  ]
+}

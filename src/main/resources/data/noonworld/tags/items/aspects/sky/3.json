@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:music_discs",
+    "minecraft:bell",
+    "minecraft:budding_amethyst",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:conduit",
+    "minecraft:ender_dragon_spawn_egg",
+    "minecraft:goat_horn",
+    "minecraft:jukebox",
+    "minecraft:sculk_catalyst",
+    "minecraft:sculk_sensor",
+    "minecraft:sculk_shrieker",
+    "minecraft:warden_spawn_egg"
+  ]
+}

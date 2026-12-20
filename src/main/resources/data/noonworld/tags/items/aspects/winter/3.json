@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:blue_ice",
+    "minecraft:echo_shard",
+    "minecraft:recovery_compass",
+    "minecraft:sculk_catalyst",
+    "minecraft:sculk_shrieker",
+    "minecraft:totem_of_undying",
+    "minecraft:warden_spawn_egg"
+  ]
+}

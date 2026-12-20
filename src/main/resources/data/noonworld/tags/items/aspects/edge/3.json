@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:tools/crossbows",
+    "minecraft:wither_spawn_egg"
+  ]
+}

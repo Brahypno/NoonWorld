@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bee",
+    "minecraft:cave_spider",
+    "minecraft:frog",
+    "minecraft:pufferfish",
+    "minecraft:skeleton",
+    "minecraft:spider",
+    "minecraft:stray"
+  ]
+}
