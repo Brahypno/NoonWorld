@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -37,7 +36,7 @@ public final class AspectScreen extends Screen {
         }
     }
 
-    private static void drawIcon(GuiGraphics g, Aspect aspect, int x, int y) {
+    static void drawIcon(GuiGraphics g, Aspect aspect, int x, int y) {
         g.blit(ICONS.get(aspect), x, y, 16, 16, 0f, 0f, 32, 32, 32, 32);
     }
 
@@ -54,12 +53,6 @@ public final class AspectScreen extends Screen {
     static void receive(CompoundTag values) {
         var player = Minecraft.getInstance().player;
         if (player != null && values != null) Aspects.store(player, values);
-    }
-
-    @SubscribeEvent
-    public static void tooltip(ItemTooltipEvent event) {
-        Aspects.provided(event.getItemStack()).forEach((aspect, value) ->
-                event.getToolTip().add(aspect.label().copy().append(" " + value).withStyle(net.minecraft.ChatFormatting.GOLD)));
     }
 
     @SubscribeEvent

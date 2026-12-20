@@ -93,10 +93,17 @@ final class RecipeAspects {
         }
     }
 
+    // Vanilla adds Damage:0 even to brand-new tools, including fishing rods.
+    private static boolean hasCustomData(ItemStack stack) {
+        var tag = stack.getTag();
+        return tag != null && !tag.isEmpty() && !(stack.isDamageableItem() && tag.size() == 1
+                && tag.contains("Damage", net.minecraft.nbt.Tag.TAG_INT) && stack.getDamageValue() == 0);
+    }
+
     private void collect(Recipe<?> recipe, RegistryAccess registry) {
         if (recipe.isSpecial()) return;
         ItemStack output = recipe.getResultItem(registry);
-        if (output.isEmpty() || output.hasTag()) return;
+        if (output.isEmpty() || hasCustomData(output)) return;
         // Index reverse recipes even when the loose material has an explicit value.
         if (output.getCount() > 1) indexUnpacking(recipe, output);
         seed(output.getItem());
@@ -106,7 +113,7 @@ final class RecipeAspects {
             if (ingredient.isEmpty()) continue;
             var options = new ArrayList<Input>();
             for (ItemStack stack : ingredient.getItems()) {
-                if (stack.isEmpty() || stack.hasTag() || stack.is(output.getItem())) continue;
+                if (stack.isEmpty() || hasCustomData(stack) || stack.is(output.getItem())) continue;
                 Item item = stack.getItem();
                 seed(item);
                 Item returned = Items.AIR;
@@ -132,7 +139,7 @@ final class RecipeAspects {
         }
         if (single == null) return;
         for (ItemStack stack : single.getItems()) {
-            if (stack.getCount() == 1 && !stack.hasTag() && !stack.hasCraftingRemainingItem()) {
+            if (stack.getCount() == 1 && !hasCustomData(stack) && !stack.hasCraftingRemainingItem()) {
                 unpacking.add(new Unpack(stack.getItem(), output.getItem(), output.getCount()));
             }
         }

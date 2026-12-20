@@ -12,6 +12,7 @@
   "aspect.noonworld.moon": "Moon",
   "aspect.noonworld.nectar": "Nectar",
   "aspect.noonworld.scale": "Scale",
+  "tooltip.noonworld.aspect": "%s %s",
   "gui.noonworld.title": "Powers",
   "gui.noonworld.source": "Innate %s   Equipment %s",
   "gui.noonworld.return": "Back"

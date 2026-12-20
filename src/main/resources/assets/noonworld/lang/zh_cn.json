@@ -12,6 +12,7 @@
   "aspect.noonworld.moon": "月",
   "aspect.noonworld.nectar": "蜜",
   "aspect.noonworld.scale": "鳞",
+  "tooltip.noonworld.aspect": "%s %s",
   "gui.noonworld.title": "力量性相",
   "gui.noonworld.source": "自身 %s   装备 %s",
   "gui.noonworld.return": "返回"

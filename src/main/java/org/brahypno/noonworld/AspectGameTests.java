@@ -119,6 +119,9 @@ public final class AspectGameTests {
         checkValues(helper, Items.DIAMOND_BLOCK, Map.of(Aspect.SCALE, 4, Aspect.LANTERN, 2));
         checkValues(helper, Items.GOLD_BLOCK, Map.of(Aspect.FORGE, 1, Aspect.LANTERN, 1));
         checkValues(helper, Items.REDSTONE_BLOCK, Map.of(Aspect.FORGE, 2, Aspect.SKY, 1));
+        checkValues(helper, Items.CARROT_ON_A_STICK, Map.of(Aspect.GRAIL, 1, Aspect.ROSE, 1, Aspect.MOON, 1, Aspect.NECTAR, 1));
+        checkValues(helper, Items.WARPED_FUNGUS_ON_A_STICK, Map.of(Aspect.MOTH, 1, Aspect.ROSE, 1, Aspect.MOON, 1, Aspect.NECTAR, 2));
+        checkValues(helper, Items.FLINT_AND_STEEL, Map.of(Aspect.FORGE, 2, Aspect.EDGE, 1, Aspect.SCALE, 1));
         var ordinary = RecipeAspects.Process.CRAFTING;
         helper.assertTrue(RecipeAspects.quality(1, 9, 1, ordinary) == 2, "nine flowers");
         helper.assertTrue(RecipeAspects.quality(2, 8, 1, ordinary) == 3, "four quality flowers");
