@@ -3,6 +3,7 @@ package org.brahypno.noonworld;
 import java.util.EnumMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,10 +23,16 @@ import net.minecraftforge.fml.common.Mod;
 public final class AspectScreen extends Screen {
     private static final Component TITLE = Component.translatable("gui.noonworld.title");
     private static final EnumMap<Aspect, ResourceLocation> ICONS = new EnumMap<>(Aspect.class);
+    private static final Aspect[] ASPECTS = Aspect.values();
+    private static final int ROWS = 7;
+    private static final int PER_PAGE = 2 * ROWS;
+    private static final int PAGES = (ASPECTS.length + PER_PAGE - 1) / PER_PAGE;
     private final Screen parent;
+    private int page;
+    private Button previous, next;
 
     static {
-        for (Aspect aspect : Aspect.values()) {
+        for (Aspect aspect : ASPECTS) {
             ICONS.put(aspect, ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "textures/gui/" + aspect.id + ".png"));
         }
     }
@@ -52,28 +59,80 @@ public final class AspectScreen extends Screen {
 
     @SubscribeEvent
     public static void inventory(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) return;
-        boolean creative = screen instanceof CreativeModeInventoryScreen;
-        if (!creative && !(screen instanceof InventoryScreen)) return;
-        // Re-evaluate position when the recipe book shifts the inventory.
-        Button button = new Button(0, 0, 18, 18, TITLE,
-                b -> Minecraft.getInstance().setScreen(new AspectScreen(screen)), text -> text.get()) {
-            @Override
-            public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
-                setPosition(screen.getGuiLeft() + (creative ? -20 : 152), screen.getGuiTop() + 4);
-                g.fill(getX(), getY(), getX() + 18, getY() + 18, isHoveredOrFocused() ? 0xffffdb8a : 0xff94785a);
-                g.fill(getX() + 1, getY() + 1, getX() + 17, getY() + 17, 0xff211b2a);
-                drawIcon(g, Aspect.LANTERN, getX() + 1, getY() + 1);
+        if (event.getScreen() instanceof InventoryScreen screen) {
+            event.addListener(new InventoryTab(screen));
+        } else if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
+            event.addListener(new InventoryTab(screen));
+        }
+    }
+
+    private static final class InventoryTab extends Button {
+        private final AbstractContainerScreen<?> inventory;
+
+        InventoryTab(AbstractContainerScreen<?> inventory) {
+            super(0, 0, 26, 20, TITLE,
+                    button -> Minecraft.getInstance().setScreen(new AspectScreen(inventory)), DEFAULT_NARRATION);
+            this.inventory = inventory;
+            setTooltip(Tooltip.create(TITLE));
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+            // Recipe book shifts and other mods' tab pages can change between frames.
+            int left = inventory.getGuiLeft();
+            int top = inventory.getGuiTop();
+            if (inventory instanceof CreativeModeInventoryScreen) {
+                setPosition(left - width - 2, top + 4);
+            } else {
+                int end = left + inventory.getXSize() - width;
+                int x = left;
+                while (x <= end && occupied(x, top - height)) x++;
+                if (x <= end && top >= height) {
+                    setPosition(x, top - height);
+                } else {
+                    // A full top row leaves room beside the crafting header.
+                    setPosition(left + 148, top + 4);
+                }
             }
-        };
-        button.setTooltip(Tooltip.create(TITLE));
-        event.addListener(button);
+            super.render(g, mouseX, mouseY, delta);
+        }
+
+        private boolean occupied(int x, int y) {
+            for (var child : inventory.children()) {
+                if (child == this || !(child instanceof AbstractWidget w) || !w.visible) continue;
+                if (x < w.getX() + w.getWidth() && x + width > w.getX()
+                        && y < w.getY() + w.getHeight() && y + height > w.getY()) return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
+            int x = getX(), y = getY();
+            g.fill(x, y, x + width, y + height, isHoveredOrFocused() ? 0xffffdb8a : 0xff94785a);
+            g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xff211b2a);
+            drawIcon(g, Aspect.LANTERN, x + 5, y + 2);
+        }
     }
 
     @Override
     protected void init() {
+        int cx = width / 2, y = height / 2 + 76;
         addRenderableWidget(Button.builder(Component.translatable("gui.noonworld.return"), b -> onClose())
-                .bounds(width / 2 + 6, height / 2 + 49, 106, 20).build());
+                .bounds(cx - 53, y, 106, 20).build());
+        if (PAGES > 1) {
+            previous = addRenderableWidget(Button.builder(Component.literal("<"), b -> showPage(page - 1))
+                    .bounds(cx - 112, y, 26, 20).build());
+            next = addRenderableWidget(Button.builder(Component.literal(">"), b -> showPage(page + 1))
+                    .bounds(cx + 86, y, 26, 20).build());
+            showPage(page);
+        }
+    }
+
+    private void showPage(int target) {
+        page = Math.max(0, Math.min(target, PAGES - 1));
+        previous.active = page > 0;
+        next.active = page + 1 < PAGES;
     }
 
     @Override
@@ -103,13 +162,18 @@ public final class AspectScreen extends Screen {
         g.fill(cx - 122, cy - 102, cx + 122, cy + 102, 0xffbc985f);
         g.fillGradient(cx - 121, cy - 101, cx + 121, cy + 101, 0xff302638, 0xff151420);
         g.drawCenteredString(font, title, cx, cy - 91, 0xffe2a5);
-        g.drawCenteredString(font, Component.translatable("gui.noonworld.hint"), cx, cy + 82, 0xb9adc5);
+        if (PAGES > 1) {
+            String counter = (page + 1) + " / " + PAGES;
+            g.drawString(font, counter, cx + 112 - font.width(counter), cy - 91, 0xb9adc5);
+        }
         var gear = Aspects.equipped(minecraft.player);
         Component tooltip = null;
-        for (Aspect aspect : Aspect.values()) {
-            int i = aspect.ordinal();
-            int x = cx - 112 + (i / 7) * 118;
-            int y = cy - 71 + (i % 7) * 20;
+        int first = page * PER_PAGE;
+        int countOnPage = Math.min(PER_PAGE, ASPECTS.length - first);
+        for (int i = 0; i < countOnPage; i++) {
+            Aspect aspect = ASPECTS[first + i];
+            int x = cx - 112 + (i / ROWS) * 118;
+            int y = cy - 71 + (i % ROWS) * 20;
             int base = Aspects.innate(minecraft.player, aspect);
             long extra = gear.getOrDefault(aspect, 0L);
             long total = base + extra;

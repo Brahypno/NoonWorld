@@ -14,6 +14,5 @@
   "aspect.noonworld.scale": "Scale",
   "gui.noonworld.title": "Powers",
   "gui.noonworld.source": "Innate %s   Equipment %s",
-  "gui.noonworld.hint": "Hover for sources",
   "gui.noonworld.return": "Back"
 }
