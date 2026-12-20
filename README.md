@@ -10,6 +10,6 @@
 
 使用 `./gradlew build` 构建，`./gradlew runGameTestServer` 运行游戏测试。
 
-代码采用 [LGPL-3.0-only](LICENSE)。Weather Factory 的设定和标志适用[第六史社区许可](https://weatherfactory.biz/sixth-history-community-licence/)，详见 [NOTICE](NOTICE)。
+代码采用 [LGPL-3.0-only](LICENSE)。Weather Factory 的设定、13 张力量图标和标志适用[第六史社区许可](https://weatherfactory.biz/sixth-history-community-licence/)，详见 [NOTICE](NOTICE)。
 
 <img src="src/main/resources/sixth-history.png" width="160" alt="Sixth History">

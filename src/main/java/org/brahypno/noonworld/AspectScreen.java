@@ -30,6 +30,10 @@ public final class AspectScreen extends Screen {
         }
     }
 
+    private static void drawIcon(GuiGraphics g, Aspect aspect, int x, int y) {
+        g.blit(ICONS.get(aspect), x, y, 16, 16, 0f, 0f, 32, 32, 32, 32);
+    }
+
     private AspectScreen(Screen parent) {
         super(TITLE);
         this.parent = parent;
@@ -59,7 +63,7 @@ public final class AspectScreen extends Screen {
                 setPosition(screen.getGuiLeft() + (creative ? -20 : 152), screen.getGuiTop() + 4);
                 g.fill(getX(), getY(), getX() + 18, getY() + 18, isHoveredOrFocused() ? 0xffffdb8a : 0xff94785a);
                 g.fill(getX() + 1, getY() + 1, getX() + 17, getY() + 17, 0xff211b2a);
-                g.blit(ICONS.get(Aspect.LANTERN), getX() + 1, getY() + 1, 0, 0, 16, 16, 16, 16);
+                drawIcon(g, Aspect.LANTERN, getX() + 1, getY() + 1);
             }
         };
         button.setTooltip(Tooltip.create(TITLE));
@@ -111,7 +115,7 @@ public final class AspectScreen extends Screen {
             long total = base + extra;
             boolean hover = mx >= x && mx < x + 106 && my >= y && my < y + 18;
             g.fill(x, y, x + 106, y + 18, hover ? 0xff57425a : 0xff191723);
-            g.blit(ICONS.get(aspect), x + 2, y + 1, 0, 0, 16, 16, 16, 16);
+            drawIcon(g, aspect, x + 2, y + 1);
             String count = Long.toString(total);
             int right = x + 102 - font.width(count);
             g.drawString(font, font.plainSubstrByWidth(aspect.label().getString(), right - x - 24), x + 22, y + 5, 0xeadfce);
