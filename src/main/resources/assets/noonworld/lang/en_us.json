@@ -1,0 +1,19 @@
+{
+  "aspect.noonworld.knock": "Knock",
+  "aspect.noonworld.lantern": "Lantern",
+  "aspect.noonworld.forge": "Forge",
+  "aspect.noonworld.edge": "Edge",
+  "aspect.noonworld.winter": "Winter",
+  "aspect.noonworld.heart": "Heart",
+  "aspect.noonworld.grail": "Grail",
+  "aspect.noonworld.moth": "Moth",
+  "aspect.noonworld.sky": "Sky",
+  "aspect.noonworld.rose": "Rose",
+  "aspect.noonworld.moon": "Moon",
+  "aspect.noonworld.nectar": "Nectar",
+  "aspect.noonworld.scale": "Scale",
+  "gui.noonworld.title": "Powers",
+  "gui.noonworld.source": "Innate %s   Equipment %s",
+  "gui.noonworld.hint": "Hover for sources",
+  "gui.noonworld.return": "Back"
+}

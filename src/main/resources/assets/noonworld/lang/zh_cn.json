@@ -1,0 +1,19 @@
+{
+  "aspect.noonworld.knock": "启",
+  "aspect.noonworld.lantern": "灯",
+  "aspect.noonworld.forge": "铸",
+  "aspect.noonworld.edge": "刃",
+  "aspect.noonworld.winter": "冬",
+  "aspect.noonworld.heart": "心",
+  "aspect.noonworld.grail": "杯",
+  "aspect.noonworld.moth": "蛾",
+  "aspect.noonworld.sky": "穹",
+  "aspect.noonworld.rose": "引",
+  "aspect.noonworld.moon": "月",
+  "aspect.noonworld.nectar": "蜜",
+  "aspect.noonworld.scale": "鳞",
+  "gui.noonworld.title": "力量性相",
+  "gui.noonworld.source": "自身 %s   装备 %s",
+  "gui.noonworld.hint": "悬停查看来源",
+  "gui.noonworld.return": "返回"
+}
