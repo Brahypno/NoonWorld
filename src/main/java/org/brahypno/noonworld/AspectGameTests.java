@@ -24,6 +24,16 @@ public final class AspectGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void countedIngredients(GameTestHelper helper) {
+        var original = net.minecraft.world.item.crafting.Ingredient.of(Items.IRON_INGOT, Items.GOLD_INGOT);
+        var counted = AspectRecipe.counted(original, 4);
+        helper.assertTrue(counted.getItems().length == 2, "retain alternatives");
+        for (var stack : counted.getItems()) helper.assertTrue(stack.getCount() == 4, "count per alternative");
+        for (var stack : original.getItems()) helper.assertTrue(stack.getCount() == 1, "never mutate recipes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void defaultTags(GameTestHelper helper) {
         checkTag(helper, Items.TRIPWIRE_HOOK, Aspect.KNOCK);
         checkTag(helper, Items.TORCH, Aspect.LANTERN);
@@ -34,10 +44,77 @@ public final class AspectGameTests {
         checkTag(helper, Items.GLASS_BOTTLE, Aspect.GRAIL);
         checkTag(helper, Items.FEATHER, Aspect.MOTH);
         checkValues(helper, Items.ELYTRA, Map.of(Aspect.SKY, 5, Aspect.ROSE, 4));
+        checkValues(helper, Items.OAK_DOOR, Map.of(Aspect.KNOCK, 1, Aspect.FORGE, 1));
+        checkValues(helper, Items.IRON_DOOR, Map.of(Aspect.KNOCK, 1, Aspect.FORGE, 1));
+        checkValues(helper, Items.SPAWNER, Map.of());
+        checkValues(helper, Items.BEACON, Map.of(Aspect.LANTERN, 7, Aspect.SKY, 4, Aspect.ROSE, 5));
+        checkValues(helper, Items.ENDER_PEARL, Map.of(Aspect.KNOCK, 3, Aspect.MOON, 2, Aspect.ROSE, 1));
         checkValues(helper, Items.COMPASS, Map.of(Aspect.KNOCK, 1, Aspect.ROSE, 1));
         checkTag(helper, Items.SOUL_TORCH, Aspect.MOON);
         checkValues(helper, Items.HONEY_BOTTLE, Map.of(Aspect.NECTAR, 3, Aspect.GRAIL, 1));
         checkOnly(helper, Items.SCUTE, Aspect.SCALE, 3);
+        helper.succeed();
+    }
+
+    private static void checkInstalled(GameTestHelper helper, String mod, String path, Map<Aspect, Integer> expected) {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, path);
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id)
+                .ifPresent(item -> checkValues(helper, item, expected));
+    }
+
+    @GameTest(template = "empty")
+    public static void optionalRelics(GameTestHelper helper) {
+        checkInstalled(helper, "nethersdelight", "rich_soul_soil",
+                Map.of(Aspect.WINTER, 1, Aspect.MOON, 2, Aspect.NECTAR, 1));
+        checkInstalled(helper, "forbidden_arcanus", "deorum_nugget", Map.of(Aspect.FORGE, 1));
+        checkInstalled(helper, "buzzier_bees", "bee_bottle", Aspects.species(EntityType.BEE));
+        checkInstalled(helper, "buzzier_bees", "endermite_bottle", Aspects.species(EntityType.ENDERMITE));
+        checkInstalled(helper, "buzzier_bees", "silverfish_bottle", Aspects.species(EntityType.SILVERFISH));
+        checkInstalled(helper, "enigmaticaddons", "pure_heart", Map.of(Aspect.SCALE, 3, Aspect.LANTERN, 1));
+        checkInstalled(helper, "aether", "swet_ball", Map.of(Aspect.HEART, 1, Aspect.MOTH, 2));
+        checkInstalled(helper, "callfromthedepth_", "swampblock", Map.of(Aspect.WINTER, 2, Aspect.SKY, 1));
+        checkInstalled(helper, "graveyard", "cobblestone_gravestone", Map.of());
+        checkInstalled(helper, "aquamirae", "shell_horn", Map.of(Aspect.KNOCK, 4, Aspect.MOON, 3, Aspect.SKY, 2));
+        checkInstalled(helper, "cataclysm", "altar_of_fire", Map.of(Aspect.KNOCK, 4, Aspect.FORGE, 4));
+        checkInstalled(helper, "tarotcards", "the_sun", Map.of(Aspect.HEART, 3));
+        checkInstalled(helper, "celestial_artifacts", "sea_god_crown", Map.of(Aspect.SKY, 6, Aspect.MOON, 2));
+        checkInstalled(helper, "endrem", "wither_eye", Map.of(Aspect.KNOCK, 4, Aspect.WINTER, 4));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void optionalFociAndEmbers(GameTestHelper helper) {
+        for (String id : new String[]{"ember_grit", "ember_shard", "ember_crystal", "ember_crystal_cluster"}) {
+            checkInstalled(helper, "embers", id, Map.of(Aspect.FORGE, 2));
+        }
+        checkInstalled(helper, "goety", "soul_heal_focus", Map.of(Aspect.HEART, 3, Aspect.MOON, 1));
+        checkInstalled(helper, "goety_revelation", "ice_focus", Map.of(Aspect.WINTER, 5, Aspect.MOON, 1));
+        checkInstalled(helper, "goety_cataclysm", "death_laser_focus",
+                Map.of(Aspect.LANTERN, 3, Aspect.EDGE, 4, Aspect.WINTER, 2, Aspect.SKY, 2));
+        checkInstalled(helper, "goety", "biting_focus", Map.of(Aspect.KNOCK, 2, Aspect.EDGE, 2, Aspect.MOON, 1));
+        checkInstalled(helper, "aetherworks", "aether_forge", Map.of(Aspect.FORGE, 6, Aspect.SKY, 2));
+        checkInstalled(helper, "aetherworks", "forge_heater", Map.of(Aspect.FORGE, 2));
+        checkInstalled(helper, "aetherworks", "forge_cooler", Map.of(Aspect.FORGE, 2));
+        checkInstalled(helper, "aetherworks", "forge_metal_former", Map.of(Aspect.FORGE, 3, Aspect.SCALE, 2));
+        checkInstalled(helper, "embers", "heat_insulation", Map.of(Aspect.FORGE, 2, Aspect.SCALE, 1));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void optionalEndgameEquipment(GameTestHelper helper) {
+        checkInstalled(helper, "avaritia", "compressed_crafting_table", Map.of(Aspect.FORGE, 3));
+        checkInstalled(helper, "avaritia", "double_compressed_crafting_table", Map.of(Aspect.FORGE, 3));
+        checkInstalled(helper, "avaritia", "extreme_crafting_table", Map.of(Aspect.FORGE, 9, Aspect.KNOCK, 4));
+        for (String id : new String[]{"infinity_nugget", "infinity_ingot", "infinity"}) {
+            checkInstalled(helper, "avaritia", id, Map.of(Aspect.FORGE, 12, Aspect.SCALE, 8, Aspect.SKY, 6));
+        }
+        checkInstalled(helper, "goety_revelation", "ascension_halo",
+                Map.of(Aspect.HEART, 8, Aspect.LANTERN, 4, Aspect.MOTH, 3));
+        checkInstalled(helper, "goety_revelation", "halo_of_the_end",
+                Map.of(Aspect.HEART, 10, Aspect.WINTER, 6, Aspect.SCALE, 5));
+        checkInstalled(helper, "goety_revelation", "bow_of_revelation",
+                Map.of(Aspect.EDGE, 7, Aspect.WINTER, 5, Aspect.SKY, 3, Aspect.KNOCK, 3));
+        checkInstalled(helper, "avaritia", "infinity_bow", Map.of(Aspect.EDGE, 11, Aspect.SKY, 8));
         helper.succeed();
     }
 
@@ -94,8 +171,8 @@ public final class AspectGameTests {
         checkValues(helper, Items.HONEY_BLOCK, Map.of(Aspect.HEART, 1, Aspect.GRAIL, 1, Aspect.NECTAR, 3));
         checkValues(helper, Items.MAGMA_BLOCK, Map.of(Aspect.FORGE, 2, Aspect.MOTH, 1, Aspect.MOON, 1));
         checkValues(helper, Items.DRIED_KELP_BLOCK, Map.of(Aspect.GRAIL, 1, Aspect.NECTAR, 1, Aspect.FORGE, 1));
-        checkOnly(helper, Items.BONE, Aspect.WINTER, 1);
-        checkValues(helper, Items.BONE_BLOCK, Map.of(Aspect.NECTAR, 1, Aspect.WINTER, 1));
+        checkValues(helper, Items.BONE, Map.of(Aspect.WINTER, 1, Aspect.SCALE, 1));
+        checkValues(helper, Items.BONE_BLOCK, Map.of(Aspect.NECTAR, 1, Aspect.WINTER, 1, Aspect.SCALE, 1));
         checkOnly(helper, Items.COPPER_BLOCK, Aspect.FORGE, 1);
         checkValues(helper, Items.WAXED_COPPER_BLOCK, Map.of(Aspect.FORGE, 1, Aspect.HEART, 1));
         checkValues(helper, Items.EXPOSED_COPPER, Map.of(Aspect.FORGE, 1, Aspect.MOTH, 1));
@@ -109,6 +186,15 @@ public final class AspectGameTests {
     @GameTest(template = "empty")
     public static void recipeAndSpecies(GameTestHelper helper) {
         checkOnly(helper, Items.MILK_BUCKET, Aspect.GRAIL, 1);
+        checkValues(helper, Items.COD_BUCKET, Aspects.species(EntityType.COD));
+        checkValues(helper, Items.SALMON_BUCKET, Aspects.species(EntityType.SALMON));
+        checkValues(helper, Items.PUFFERFISH_BUCKET, Aspects.species(EntityType.PUFFERFISH));
+        checkValues(helper, Items.TROPICAL_FISH_BUCKET, Aspects.species(EntityType.TROPICAL_FISH));
+        checkValues(helper, Items.AXOLOTL_BUCKET, Aspects.species(EntityType.AXOLOTL));
+        checkValues(helper, Items.TADPOLE_BUCKET, Aspects.species(EntityType.TADPOLE));
+        checkInstalled(helper, "forbidden_arcanus", "edelwood_milk_bucket", Map.of(Aspect.GRAIL, 1));
+        checkInstalled(helper, "forbidden_arcanus", "edelwood_bee_bucket", Aspects.species(EntityType.BEE));
+        checkInstalled(helper, "aether", "skyroot_cod_bucket", Aspects.species(EntityType.COD));
         checkValues(helper, Items.CAKE, Map.of(Aspect.GRAIL, 2, Aspect.NECTAR, 2, Aspect.HEART, 1));
         checkOnly(helper, Items.IRON_BLOCK, Aspect.FORGE, 2);
         checkOnly(helper, Items.NETHERITE_BLOCK, Aspect.FORGE, 7);
@@ -122,6 +208,8 @@ public final class AspectGameTests {
         checkValues(helper, Items.CARROT_ON_A_STICK, Map.of(Aspect.GRAIL, 1, Aspect.ROSE, 1, Aspect.MOON, 1, Aspect.NECTAR, 1));
         checkValues(helper, Items.WARPED_FUNGUS_ON_A_STICK, Map.of(Aspect.MOTH, 1, Aspect.ROSE, 1, Aspect.MOON, 1, Aspect.NECTAR, 2));
         checkValues(helper, Items.FLINT_AND_STEEL, Map.of(Aspect.FORGE, 2, Aspect.EDGE, 1, Aspect.SCALE, 1));
+        helper.assertTrue(RecipeAspects.halfForge(9) == 4 && RecipeAspects.halfForge(8) == 4
+                && RecipeAspects.halfForge(1) == 1 && RecipeAspects.halfForge(0) == 0, "recipe Forge attenuation");
         var ordinary = RecipeAspects.Process.CRAFTING;
         helper.assertTrue(RecipeAspects.quality(1, 9, 1, ordinary) == 2, "nine flowers");
         helper.assertTrue(RecipeAspects.quality(2, 8, 1, ordinary) == 3, "four quality flowers");
@@ -133,10 +221,123 @@ public final class AspectGameTests {
         helper.assertTrue(Aspects.species(EntityType.BEE).get(Aspect.NECTAR) == 3, "bee tag overlap");
         helper.assertTrue(Aspects.species(EntityType.SKELETON).get(Aspect.WINTER) == 3, "skeleton tag");
         for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-            if (item == Items.AIR || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)
+            // The spawner is explicitly checked for an empty value in the item tests.
+            if (item == Items.AIR || item == Items.SPAWNER || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)
                     .getNamespace().equals("minecraft")) continue;
             helper.assertTrue(!Aspects.provided(item.getDefaultInstance()).isEmpty(), "Missing powers for " + item);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void optionalCompatibility(GameTestHelper helper) {
+        var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("malum", "hex_ash"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.MOON, 1, Aspect.WINTER, 1)));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("malum", "tainted_rock_tablet"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.KNOCK, 1, Aspect.MOON, 2, Aspect.LANTERN, 1)));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("farmersrespite", "tea_seeds"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.NECTAR, 1)));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("youkaishomecoming", "apple_basket"))
+                .ifPresent(item -> checkValues(helper, item, Aspects.provided(Items.APPLE.getDefaultInstance())));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("confluence", "feral_claws"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.EDGE, 2)));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("confluence", "energy_bar"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.HEART, 2)));
+        registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("wizards_reborn", "mor_block"))
+                .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.GRAIL, 1, Aspect.MOTH, 1, Aspect.NECTAR, 1)));
+        checkInstalled(helper, "nethersdelight", "hoglin_hide", Map.of(Aspect.HEART, 2, Aspect.SCALE, 1));
+        checkInstalled(helper, "aether_redux", "solar_emblem", Map.of(Aspect.LANTERN, 3, Aspect.FORGE, 2));
+        checkInstalled(helper, "ancient_aether", "growth_pendant", Map.of(Aspect.HEART, 2));
+        checkInstalled(helper, "enigmaticaddons", "lost_engine", Map.of(Aspect.FORGE, 2, Aspect.SKY, 2));
+        checkInstalled(helper, "enigmaticaddons", "revival_leaf", Map.of(Aspect.HEART, 2, Aspect.NECTAR, 2));
+        checkInstalled(helper, "enigmaticlegacy", "angel_blessing", Map.of(Aspect.SKY, 4));
+        checkInstalled(helper, "grimoireofgaia", "knuckles", Map.of(Aspect.EDGE, 1));
+        checkInstalled(helper, "majruszsaccessories", "adventurer_rune", Map.of(Aspect.KNOCK, 2, Aspect.ROSE, 2));
+        checkInstalled(helper, "moonstone", "mhead", Map.of(Aspect.WINTER, 2, Aspect.MOON, 2));
+        checkInstalled(helper, "apotheosis", "gem", Map.of(Aspect.LANTERN, 1, Aspect.KNOCK, 1));
+        checkInstalled(helper, "gateways", "gate_pearl", Map.of(Aspect.KNOCK, 2, Aspect.ROSE, 1));
+        checkInstalled(helper, "born_in_chaos_v1", "dark_metal_ingot", Map.of(Aspect.FORGE, 8));
+        checkInstalled(helper, "callfromthedepth_", "immemorialpickaxe", Map.of(Aspect.FORGE, 8));
+        checkInstalled(helper, "youkaishomecoming", "camellia", Map.of(Aspect.NECTAR, 1, Aspect.WINTER, 1));
+        checkInstalled(helper, "stalwart_dungeons", "netherite_hammer", Map.of(Aspect.FORGE, 7));
+        checkInstalled(helper, "youkaishomecoming", "raw_tutu_congee", Map.of(Aspect.GRAIL, 1));
+        checkInstalled(helper, "wizards_reborn", "black_cargo_carpet", Map.of(Aspect.HEART, 1));
+        checkInstalled(helper, "cthulhufishing", "green_gem_ring", Map.of(Aspect.LANTERN, 1, Aspect.KNOCK, 2));
+        checkInstalled(helper, "cthulhufishing", "purple_gem_ring",
+                Map.of(Aspect.LANTERN, 1, Aspect.KNOCK, 2, Aspect.SCALE, 1));
+        checkInstalled(helper, "aquaculture", "goldfish", Map.of(Aspect.MOON, 1));
+        checkInstalled(helper, "aquaculture", "jellyfish", Map.of(Aspect.MOON, 1));
+        checkInstalled(helper, "aquaculture", "worm", Map.of(Aspect.MOTH, 1, Aspect.SCALE, 1));
+        checkInstalled(helper, "born_in_chaos_v1", "dark_ice", Map.of(Aspect.WINTER, 1));
+        checkInstalled(helper, "born_in_chaos_v1", "elixir_of_vampirism", Map.of(Aspect.GRAIL, 2));
+        for (String painting : java.util.List.of("anglerfish", "aurora", "oxygelium", "tortured_soul")) {
+            checkInstalled(helper, "aquamirae", "painting_" + painting, Map.of(Aspect.WINTER, 3, Aspect.MOON, 3));
+        }
+        checkInstalled(helper, "enigmaticaddons", "astral_potion", Map.of(Aspect.SKY, 2, Aspect.HEART, 2, Aspect.GRAIL, 1));
+        checkInstalled(helper, "forbidden_arcanus", "draco_arcanus_scepter", Map.of(Aspect.SKY, 4, Aspect.EDGE, 3, Aspect.SCALE, 2));
+        checkInstalled(helper, "illageandspillage", "totem_of_banishment", Map.of(Aspect.KNOCK, 3, Aspect.WINTER, 1));
+        checkInstalled(helper, "moonstone", "max_eye", Map.of(Aspect.GRAIL, 3, Aspect.HEART, 4));
+        checkInstalled(helper, "mowziesmobs", "umvuthana_mask_bliss", Map.of(Aspect.MOTH, 1, Aspect.SKY, 1));
+        checkInstalled(helper, "mowziesmobs", "umvuthana_mask_faith", Map.of(Aspect.MOTH, 1, Aspect.HEART, 2));
+        checkInstalled(helper, "mowziesmobs", "umvuthana_mask_fury", Map.of(Aspect.MOTH, 1, Aspect.EDGE, 2));
+        checkInstalled(helper, "touhou_little_maid", "smart_slab_has_maid", Map.of(Aspect.KNOCK, 2, Aspect.HEART, 1));
+        checkInstalled(helper, "whisperwoods", "ghost_light_electric_blue", Map.of(Aspect.LANTERN, 1, Aspect.WINTER, 1));
+        checkInstalled(helper, "wizards_reborn", "alchemy_oil_bucket", Map.of(Aspect.FORGE, 1));
+        checkInstalled(helper, "hmag", "wither_sand", Map.of(Aspect.WINTER, 1, Aspect.MOON, 2));
+        checkInstalled(helper, "hmag", "evil_crystal", Map.of(Aspect.MOTH, 1, Aspect.MOON, 1, Aspect.SCALE, 1));
+        checkInstalled(helper, "wizards_reborn", "alchemy_calx", Map.of(Aspect.FORGE, 1, Aspect.LANTERN, 1));
+        checkInstalled(helper, "locusazzurro_icaruswings", "golden_string", Map.of(Aspect.LANTERN, 1, Aspect.HEART, 1));
+        for (Item item : new Item[]{Items.STRING, Items.BLACK_WOOL, Items.WHITE_WOOL, Items.RED_CARPET}) {
+            checkValues(helper, item, Map.of(Aspect.HEART, 1));
+        }
+        for (Item item : new Item[]{Items.GLASS, Items.GLASS_PANE, Items.TINTED_GLASS}) {
+            checkValues(helper, item, Map.of(Aspect.LANTERN, 1));
+        }
+        checkInstalled(helper, "distant_worlds", "noarhorn_spike", Map.of(Aspect.SCALE, 2));
+        checkInstalled(helper, "born_in_chaos_v1", "fangofthe_hound_leader", Map.of(Aspect.EDGE, 2, Aspect.SCALE, 2));
+        for (String color : new String[]{"black", "white", "cyan", "purple", "red"}) {
+            checkInstalled(helper, "graveyard", color + "_bone_staff", Map.of(Aspect.WINTER, 3, Aspect.MOON, 1));
+        }
+        checkValues(helper, Items.LEATHER, Map.of(Aspect.HEART, 1, Aspect.GRAIL, 1, Aspect.SCALE, 1));
+        checkValues(helper, Items.GOAT_HORN, Map.of(Aspect.SKY, 3, Aspect.SCALE, 1));
+        checkValues(helper, Items.FEATHER, Map.of(Aspect.MOTH, 1, Aspect.SKY, 1));
+        checkValues(helper, Items.TURTLE_HELMET, Map.of(Aspect.HEART, 1, Aspect.MOON, 1, Aspect.SCALE, 3));
+        checkInstalled(helper, "confluence", "frozen_turtle_shell", Map.of(Aspect.MOON, 1, Aspect.SCALE, 3));
+        checkInstalled(helper, "enigmaticlegacy", "astral_dust", Map.of(Aspect.SKY, 2, Aspect.KNOCK, 1));
+        checkInstalled(helper, "goety", "night_beacon", Map.of(Aspect.WINTER, 2, Aspect.MOON, 4, Aspect.ROSE, 1));
+        checkInstalled(helper, "goety", "terminus_scroll", Map.of(Aspect.EDGE, 2, Aspect.LANTERN, 2, Aspect.WINTER, 2));
+        checkInstalled(helper, "enigmaticlegacy", "hunter_guidebook", Map.of(Aspect.KNOCK, 2, Aspect.LANTERN, 2,
+                Aspect.WINTER, 1, Aspect.ROSE, 1, Aspect.MOON, 3, Aspect.SCALE, 1));
+        checkInstalled(helper, "goety", "hunters_bow", Map.of(Aspect.EDGE, 2, Aspect.SKY, 1, Aspect.ROSE, 1));
+        checkInstalled(helper, "stalwart_dungeons", "teleporter_pearl", Map.of(Aspect.KNOCK, 1, Aspect.ROSE, 2));
+        checkInstalled(helper, "malum", "astral_weave", Map.of(Aspect.HEART, 1, Aspect.MOON, 1));
+        checkInstalled(helper, "crabbersdelight", "pearl", Map.of(Aspect.MOON, 1, Aspect.KNOCK, 1));
+        checkInstalled(helper, "grimoireofgaia", "soulfire", Map.of(Aspect.FORGE, 2, Aspect.MOON, 1));
+        // Shared material tags cannot increase the vanilla gold or copper baseline.
+        checkValues(helper, Items.COPPER_INGOT, Map.of(Aspect.FORGE, 1));
+        checkValues(helper, Items.GOLD_INGOT, Map.of(Aspect.FORGE, 1, Aspect.LANTERN, 1));
+        checkValues(helper, Items.IRON_INGOT, Map.of(Aspect.FORGE, 2));
+        checkValues(helper, Items.SHIELD, Map.of(Aspect.HEART, 2, Aspect.SCALE, 1));
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void magicEquipment(GameTestHelper helper) {
+        helper.assertTrue(MagicAspectRules.manaLevel(0) == 0 && MagicAspectRules.manaLevel(49) == 1
+                && MagicAspectRules.manaLevel(50) == 2 && MagicAspectRules.manaLevel(3500) == 8, "mana thresholds");
+        helper.assertTrue(MagicAspectRules.powerLevel(-1) == 0 && MagicAspectRules.powerLevel(.15) == 2
+                && MagicAspectRules.powerLevel(.25) == 3 && MagicAspectRules.powerLevel(.5) == 4, "school thresholds");
+        helper.assertTrue(MagicAspectRules.school("blood") == Aspect.GRAIL
+                && MagicAspectRules.school("geomancy") == Aspect.SCALE
+                && MagicAspectRules.school("none") == null, "school mapping");
+        var relic = new ItemStack(Items.STICK);
+        relic.addAttributeModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier("infinite",
+                Double.POSITIVE_INFINITY, AttributeModifier.Operation.ADDITION), EquipmentSlot.MAINHAND);
+        helper.assertTrue(Aspects.provided(relic).getOrDefault(Aspect.EDGE, 0) == 49, "infinite attack on non-sword");
+        relic.getOrCreateTagElement("noonworld:aspects").putInt("edge", 1);
+        helper.assertTrue(Aspects.provided(relic).get(Aspect.EDGE) == 1, "custom overrides infinite attack");
+        checkInstalled(helper, "enigmaticlegacy", "the_judgement", Map.of(Aspect.EDGE, 49, Aspect.WINTER, 3));
         helper.succeed();
     }
 
@@ -160,6 +361,33 @@ public final class AspectGameTests {
     private static void checkValues(GameTestHelper helper, Item item, Map<Aspect, Integer> expected) {
         var actual = Aspects.provided(new ItemStack(item));
         helper.assertTrue(actual.equals(expected), item + " gave " + actual);
+    }
+
+    @GameTest(template = "empty")
+    public static void livingTraits(GameTestHelper helper) {
+        var cow = helper.spawn(EntityType.COW, 1, 1, 1);
+        var max = cow.getAttribute(Attributes.MAX_HEALTH);
+        max.setBaseValue(160);
+        cow.setHealth(1);
+        helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 5, "base health, not wounds");
+        helper.assertTrue(Aspects.innate(cow, Aspect.GRAIL) == 3, "blood grows more slowly");
+        max.addTransientModifier(new AttributeModifier("temporary bonus", 500, AttributeModifier.Operation.ADDITION));
+        helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 5, "temporary buffs excluded");
+        Aspects.setInnate(cow, Aspect.HEART, 1);
+        helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 1, "individual override");
+        Aspects.setInnate(cow, Aspect.HEART, 0);
+        helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 5, "clear override");
+        var drowned = helper.spawn(EntityType.DROWNED, 1, 1, 1);
+        drowned.getAttribute(Attributes.MAX_HEALTH).setBaseValue(320);
+        var powers = Aspects.defaults(drowned);
+        helper.assertTrue(powers.get(Aspect.WINTER) == 6 && powers.get(Aspect.MOON) == 2, "aquatic undead");
+        helper.assertTrue(!powers.containsKey(Aspect.HEART) && !powers.containsKey(Aspect.GRAIL), "undead");
+        helper.assertTrue(!Aspects.species(EntityType.IRON_GOLEM).containsKey(Aspect.GRAIL), "bloodless");
+        helper.assertTrue(Aspects.species(EntityType.PLAYER).isEmpty(), "player defaults");
+        helper.assertTrue(Aspects.species(EntityType.ARROW).isEmpty(), "projectiles");
+        helper.assertTrue(EntityAspectRules.vitality(19) == 1 && EntityAspectRules.vitality(20) == 2
+                && EntityAspectRules.vitality(100000) == 8, "vitality thresholds");
+        helper.succeed();
     }
 
     @GameTest(template = "empty")

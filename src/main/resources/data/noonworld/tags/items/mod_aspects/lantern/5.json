@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "mowziesmobs:grant_suns_blessing", "required": false},
+    {"id": "nameless_trinkets:gods_crown", "required": false}
+  ]
+}

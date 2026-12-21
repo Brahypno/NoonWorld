@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether_redux:blightwillow_door", "required": false},
+    {"id": "aether_redux:cloudcap_door", "required": false},
+    {"id": "aether_redux:crystal_door", "required": false},
+    {"id": "aether_redux:fieldsproot_door", "required": false},
+    {"id": "aether_redux:glacia_door", "required": false},
+    {"id": "aether_redux:jellyshroom_door", "required": false},
+    {"id": "ancient_aether:aerogel_glass_door", "required": false},
+    {"id": "born_in_chaos_v1:scorched_planks_door", "required": false},
+    {"id": "darkdoppelganger:summons_necklace", "required": false},
+    {"id": "distant_worlds:culafite_stem_door", "required": false},
+    {"id": "distant_worlds:garsale_door", "required": false},
+    {"id": "distant_worlds:wiltum_door", "required": false},
+    {"id": "graveyard:dark_iron_door", "required": false},
+    {"id": "infinite_abyss:first_layer", "required": false}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:final_fractal", "required": false},
+    {"id": "cataclysm:wrath_of_the_desert", "required": false},
+    {"id": "chapter_of_yuusha_3_core:draw_power", "required": false},
+    {"id": "endless_slash_curse:endless_slash_curse", "required": false},
+    {"id": "enigmaticaddons:violence_scroll", "required": false},
+    {"id": "enigmaticlegacy:berserk_charm", "required": false},
+    {"id": "enigmaticlegacy:enigmatic_item", "required": false},
+    {"id": "goety:stormlander", "required": false},
+    {"id": "goety_cataclysm:death_laser_focus", "required": false},
+    {"id": "goety_revelation:spectre_whip", "required": false},
+    {"id": "goety_revelation:the_needle", "required": false},
+    {"id": "goety_revelation:venomous_spider_whip", "required": false},
+    {"id": "moonstone:doomeye", "required": false},
+    {"id": "moonstone:nine_sword_book", "required": false},
+    {"id": "moonstone:the_pain_stone", "required": false},
+    {"id": "morebows:enderite_bow", "required": false},
+    {"id": "morebows:gilded_netherite_bow", "required": false},
+    {"id": "morebows:netherite_bow", "required": false},
+    {"id": "mutantmonsters:hulk_hammer", "required": false},
+    {"id": "nameless_trinkets:gods_crown", "required": false},
+    {"id": "tarotcards:strength", "required": false},
+    {"id": "too_many_bows:dragons_breath", "required": false},
+    {"id": "too_many_bows:ethereal_hunter", "required": false},
+    {"id": "too_many_bows:shulker_blast", "required": false},
+    {"id": "too_many_bows:torchbearer", "required": false},
+    {"id": "too_many_bows:webstring", "required": false}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:sentry", "required": false},
+    {"id": "cataclysm:coral_golem", "required": false},
+    {"id": "mowziesmobs:grottol", "required": false},
+    {"id": "mowziesmobs:sculptor", "required": false}
+  ]
+}

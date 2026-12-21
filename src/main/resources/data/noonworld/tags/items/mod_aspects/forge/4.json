@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:diamond_lattice", "required": false},
+    {"id": "cataclysm:altar_of_fire", "required": false},
+    {"id": "distant_worlds:firon_multitool", "required": false},
+    {"id": "embers:creative_ember_source", "required": false},
+    {"id": "embers:inferno_forge", "required": false},
+    {"id": "forbidden_arcanus:hephaestus_forge", "required": false},
+    {"id": "goety:philosophers_stone", "required": false},
+    {"id": "goety_revelation:nether_meteor_focus", "required": false},
+    {"id": "goety_revelation:revelation", "required": false},
+    {"id": "goety_revelation:revelation_focus", "required": false},
+    {"id": "reliquary:alkahestry_tome", "required": false},
+    {"id": "reliquary:pyromancer_staff", "required": false}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity_totem", "required": false},
+    {"id": "goety_revelation:halo_of_the_end", "required": false}
+  ]
+}

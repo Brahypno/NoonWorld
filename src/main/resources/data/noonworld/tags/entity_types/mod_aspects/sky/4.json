@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:aerwhale", "required": false},
+    {"id": "aether:valkyrie_queen", "required": false},
+    {"id": "mowziesmobs:umvuthi", "required": false}
+  ]
+}

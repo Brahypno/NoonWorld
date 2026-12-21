@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "born_in_chaos_v1:bonescaller_staff", "required": false},
+    {"id": "born_in_chaos_v1:evilometer", "required": false},
+    {"id": "callfromthedepth_:cursedaxe", "required": false},
+    {"id": "cataclysm:laser_gatling", "required": false},
+    {"id": "cataclysm:wither_assault_shoulder_weapon", "required": false},
+    {"id": "infinite_abyss:enhancing_table", "required": false},
+    {"id": "malum:necklace_of_the_watcher", "required": false},
+    {"id": "moonstone:nightmareeye", "required": false}
+  ]
+}

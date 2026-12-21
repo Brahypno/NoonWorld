@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "binah:binah_v_2", "required": false},
+    {"id": "binah:black_cube", "required": false},
+    {"id": "binah:drone_missile", "required": false},
+    {"id": "binah:dronevul", "required": false},
+    {"id": "binah:white_cube", "required": false},
+    {"id": "binah:yallow_cube", "required": false},
+    {"id": "cataclysm:ignited_revenant", "required": false},
+    {"id": "irons_spellbooks:pyromancer", "required": false},
+    {"id": "mowziesmobs:umvuthi", "required": false},
+    {"id": "rustic_engineer:spider_mech", "required": false}
+  ]
+}

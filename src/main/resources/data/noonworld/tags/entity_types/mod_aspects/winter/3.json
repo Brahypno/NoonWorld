@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#goety:skeleton_servants", "required": false},
+    {"id": "#goety:skeletons", "required": false},
+    {"id": "#minecraft:skeletons", "required": false},
+    {"id": "arcalis_bosses:barrel_skeleton", "required": false},
+    {"id": "arcalis_bosses:magic_skeleton", "required": false},
+    {"id": "arcalis_bosses:pirate_skeleton", "required": false},
+    {"id": "born_in_chaos_v1:baby_skeleton", "required": false},
+    {"id": "born_in_chaos_v1:controlled_baby_skeleton", "required": false},
+    {"id": "born_in_chaos_v1:decrepit_skeleton", "required": false},
+    {"id": "eeeabsmobs:immortal_skeleton", "required": false},
+    {"id": "eidolon:giant_skeleton", "required": false},
+    {"id": "irons_spellbooks:summoned_skeleton", "required": false},
+    {"id": "maledict:weeping_wither_skeleton", "required": false},
+    {"id": "starvingskeleton:starving_skeleton", "required": false}
+  ]
+}

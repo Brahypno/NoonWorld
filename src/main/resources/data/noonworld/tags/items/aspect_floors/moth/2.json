@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "moonstone:nightmare_base_insight_drug", "required": false}
+  ]
+}

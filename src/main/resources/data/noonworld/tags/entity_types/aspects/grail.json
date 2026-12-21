@@ -5,8 +5,6 @@
     "minecraft:cod",
     "minecraft:salmon",
     "minecraft:trader_llama",
-    "minecraft:villager",
-    "minecraft:zombie",
-    "minecraft:zombie_villager"
+    "minecraft:villager"
   ]
 }

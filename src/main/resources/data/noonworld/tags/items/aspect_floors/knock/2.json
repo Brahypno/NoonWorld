@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "locusazzurro_icaruswings:time_rift_generator", "required": false},
+    {"id": "summoningrituals:altar", "required": false},
+    {"id": "summoningrituals:indestructible_altar", "required": false}
+  ]
+}

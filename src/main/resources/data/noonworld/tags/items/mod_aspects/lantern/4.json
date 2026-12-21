@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity_helmet", "required": false},
+    {"id": "call_of_yucutan:wand_of_radiance", "required": false},
+    {"id": "enigmaticaddons:the_repentance", "required": false},
+    {"id": "goety_revelation:ascension_halo", "required": false},
+    {"id": "mowziesmobs:sol_visage", "required": false},
+    {"id": "tarotcards:the_hierophant", "required": false},
+    {"id": "wizards_reborn:creative_wissen_keychain", "required": false}
+  ]
+}

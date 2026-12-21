@@ -1,31 +1,50 @@
 package org.brahypno.noonworld;
 
 import java.util.Map;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.alchemy.PotionUtils;
 
 final class ItemAspectRules {
+    private static final TagKey<Item> MELEE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "melee_weapons"));
+
+    private static final TagKey<Item> NO_FOOD_GRAIL = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "no_food_grail"));
+
+    private static final TagKey<Item> INVISIBILITY_CHARMS = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "invisibility_charms"));
+
     private ItemAspectRules() {}
 
-    static void apply(ItemStack stack, Map<Aspect, Integer> values) {
-        if (stack.is(ItemTags.SWORDS)) {
+    static void apply(ItemStack stack, Map<Aspect, Integer> values, boolean modded) {
+        if (stack.is(ItemTags.SWORDS) || stack.getItem() instanceof SwordItem || (modded && stack.is(MELEE))) {
             values.merge(Aspect.EDGE, swordEdge(stack), Math::max);
         }
         FoodProperties food = stack.getFoodProperties(null);
-        if (food != null && food.getNutrition() > 0) {
+        if (food != null && food.getNutrition() > 0 && !stack.is(NO_FOOD_GRAIL)) {
             int hunger = food.getNutrition();
             double saturation = 2.0 * hunger * food.getSaturationModifier();
             int grail = (int) Math.round(Math.sqrt((hunger + saturation) / 6.0));
             values.merge(Aspect.GRAIL, Math.max(1, grail), Math::max);
+        }
+        // Potion charms share an item ID across effects. Inspect this particular stack.
+        if (stack.is(INVISIBILITY_CHARMS) && PotionUtils.getMobEffects(stack).stream()
+                .anyMatch(effect -> effect.getEffect() == MobEffects.INVISIBILITY)) {
+            values.merge(Aspect.MOON, 2, Math::max);
         }
         if (stack.getItem() instanceof PotionItem || stack.is(Items.TIPPED_ARROW)) {
             var effects = PotionUtils.getMobEffects(stack);

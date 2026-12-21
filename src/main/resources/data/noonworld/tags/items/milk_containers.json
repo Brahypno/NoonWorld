@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#forge:buckets/milk", "required": false},
+    {"id": "#forge:milk/milk_bottle", "required": false},
+    {"id": "aether:skyroot_milk_bucket", "required": false},
+    {"id": "crockpot:milk_bottle", "required": false},
+    {"id": "farmersdelight:milk_bottle", "required": false},
+    {"id": "forbidden_arcanus:edelwood_milk_bucket", "required": false}
+  ]
+}

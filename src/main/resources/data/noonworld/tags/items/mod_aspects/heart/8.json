@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity_chestplate", "required": false},
+    {"id": "goety_revelation:ascension_halo", "required": false}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:denser_neutron_collector", "required": false},
+    {"id": "avaritia:densest_neutron_collector", "required": false},
+    {"id": "avaritia:infinity_pickaxe", "required": false},
+    {"id": "avaritia:infinity_shovel", "required": false},
+    {"id": "avaritia:star_fuel", "required": false},
+    {"id": "born_in_chaos_v1:pieceofdarkmetal", "required": false},
+    {"id": "born_in_chaos_v1:pileof_dark_metal", "required": false},
+    {"id": "bygonenether:netherite_bell", "required": false},
+    {"id": "celestial_artifacts:netherite_ring", "required": false},
+    {"id": "goety_cataclysm:netherite_plating", "required": false},
+    {"id": "stalwart_dungeons:netherite_hammer", "required": false}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:eternal_singularity", "required": false},
+    {"id": "enigmaticlegacy:heaven_scroll", "required": false},
+    {"id": "reliquary:rending_gale", "required": false}
+  ]
+}

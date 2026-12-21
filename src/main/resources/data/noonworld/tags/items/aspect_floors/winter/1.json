@@ -1,0 +1,30 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "graveyard:acacia_coffin", "required": false},
+    {"id": "graveyard:bamboo_coffin", "required": false},
+    {"id": "graveyard:birch_coffin", "required": false},
+    {"id": "graveyard:blackstone_gravestone", "required": false},
+    {"id": "graveyard:bricks_gravestone", "required": false},
+    {"id": "graveyard:cherry_coffin", "required": false},
+    {"id": "graveyard:cobblestone_gravestone", "required": false},
+    {"id": "graveyard:cracked_blackstone_gravestone", "required": false},
+    {"id": "graveyard:crimson_coffin", "required": false},
+    {"id": "graveyard:dark_oak_coffin", "required": false},
+    {"id": "graveyard:deepslate_gravestone", "required": false},
+    {"id": "graveyard:gilded_blackstone_gravestone", "required": false},
+    {"id": "graveyard:jungle_coffin", "required": false},
+    {"id": "graveyard:mangrove_coffin", "required": false},
+    {"id": "graveyard:mossy_cobblestone_gravestone", "required": false},
+    {"id": "graveyard:mossy_stone_bricks_gravestone", "required": false},
+    {"id": "graveyard:oak_coffin", "required": false},
+    {"id": "graveyard:quartz_bricks_gravestone", "required": false},
+    {"id": "graveyard:red_sandstone_gravestone", "required": false},
+    {"id": "graveyard:sandstone_gravestone", "required": false},
+    {"id": "graveyard:spruce_coffin", "required": false},
+    {"id": "graveyard:stone_bricks_gravestone", "required": false},
+    {"id": "graveyard:warped_coffin", "required": false},
+    {"id": "majruszsdifficulty:undead_battle_standard", "required": false},
+    {"id": "sons_of_sins:flesh_block", "required": false}
+  ]
+}

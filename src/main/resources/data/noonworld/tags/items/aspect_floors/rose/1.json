@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:azure_seastone_mural_empty", "required": false},
+    {"id": "confluence:explorers_equipment", "required": false},
+    {"id": "malum:belt_of_the_prospector", "required": false},
+    {"id": "reliquary:bullets/seeker_bullet", "required": false}
+  ]
+}

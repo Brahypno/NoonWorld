@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:slider", "required": false},
+    {"id": "bosses_of_mass_destruction:obsidilith", "required": false},
+    {"id": "cataclysm:netherite_monstrosity", "required": false},
+    {"id": "mowziesmobs:ferrous_wroughtnaut", "required": false}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:book_of_lore", "required": false},
+    {"id": "aether_redux:solar_emblem", "required": false},
+    {"id": "apotheosis:mythic_material", "required": false},
+    {"id": "avaritia:crystal_matrix", "required": false},
+    {"id": "avaritia:crystal_matrix_ingot", "required": false},
+    {"id": "call_of_yucutan:solar_projector", "required": false},
+    {"id": "celestial_artifacts:truth_etching", "required": false},
+    {"id": "chapter_of_yuusha_3_core:arcane_specialty", "required": false},
+    {"id": "confluence:sun_stone", "required": false},
+    {"id": "deep_aether:slider_eye", "required": false},
+    {"id": "deep_aether:sun_core", "required": false},
+    {"id": "eeeabsmobs:guardian_core", "required": false},
+    {"id": "enigmaticlegacy:enigmatic_eye", "required": false},
+    {"id": "goety_cataclysm:death_laser_focus", "required": false},
+    {"id": "goety_revelation:eden_scroll", "required": false},
+    {"id": "goety_revelation:puzzle_item", "required": false},
+    {"id": "reliquary:alkahestry_tome", "required": false},
+    {"id": "reliquary:lantern_of_paranoia", "required": false},
+    {"id": "tarotcards:the_hanged_man", "required": false},
+    {"id": "tarotcards:the_high_priestess", "required": false},
+    {"id": "too_many_bows:auroras_grace", "required": false},
+    {"id": "too_many_bows:solar_bow", "required": false},
+    {"id": "yuusha:light_guardian_heart", "required": false},
+    {"id": "yuusha:remembered_scroll", "required": false}
+  ]
+}

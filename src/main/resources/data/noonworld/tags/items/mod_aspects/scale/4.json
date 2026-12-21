@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:enchanted_gravitite", "required": false},
+    {"id": "aether:gravitite_boots", "required": false},
+    {"id": "aether:gravitite_chestplate", "required": false},
+    {"id": "aether:gravitite_helmet", "required": false},
+    {"id": "aether:gravitite_leggings", "required": false},
+    {"id": "avaritia:crystal_pickaxe", "required": false},
+    {"id": "avaritia:matter_cluster", "required": false},
+    {"id": "deep_aether:gravitite_ring", "required": false},
+    {"id": "enigmaticlegacy:golem_heart", "required": false},
+    {"id": "mowziesmobs:earthrend_gauntlet", "required": false},
+    {"id": "mowziesmobs:sculptor_staff", "required": false}
+  ]
+}

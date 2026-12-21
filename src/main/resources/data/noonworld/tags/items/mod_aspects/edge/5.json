@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:the_immolator", "required": false},
+    {"id": "distant_worlds:firon_multitool", "required": false},
+    {"id": "enigmaticaddons:dragon_bow", "required": false},
+    {"id": "goose_curios:lovins_wrath", "required": false},
+    {"id": "moonstone:as_amout", "required": false},
+    {"id": "morebows:gilded_enderite_bow", "required": false},
+    {"id": "too_many_bows:auroras_grace", "required": false},
+    {"id": "too_many_bows:dusk_reaper", "required": false},
+    {"id": "too_many_bows:necro_flame_bow", "required": false},
+    {"id": "too_many_bows:solar_bow", "required": false}
+  ]
+}

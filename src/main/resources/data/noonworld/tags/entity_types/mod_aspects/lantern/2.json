@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:deepling_priest", "required": false},
+    {"id": "cataclysm:deepling_warlock", "required": false},
+    {"id": "cataclysm:nameless_sorcerer", "required": false},
+    {"id": "eidolon:necromancer", "required": false},
+    {"id": "goety:bound_evoker", "required": false},
+    {"id": "goety:evoker_servant", "required": false},
+    {"id": "goety_cataclysm:deepling_priest_servant", "required": false},
+    {"id": "goety_cataclysm:deepling_warlock_servant", "required": false},
+    {"id": "goety_iron:archevoker_servant", "required": false},
+    {"id": "goety_iron:necromancer_servant", "required": false},
+    {"id": "illagerinvasion:necromancer", "required": false},
+    {"id": "illagerinvasion:sorcerer", "required": false},
+    {"id": "irons_spellbooks:apothecarist", "required": false},
+    {"id": "irons_spellbooks:cryomancer", "required": false},
+    {"id": "irons_spellbooks:pyromancer", "required": false},
+    {"id": "rustic_engineer:wooden_cube_chest", "required": false}
+  ]
+}

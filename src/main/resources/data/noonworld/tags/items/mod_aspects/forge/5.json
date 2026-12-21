@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:crystal_pickaxe", "required": false},
+    {"id": "avaritia:infinity_hoe", "required": false},
+    {"id": "avaritia:neutron_collector", "required": false},
+    {"id": "avaritia:neutron_horse_armor", "required": false},
+    {"id": "avaritia:skull_fire_sword", "required": false}
+  ]
+}

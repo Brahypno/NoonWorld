@@ -11,6 +11,10 @@
     "minecraft:salmon_bucket",
     "minecraft:pufferfish_bucket",
     "minecraft:tropical_fish_bucket",
-    "minecraft:honey_bottle"
+    "minecraft:honey_bottle",
+    {"id": "#forge:buckets/wissen_tea", "required": false},
+    {"id": "callfromthedepth_:poisonwater_bucket", "required": false},
+    {"id": "locusazzurro_icaruswings:greek_fire_bucket", "required": false},
+    {"id": "sons_of_sins:blood_bucket", "required": false}
   ]
 }

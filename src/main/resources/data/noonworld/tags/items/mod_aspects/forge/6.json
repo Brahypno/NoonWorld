@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aetherworks:aether_forge", "required": false},
+    {"id": "avaritia:crystal_matrix", "required": false},
+    {"id": "avaritia:crystal_matrix_ingot", "required": false},
+    {"id": "avaritia:dense_neutron_collector", "required": false},
+    {"id": "avaritia:infinity_axe", "required": false}
+  ]
+}

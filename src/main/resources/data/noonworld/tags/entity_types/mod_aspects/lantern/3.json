@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:fire_minion", "required": false},
+    {"id": "bosses_of_mass_destruction:lich", "required": false},
+    {"id": "goety:sorcerer", "required": false},
+    {"id": "goety:warlock", "required": false},
+    {"id": "graveyard:lich", "required": false},
+    {"id": "irons_spellbooks:archevoker", "required": false},
+    {"id": "irons_spellbooks:necromancer", "required": false},
+    {"id": "irons_spellbooks:priest", "required": false},
+    {"id": "mowziesmobs:umvuthana_crane", "required": false},
+    {"id": "mowziesmobs:umvuthana_crane_player", "required": false}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:altar_of_abyss", "required": false},
+    {"id": "chapter_of_yuusha_3_core:arcane_specialty", "required": false},
+    {"id": "enigmaticlegacy:enigmatic_eye", "required": false},
+    {"id": "enigmaticlegacy:ocean_stone", "required": false},
+    {"id": "forbidden_arcanus:soul_crimson_stone", "required": false},
+    {"id": "goety:arca", "required": false},
+    {"id": "goety:night_beacon", "required": false},
+    {"id": "goety_revelation:dementor_focus", "required": false},
+    {"id": "mowziesmobs:elokosa_paw_new", "required": false},
+    {"id": "nameless_trinkets:true_heart_of_the_sea", "required": false},
+    {"id": "reliquary:emperor_chalice", "required": false}
+  ]
+}

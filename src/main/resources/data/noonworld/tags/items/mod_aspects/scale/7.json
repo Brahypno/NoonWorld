@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:neutron_horse_armor", "required": false},
+    {"id": "avaritia:singularity", "required": false}
+  ]
+}

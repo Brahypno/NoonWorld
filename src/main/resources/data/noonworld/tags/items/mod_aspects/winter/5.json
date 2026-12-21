@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity_axe", "required": false},
+    {"id": "avaritia:infinity_totem", "required": false},
+    {"id": "goety_revelation:bow_of_revelation", "required": false},
+    {"id": "goety_revelation:ice_focus", "required": false},
+    {"id": "goety_revelation:wither_quietus_focus", "required": false},
+    {"id": "mowziesmobs:ice_crystal", "required": false}
+  ]
+}

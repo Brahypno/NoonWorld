@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "cataclysm:ender_guardian", "required": false},
+    {"id": "cataclysm:the_leviathan", "required": false},
+    {"id": "irons_spellbooks:archevoker", "required": false}
+  ]
+}

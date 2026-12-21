@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#forge:golems", "required": false},
+    {"id": "#goety:golems", "required": false},
+    {"id": "call_of_drowner:copper_golem", "required": false},
+    {"id": "cataclysm:coral_golem", "required": false},
+    {"id": "cataclysm:ender_golem", "required": false},
+    {"id": "eeeabsmobs:immortal_golem", "required": false},
+    {"id": "embers:ancient_golem", "required": false},
+    {"id": "goety_cataclysm:coral_golem", "required": false},
+    {"id": "goety_cataclysm:ender_golem", "required": false},
+    {"id": "grimoireofgaia:cobble_golem", "required": false},
+    {"id": "grimoireofgaia:cobblestone_golem", "required": false},
+    {"id": "infinite_abyss:deeprock_golem", "required": false},
+    {"id": "mutantmonsters:mutant_snow_golem", "required": false}
+  ]
+}

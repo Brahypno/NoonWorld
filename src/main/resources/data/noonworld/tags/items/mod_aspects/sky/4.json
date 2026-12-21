@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:star_fuel", "required": false},
+    {"id": "cataclysm:sandstorm_in_a_bottle", "required": false},
+    {"id": "celestial_artifacts:angel_desire", "required": false},
+    {"id": "celestial_artifacts:flight_ring", "required": false},
+    {"id": "confluence:gravity_globe", "required": false},
+    {"id": "enigmaticlegacy:angel_blessing", "required": false},
+    {"id": "enigmaticlegacy:ascension_amulet", "required": false},
+    {"id": "enigmaticlegacy:enigmatic_elytra", "required": false},
+    {"id": "enigmaticlegacy:fabulous_scroll", "required": false},
+    {"id": "forbidden_arcanus:draco_arcanus_scepter", "required": false},
+    {"id": "goety_cataclysm:storm_serpent_focus", "required": false},
+    {"id": "goety_revelation:dragon_skyrocket_focus", "required": false},
+    {"id": "nameless_trinkets:ethereal_wings", "required": false}
+  ]
+}

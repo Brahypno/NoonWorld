@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aquamirae:captain_cornelia", "required": false},
+    {"id": "arcalis_bosses:captain_deadbone", "required": false},
+    {"id": "irons_spellbooks:cryomancer", "required": false},
+    {"id": "mowziesmobs:frostmaw", "required": false}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity_boots", "required": false},
+    {"id": "avaritia:infinity_hoe", "required": false},
+    {"id": "avaritia:neutron_horse_armor", "required": false}
+  ]
+}

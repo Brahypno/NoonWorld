@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:sun_spirit", "required": false},
+    {"id": "mowziesmobs:umvuthi", "required": false}
+  ]
+}

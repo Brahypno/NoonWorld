@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "depthcrawler:deepbosseye", "required": false},
+    {"id": "enigmaticlegacy:forbidden_fruit", "required": false}
+  ]
+}

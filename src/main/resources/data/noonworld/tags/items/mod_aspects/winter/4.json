@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:skull_fire_sword", "required": false},
+    {"id": "cataclysm:cursed_tombstone", "required": false},
+    {"id": "endrem:wither_eye", "required": false},
+    {"id": "enigmaticlegacy:cursed_ring", "required": false},
+    {"id": "enigmaticlegacy:enigmatic_item", "required": false},
+    {"id": "goety_cataclysm:cursed_tomb_focus", "required": false},
+    {"id": "goety_revelation:frostbloom_staff", "required": false},
+    {"id": "goety_revelation:quietus_star", "required": false},
+    {"id": "reliquary:glacial_staff", "required": false}
+  ]
+}

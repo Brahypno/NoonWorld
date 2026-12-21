@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:flying_cow", "required": false},
+    {"id": "aether:moa", "required": false},
+    {"id": "aether:valkyrie", "required": false},
+    {"id": "aether:zephyr", "required": false},
+    {"id": "mowziesmobs:naga", "required": false}
+  ]
+}

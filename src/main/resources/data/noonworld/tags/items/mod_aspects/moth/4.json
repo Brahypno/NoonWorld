@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "celestial_artifacts:catastrophe_scroll", "required": false},
+    {"id": "enigmaticaddons:primeval_cube", "required": false},
+    {"id": "enigmaticlegacy:abyssal_heart", "required": false},
+    {"id": "enigmaticlegacy:forbidden_fruit", "required": false},
+    {"id": "enigmaticlegacy:unholy_grail", "required": false},
+    {"id": "irons_spellbooks:greater_invisibility_elixir", "required": false},
+    {"id": "moonstone:nightmare_base_stone_virus", "required": false}
+  ]
+}

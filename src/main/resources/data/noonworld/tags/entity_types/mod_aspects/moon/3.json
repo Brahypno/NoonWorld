@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aquamirae:captain_cornelia", "required": false},
+    {"id": "cataclysm:coralssus", "required": false},
+    {"id": "cataclysm:deepling_priest", "required": false},
+    {"id": "cataclysm:deepling_warlock", "required": false},
+    {"id": "cataclysm:the_baby_leviathan", "required": false},
+    {"id": "graveyard:lich", "required": false}
+  ]
+}

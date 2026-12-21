@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:valkyrie_queen", "required": false},
+    {"id": "cataclysm:ignis", "required": false},
+    {"id": "mowziesmobs:ferrous_wroughtnaut", "required": false}
+  ]
+}

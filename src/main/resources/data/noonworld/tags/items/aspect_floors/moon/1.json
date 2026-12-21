@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "depthcrawler:abyssal_blossom", "required": false},
+    {"id": "depthcrawler:abyssal_deepstone", "required": false},
+    {"id": "faded_conquest_2:abyssal_device", "required": false},
+    {"id": "goety:abyss_crown", "required": false},
+    {"id": "infinite_abyss:enhancing_table", "required": false},
+    {"id": "infinite_abyss:warmth_talisman", "required": false}
+  ]
+}

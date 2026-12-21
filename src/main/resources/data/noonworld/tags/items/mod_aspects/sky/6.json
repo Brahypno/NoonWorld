@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity", "required": false},
+    {"id": "avaritia:infinity_ingot", "required": false},
+    {"id": "avaritia:infinity_nugget", "required": false},
+    {"id": "celestial_artifacts:sea_god_crown", "required": false}
+  ]
+}

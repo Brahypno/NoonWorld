@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:regeneration_stone", "required": false},
+    {"id": "avaritia:endless_cake", "required": false},
+    {"id": "celestial_artifacts:angel_heart", "required": false},
+    {"id": "celestial_artifacts:holy_necklace", "required": false},
+    {"id": "celestial_artifacts:prayer_crown", "required": false},
+    {"id": "celestial_artifacts:soul_box", "required": false},
+    {"id": "celestial_artifacts:undead_charm", "required": false},
+    {"id": "goety_revelation:dragon_nirvana_focus", "required": false},
+    {"id": "irons_spellbooks:greater_healing_potion", "required": false},
+    {"id": "moonstone:max_eye", "required": false},
+    {"id": "moonstone:nightmare_base_redemption_deception", "required": false},
+    {"id": "nameless_trinkets:broken_ankh", "required": false},
+    {"id": "nameless_trinkets:gods_crown", "required": false},
+    {"id": "reliquary:angelheart_vial", "required": false},
+    {"id": "tarotcards:the_lovers", "required": false},
+    {"id": "touhou_little_maid:substitute_jizo", "required": false},
+    {"id": "youkaishomecoming:golden_apple_basket", "required": false}
+  ]
+}

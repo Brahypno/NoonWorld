@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:mimic", "required": false},
+    {"id": "goety:bound_evoker", "required": false}
+  ]
+}

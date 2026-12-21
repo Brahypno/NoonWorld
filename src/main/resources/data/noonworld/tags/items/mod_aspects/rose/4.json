@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "celestial_artifacts:backtrack_mirror", "required": false},
+    {"id": "celestial_artifacts:repent_mirror", "required": false},
+    {"id": "enigmaticlegacy:twisted_mirror", "required": false},
+    {"id": "relics:magic_mirror", "required": false}
+  ]
+}

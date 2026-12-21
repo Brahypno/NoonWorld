@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:neutron", "required": false},
+    {"id": "avaritia:neutron_compressor", "required": false},
+    {"id": "avaritia:neutron_gear", "required": false},
+    {"id": "avaritia:neutron_ingot", "required": false},
+    {"id": "avaritia:neutron_nugget", "required": false},
+    {"id": "avaritia:neutron_pile", "required": false},
+    {"id": "born_in_chaos_v1:armor_plate_from_dark_metal", "required": false},
+    {"id": "born_in_chaos_v1:dark_grid", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_armor_boots", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_armor_chestplate", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_armor_helmet", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_armor_leggings", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_block", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_ingot", "required": false},
+    {"id": "born_in_chaos_v1:dark_metal_nugget", "required": false},
+    {"id": "born_in_chaos_v1:sharpened_dark_metal_sword", "required": false},
+    {"id": "callfromthedepth_:depth_armor_boots", "required": false},
+    {"id": "callfromthedepth_:depth_armor_chestplate", "required": false},
+    {"id": "callfromthedepth_:depth_armor_helmet", "required": false},
+    {"id": "callfromthedepth_:depth_armor_leggings", "required": false},
+    {"id": "callfromthedepth_:immemorialaxe", "required": false},
+    {"id": "callfromthedepth_:immemorialhoe", "required": false},
+    {"id": "callfromthedepth_:immemorialingot", "required": false},
+    {"id": "callfromthedepth_:immemorialpickaxe", "required": false},
+    {"id": "callfromthedepth_:immemorialshovel", "required": false},
+    {"id": "callfromthedepth_:immemorialsword", "required": false}
+  ]
+}

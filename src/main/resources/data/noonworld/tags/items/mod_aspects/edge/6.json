@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "chapter_of_yuusha_3_core:nine_sword_books", "required": false},
+    {"id": "enigmaticlegacy:the_judgement", "required": false}
+  ]
+}

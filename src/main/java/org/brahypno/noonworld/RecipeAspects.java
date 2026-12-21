@@ -30,6 +30,8 @@ final class RecipeAspects {
             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "contents_only"));
     private static final TagKey<Item> COMPRESSION = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "compression"));
+    private static final TagKey<Item> HALVE_RECIPE_FORGE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "halve_recipe_forge"));
     private static final TagKey<Item> REFINED = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "refined"));
     private static volatile Table current = new Table(Map.of());
@@ -66,6 +68,7 @@ final class RecipeAspects {
         }
     }
 
+    private final Map<Item, Map<Aspect, Integer>> floors = new HashMap<>();
     private final Map<Item, Value> known = new HashMap<>();
     private final Set<Item> checked = new HashSet<>();
     private record Unpack(Item block, Item material, int count) {}
@@ -88,7 +91,13 @@ final class RecipeAspects {
 
     private void seed(Item item) {
         if (checked.add(item)) {
-            var levels = Aspects.direct(item.getDefaultInstance());
+            var stack = item.getDefaultInstance();
+            var levels = Aspects.direct(stack);
+            var minimum = Aspects.floors(stack);
+            if (!minimum.isEmpty()) {
+                if (levels.isEmpty()) floors.put(item, minimum);
+                else minimum.forEach((a, n) -> levels.merge(a, n, Math::max));
+            }
             if (!levels.isEmpty()) known.put(item, new Value(levels, Set.of(), null));
         }
     }
@@ -101,15 +110,18 @@ final class RecipeAspects {
     }
 
     private void collect(Recipe<?> recipe, RegistryAccess registry) {
-        if (recipe.isSpecial()) return;
-        ItemStack output = recipe.getResultItem(registry);
-        if (output.isEmpty() || hasCustomData(output)) return;
+        AspectRecipe view = AspectRecipe.read(recipe, registry);
+        if (view != null) collect(recipe.getId(), view.result(), view.inputs());
+    }
+
+    private void collect(ResourceLocation id, ItemStack output, List<Ingredient> ingredients) {
+        if (output.isEmpty() || output.is(Aspects.EXCLUDED) || hasCustomData(output)) return;
         // Index reverse recipes even when the loose material has an explicit value.
-        if (output.getCount() > 1) indexUnpacking(recipe, output);
+        if (output.getCount() > 1) indexUnpacking(ingredients, output);
         seed(output.getItem());
         if (known.containsKey(output.getItem())) return;
         var slots = new ArrayList<List<Input>>();
-        for (Ingredient ingredient : recipe.getIngredients()) {
+        for (Ingredient ingredient : ingredients) {
             if (ingredient.isEmpty()) continue;
             var options = new ArrayList<Input>();
             for (ItemStack stack : ingredient.getItems()) {
@@ -117,7 +129,8 @@ final class RecipeAspects {
                 Item item = stack.getItem();
                 seed(item);
                 Item returned = Items.AIR;
-                if (stack.hasCraftingRemainingItem() && !stack.is(CONTENTS_ONLY)) {
+                if (stack.hasCraftingRemainingItem() && !stack.is(CONTENTS_ONLY)
+                        && !BucketContents.milk(stack) && BucketContents.animal(stack) == null) {
                     returned = stack.getCraftingRemainingItem().getItem();
                     if (returned != Items.AIR) seed(returned);
                 }
@@ -127,12 +140,12 @@ final class RecipeAspects {
             options.sort(Comparator.comparing(o -> BuiltInRegistries.ITEM.getKey(o.item).toString()));
             slots.add(options);
         }
-        if (!slots.isEmpty()) rules.add(new Rule(recipe.getId().toString(), output.getItem(), output.getCount(), slots));
+        if (!slots.isEmpty()) rules.add(new Rule(id.toString(), output.getItem(), output.getCount(), slots));
     }
 
-    private void indexUnpacking(Recipe<?> recipe, ItemStack output) {
+    private void indexUnpacking(List<Ingredient> ingredients, ItemStack output) {
         Ingredient single = null;
-        for (Ingredient ingredient : recipe.getIngredients()) {
+        for (Ingredient ingredient : ingredients) {
             if (ingredient.isEmpty()) continue;
             if (single != null) return;
             single = ingredient;
@@ -158,6 +171,10 @@ final class RecipeAspects {
             case REFINING -> total >= 3 * unit ? 2 : total >= 2 * unit ? 1 : 0;
         };
         return Math.min(Aspects.MAX_ITEM_LEVEL, peak + bonus);
+    }
+
+    static int halfForge(int level) {
+        return level <= 1 ? level : level / 2;
     }
 
     private Value evaluate(Rule rule) {
@@ -208,11 +225,35 @@ final class RecipeAspects {
                 ? Process.COMPRESSION
                 : rule.output.builtInRegistryHolder().is(REFINED) ? Process.REFINING : Process.CRAFTING;
         totals.forEach((a, sum) -> levels.put(a, quality(peaks.get(a), sum, rule.quantity, process)));
+        // Reduce only inherited Forge, before comparing recipes and applying explicit floors.
+        if (levels.containsKey(Aspect.FORGE) && rule.output.builtInRegistryHolder().is(HALVE_RECIPE_FORGE)) {
+            levels.put(Aspect.FORGE, halfForge(levels.get(Aspect.FORGE)));
+        }
+        floors.getOrDefault(rule.output, Map.of()).forEach((a, n) -> levels.merge(a, n, Math::max));
         return new Value(levels, ancestors, rule.id);
     }
 
     private Table solve() {
         rules.sort(Comparator.comparing(Rule::id));
+        resolve();
+        // A missing optional recipe must not prevent using the item as an ingredient.
+        // Wait for normal recipes first so the floor alone never wins on cost.
+        boolean added = false;
+        for (var entry : floors.entrySet()) {
+            if (!known.containsKey(entry.getKey())) {
+                known.put(entry.getKey(), new Value(entry.getValue(), Set.of(), null));
+                added = true;
+            }
+        }
+        if (added) resolve();
+        Map<Item, Map<Aspect, Integer>> inferred = new HashMap<>();
+        known.forEach((item, value) -> {
+            if (value.recipe != null || floors.containsKey(item)) inferred.put(item, Map.copyOf(value.levels));
+        });
+        return new Table(Map.copyOf(inferred));
+    }
+
+    private void resolve() {
         // Only replace an inferred value with a cheaper whole recipe. Never mix
         // independent minima across aspects, which could erase all components.
         for (int pass = 0; pass < 64; pass++) {
@@ -221,7 +262,7 @@ final class RecipeAspects {
                 Value candidate = evaluate(rule);
                 if (candidate == null) continue;
                 Value old = known.get(rule.output);
-                if (old == null || candidate.cost < old.cost ||
+                if (old == null || old.recipe == null || candidate.cost < old.cost ||
                         (candidate.cost == old.cost && candidate.recipe.compareTo(old.recipe) <= 0
                                 && !candidate.equals(old))) {
                     known.put(rule.output, candidate);
@@ -231,10 +272,5 @@ final class RecipeAspects {
             if (!changed) break;
             if (pass == 63) LOGGER.warn("Stopped aspect inference after 64 passes");
         }
-        Map<Item, Map<Aspect, Integer>> inferred = new HashMap<>();
-        known.forEach((item, value) -> {
-            if (value.recipe != null) inferred.put(item, Map.copyOf(value.levels));
-        });
-        return new Table(Map.copyOf(inferred));
     }
 }

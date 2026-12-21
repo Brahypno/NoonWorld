@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:infinity", "required": false},
+    {"id": "avaritia:infinity_boots", "required": false},
+    {"id": "avaritia:infinity_helmet", "required": false},
+    {"id": "avaritia:infinity_ingot", "required": false},
+    {"id": "avaritia:infinity_nugget", "required": false},
+    {"id": "avaritia:infinity_pants", "required": false}
+  ]
+}

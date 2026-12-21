@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "celestial_artifacts:catastrophe_scroll", "required": false},
+    {"id": "goety_revelation:revelation", "required": false},
+    {"id": "irons_spellbooks:gold_crown", "required": false},
+    {"id": "relics:space_dissector", "required": false}
+  ]
+}

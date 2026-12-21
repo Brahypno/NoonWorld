@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether_redux:vampire_amulet", "required": false},
+    {"id": "artifacts:eternal_steak", "required": false},
+    {"id": "celestial_artifacts:desire_etching", "required": false},
+    {"id": "celestial_artifacts:gluttony_badge", "required": false},
+    {"id": "crockpot:gnaws_coin", "required": false},
+    {"id": "depthcrawler:deepbosseye", "required": false},
+    {"id": "enigmaticlegacy:eldritch_pan", "required": false},
+    {"id": "goose_curios:lovins_wrath", "required": false},
+    {"id": "malum:belt_of_the_starved", "required": false},
+    {"id": "malum:ring_of_gruesome_concentration", "required": false},
+    {"id": "moonstone:max_eye", "required": false},
+    {"id": "moonstone:the_pain_stone", "required": false},
+    {"id": "nameless_trinkets:tick", "required": false},
+    {"id": "nameless_trinkets:vampire_blood", "required": false},
+    {"id": "relics:infinity_ham", "required": false},
+    {"id": "reliquary:glowing_bread", "required": false},
+    {"id": "sons_of_sins:wistivers_jaws", "required": false}
+  ]
+}

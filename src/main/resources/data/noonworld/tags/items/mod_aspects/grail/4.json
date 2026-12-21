@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:vampire_blade", "required": false},
+    {"id": "avaritia:endless_cake", "required": false},
+    {"id": "enigmaticlegacy:avarice_scroll", "required": false},
+    {"id": "enigmaticlegacy:unholy_grail", "required": false}
+  ]
+}

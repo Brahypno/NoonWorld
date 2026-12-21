@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:enchanted_aether_grass_block", "required": false},
+    {"id": "aetherworks:agrarian_liners", "required": false},
+    {"id": "aquamirae:wisteria_niveis", "required": false},
+    {"id": "bosses_of_mass_destruction:void_thorn", "required": false},
+    {"id": "celestial_artifacts:bearing_stamen", "required": false},
+    {"id": "deep_aether:tall_aerlavender", "required": false},
+    {"id": "deep_aether:tall_aether_cattails", "required": false},
+    {"id": "enigmaticaddons:revival_leaf", "required": false},
+    {"id": "farmersdelight:rich_soil", "required": false},
+    {"id": "forbidden_arcanus:magical_farmland", "required": false},
+    {"id": "goety:blossoming_focus", "required": false},
+    {"id": "goety:entangling_focus", "required": false},
+    {"id": "goety:floral_scroll", "required": false},
+    {"id": "goety:wild_crown", "required": false},
+    {"id": "goety:wild_robe", "required": false},
+    {"id": "goety_revelation:eden_scroll", "required": false},
+    {"id": "goety_revelation:frostbloom_staff", "required": false},
+    {"id": "irons_spellbooks:nature_rune", "required": false},
+    {"id": "majruszsaccessories:nature_rune", "required": false},
+    {"id": "meetyourfight:violet_bloom", "required": false},
+    {"id": "nameless_trinkets:fertilizer", "required": false},
+    {"id": "reliquary:aphrodite_potion", "required": false},
+    {"id": "reliquary:fertile_essence", "required": false},
+    {"id": "reliquary:fertile_potion", "required": false},
+    {"id": "tarotcards:the_empress", "required": false},
+    {"id": "too_many_bows:verdant_vigor", "required": false},
+    {"id": "youkaishomecoming:golden_apple_basket", "required": false},
+    {"id": "yuusha:ling_shi_2", "required": false}
+  ]
+}

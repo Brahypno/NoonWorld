@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#forge:zombies", "required": false},
+    {"id": "#goety:zombie_servants", "required": false},
+    {"id": "#minecraft:undead", "required": false},
+    {"id": "born_in_chaos_v1:barrel_zombie", "required": false},
+    {"id": "born_in_chaos_v1:decaying_zombie", "required": false},
+    {"id": "geckolib:mutant_zombie", "required": false},
+    {"id": "irons_spellbooks:summoned_zombie", "required": false},
+    {"id": "mutantmonsters:mutant_zombie", "required": false}
+  ]
+}

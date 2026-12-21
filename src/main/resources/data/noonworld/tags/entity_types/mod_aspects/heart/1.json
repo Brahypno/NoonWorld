@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "goety:crypt_slime", "required": false},
+    {"id": "grimoireofgaia:gelatinous_slime", "required": false},
+    {"id": "hmag:magical_slime", "required": false}
+  ]
+}

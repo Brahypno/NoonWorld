@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "ak:dragon_cross", "required": false},
+    {"id": "avaritia:neutron_ring", "required": false},
+    {"id": "bosses_of_mass_destruction:obsidian_heart", "required": false},
+    {"id": "cataclysm:altar_of_void", "required": false},
+    {"id": "celestial_artifacts:abyss_core", "required": false},
+    {"id": "confluence:frozen_turtle_shell", "required": false},
+    {"id": "depthcrawler:ouroborosnecklace", "required": false},
+    {"id": "enigmaticaddons:dragon_bow", "required": false},
+    {"id": "enigmaticaddons:pure_heart", "required": false},
+    {"id": "enigmaticlegacy:earth_heart", "required": false},
+    {"id": "enigmaticlegacy:twisted_heart", "required": false},
+    {"id": "forbidden_arcanus:eternal_stella", "required": false},
+    {"id": "goety:geo_staff", "required": false},
+    {"id": "goety:pulverize_focus", "required": false},
+    {"id": "goety:quaking_focus", "required": false},
+    {"id": "goety_cataclysm:desert_crush_focus", "required": false},
+    {"id": "goety_cataclysm:desert_raid_focus", "required": false},
+    {"id": "moonstone:cell_immortal", "required": false},
+    {"id": "moonstone:nightmare_base_redemption_degenerate", "required": false},
+    {"id": "moonstone:nightmare_head", "required": false},
+    {"id": "nameless_trinkets:explosion_proof_jacket", "required": false},
+    {"id": "tarotcards:the_hermit", "required": false},
+    {"id": "wizards_reborn:pure_earth_crystal", "required": false},
+    {"id": "yuusha:curse_dragon_scale", "required": false}
+  ]
+}

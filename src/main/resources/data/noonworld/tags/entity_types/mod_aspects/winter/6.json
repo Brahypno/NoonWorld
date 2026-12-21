@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "bosses_of_mass_destruction:lich", "required": false},
+    {"id": "cataclysm:maledictus", "required": false},
+    {"id": "graveyard:lich", "required": false},
+    {"id": "irons_spellbooks:dead_king", "required": false}
+  ]
+}

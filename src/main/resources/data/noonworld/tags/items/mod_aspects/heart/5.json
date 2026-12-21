@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "aether:life_shard", "required": false},
+    {"id": "celestial_artifacts:angel_pearl", "required": false},
+    {"id": "celestial_artifacts:bearing_stamen", "required": false},
+    {"id": "enigmaticlegacy:the_cube", "required": false},
+    {"id": "forbidden_arcanus:eternal_stella", "required": false},
+    {"id": "moonstone:raw", "required": false},
+    {"id": "reliquary:phoenix_down", "required": false}
+  ]
+}

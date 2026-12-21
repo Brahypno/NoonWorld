@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "avaritia:eternal_singularity", "required": false},
+    {"id": "avaritia:infinity_chestplate", "required": false},
+    {"id": "avaritia:infinity_shovel", "required": false}
+  ]
+}

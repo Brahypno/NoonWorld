@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "eidolon:wraith", "required": false},
+    {"id": "graveyard:wraith", "required": false},
+    {"id": "infinite_abyss:lightning_ghost", "required": false}
+  ]
+}

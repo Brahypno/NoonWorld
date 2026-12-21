@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "enigmaticlegacy:extradimensional_eye", "required": false},
+    {"id": "enigmaticlegacy:super_magnet_ring", "required": false},
+    {"id": "enigmaticlegacy:twisted_potion", "required": false},
+    {"id": "nameless_trinkets:speed_force", "required": false},
+    {"id": "nameless_trinkets:super_magnet", "required": false},
+    {"id": "relics:spatial_sign", "required": false},
+    {"id": "reliquary:ender_staff", "required": false}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "bosses_of_mass_destruction:void_blossom", "required": false},
+    {"id": "celestial_artifacts:ring_of_life", "required": false},
+    {"id": "goety:overgrowth_focus", "required": false},
+    {"id": "goety:wild_staff", "required": false},
+    {"id": "reliquary:fertile_lily_pad", "required": false},
+    {"id": "reliquary:harvest_rod", "required": false}
+  ]
+}
