@@ -2,6 +2,7 @@ package org.brahypno.noonworld;
 
 import java.util.EnumMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -65,6 +66,11 @@ public final class AspectScreen extends Screen {
     }
 
     private static final class InventoryTab extends Button {
+        private static final ResourceLocation TABS = ResourceLocation.fromNamespaceAndPath("minecraft",
+                "textures/gui/container/creative_inventory/tabs.png");
+        private static final ResourceLocation DREAM = ResourceLocation.fromNamespaceAndPath(
+                Noonworld.MODID, "textures/gui/dream.png");
+        private static final int TAB_HEIGHT = 28;
         private final AbstractContainerScreen<?> inventory;
 
         InventoryTab(AbstractContainerScreen<?> inventory) {
@@ -79,13 +85,15 @@ public final class AspectScreen extends Screen {
             // Recipe book shifts and other mods' tab pages can change between frames.
             int left = inventory.getGuiLeft();
             int top = inventory.getGuiTop();
+            height = 20;
             if (inventory instanceof CreativeModeInventoryScreen) {
                 setPosition(left - width - 2, top + 4);
             } else {
                 int end = left + inventory.getXSize() - width;
                 int x = left;
-                while (x <= end && occupied(x, top - height)) x++;
-                if (x <= end && top >= height) {
+                while (x <= end && occupied(x, top - TAB_HEIGHT)) x++;
+                if (x <= end && top >= TAB_HEIGHT) {
+                    height = TAB_HEIGHT;
                     setPosition(x, top - height);
                 } else {
                     // A full top row leaves room beside the crafting header.
@@ -99,17 +107,30 @@ public final class AspectScreen extends Screen {
             for (var child : inventory.children()) {
                 if (child == this || !(child instanceof AbstractWidget w) || !w.visible) continue;
                 if (x < w.getX() + w.getWidth() && x + width > w.getX()
-                        && y < w.getY() + w.getHeight() && y + height > w.getY()) return true;
+                        && y < w.getY() + w.getHeight() && y + TAB_HEIGHT > w.getY()) return true;
             }
             return false;
         }
 
         @Override
         public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
-            int x = getX(), y = getY();
-            g.fill(x, y, x + width, y + height, isHoveredOrFocused() ? 0xffffdb8a : 0xff94785a);
-            g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xff211b2a);
-            drawIcon(g, Aspect.LANTERN, x + 5, y + 2);
+            if (height != TAB_HEIGHT) {
+                super.renderWidget(g, mouseX, mouseY, delta);
+                return;
+            }
+            // Only the portion above the inventory is visible on an inactive vanilla tab.
+            int u = getX() == inventory.getGuiLeft() ? 0 : 26;
+            g.blit(TABS, getX(), getY(), u, 0, width, TAB_HEIGHT);
+            if (isHoveredOrFocused()) {
+                g.fill(getX() + 3, getY() + 5, getX() + 23, getY() + 27, 0x30ffffff);
+            }
+            renderString(g, Minecraft.getInstance().font, 0xffffff);
+        }
+
+        @Override
+        public void renderString(GuiGraphics g, Font font, int color) {
+            int y = getY() + (height == TAB_HEIGHT ? 9 : 2);
+            g.blit(DREAM, getX() + 5, y, 16, 16, 0f, 0f, 32, 32, 32, 32);
         }
     }
 
