@@ -14,3 +14,13 @@ licence and are excluded from the code licence. Source files at
 https://weatherfactory.biz/media/ are knock-1.png, lantern.png, forge.png,
 edge.png, winter-1.png, heart.png, grail.png, moth-1.png, sky.png, rose-1.png,
 moon.png, nectar.png and scale.png. The tab uses the supplied dream.png.
+
+The nine 32x32 soul icons and their grayscale variants use the supplied
+healthUpdated.png, phost-2.png, mettle-2.png, fet-2.png, shapt-2.png,
+chorpink-2.png, ereb-2.png, trist-2.png and wist-2.png. These icons and the
+eight newly drawn malady variants based on those motifs are covered by the
+same Sixth History Community Licence and excluded from the code licence.
+
+The English and Simplified Chinese soul advancement titles are short excerpts
+from BOOK OF HOURS by Weather Factory Ltd (core and loc_zh-hans,
+elements/abilities.json). They are excluded from the code licence.

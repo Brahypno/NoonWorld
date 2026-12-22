@@ -136,14 +136,14 @@ public final class AspectScreen extends Screen {
 
     @Override
     protected void init() {
-        int cx = width / 2, y = height / 2 + 76;
+        int cx = width / 2, y = height / 2 + 89;
         addRenderableWidget(Button.builder(Component.translatable("gui.noonworld.return"), b -> onClose())
                 .bounds(cx - 53, y, 106, 20).build());
         if (PAGES > 1) {
             previous = addRenderableWidget(Button.builder(Component.literal("<"), b -> showPage(page - 1))
-                    .bounds(cx - 112, y, 26, 20).build());
+                    .bounds(cx - 152, y, 26, 20).build());
             next = addRenderableWidget(Button.builder(Component.literal(">"), b -> showPage(page + 1))
-                    .bounds(cx + 86, y, 26, 20).build());
+                    .bounds(cx + 126, y, 26, 20).build());
             showPage(page);
         }
     }
@@ -178,12 +178,12 @@ public final class AspectScreen extends Screen {
         renderBackground(g);
         if (minecraft.player == null) return;
         int cx = width / 2, cy = height / 2;
-        g.fill(cx - 122, cy - 102, cx + 122, cy + 102, 0xffbc985f);
-        g.fillGradient(cx - 121, cy - 101, cx + 121, cy + 101, 0xff302638, 0xff151420);
-        g.drawCenteredString(font, title, cx, cy - 91, 0xffe2a5);
+        g.fill(cx - 160, cy - 115, cx + 160, cy + 115, 0xffbc985f);
+        g.fillGradient(cx - 159, cy - 114, cx + 159, cy + 114, 0xff302638, 0xff151420);
+        g.drawCenteredString(font, title, cx, cy - 106, 0xffe2a5);
         if (PAGES > 1) {
             String counter = (page + 1) + " / " + PAGES;
-            g.drawString(font, counter, cx + 112 - font.width(counter), cy - 91, 0xb9adc5);
+            g.drawString(font, counter, cx + 152 - font.width(counter), cy - 106, 0xb9adc5);
         }
         var gear = Aspects.equipped(minecraft.player);
         Component tooltip = null;
@@ -191,21 +191,68 @@ public final class AspectScreen extends Screen {
         int countOnPage = Math.min(PER_PAGE, ASPECTS.length - first);
         for (int i = 0; i < countOnPage; i++) {
             Aspect aspect = ASPECTS[first + i];
-            int x = cx - 112 + (i / ROWS) * 118;
-            int y = cy - 71 + (i % ROWS) * 20;
+            int x = cx - 152 + (i / ROWS) * 156;
+            int y = cy - 55 + (i % ROWS) * 20;
             int base = Aspects.innate(minecraft.player, aspect);
             long extra = gear.getOrDefault(aspect, 0L);
-            long total = base + extra;
-            boolean hover = mx >= x && mx < x + 106 && my >= y && my < y + 18;
-            g.fill(x, y, x + 106, y + 18, hover ? 0xff57425a : 0xff191723);
+            int soulPower = Soul.contribution(minecraft.player, aspect);
+            long total = (long) base + soulPower + extra;
+            boolean hover = mx >= x && mx < x + 148 && my >= y && my < y + 18;
+            g.fill(x, y, x + 148, y + 18, hover ? 0xff57425a : 0xff191723);
             drawIcon(g, aspect, x + 2, y + 1);
             String count = Long.toString(total);
-            int right = x + 102 - font.width(count);
+            int right = x + 144 - font.width(count);
             g.drawString(font, font.plainSubstrByWidth(aspect.label().getString(), right - x - 24), x + 22, y + 5, 0xeadfce);
             g.drawString(font, count, right, y + 5, total == 0 ? 0x978ba3 : 0xffdb85);
-            if (hover) tooltip = Component.translatable("gui.noonworld.source", base, extra);
+            if (hover) tooltip = Component.translatable("gui.noonworld.source", base, soulPower, extra);
         }
         super.render(g, mx, my, delta);
+        for (Soul soul : Soul.values()) {
+            int x = cx - 152 + soul.ordinal() * 34;
+            int y = cy - 92;
+            var state = soul.state(minecraft.player);
+            int owned = state.owned();
+            int active = state.active();
+            boolean hover = mx >= x && mx < x + 32 && my >= y && my < y + 32;
+            int rim = hover ? 0xffffe2a5 : state.sick() > 0 ? 0xffeb6f6f : active > 0 ? 0xffbc985f : owned > 0 ? 0xffad5656 : 0xff595062;
+            g.fill(x - 1, y - 1, x + 33, y + 33, rim);
+            var icon = ResourceLocation.fromNamespaceAndPath(Noonworld.MODID,
+                    "textures/gui/soul/" + soul.id + (state.sick() > 0 ? "_sick" : active > 0 ? "" : "_gray") + ".png");
+            g.blit(icon, x, y, 32, 32, 0f, 0f, 32, 32, 32, 32);
+            if (owned > 1) {
+                String number = Integer.toString(owned);
+                g.drawString(font, number, x + 32 - font.width(number), y + 23, 0xffffff);
+            }
+            if (hover) {
+                var lines = new java.util.ArrayList<Component>();
+                var status = owned == 0 ? Component.translatable("gui.noonworld.unknown")
+                        : state.spent() == owned ? Component.translatable("gui.noonworld.spent", owned)
+                        : Component.translatable("gui.noonworld.available", active, owned);
+                lines.add(soul.label().copy().append(" · ").append(status));
+                if (owned == 0 || active > 0) {
+                    var detail = Component.translatable("gui.noonworld.each");
+                    for (Aspect aspect : ASPECTS) {
+                        if (soul.powers.containsKey(aspect))
+                            detail.append("  ").append(aspect.label()).append(" " + soul.powers.get(aspect));
+                    }
+                    lines.add(detail);
+                }
+                if (state.sick() > 0)
+                    lines.add(Component.translatable("gui.noonworld.sick", state.sick(), soul.malady.label())
+                            .withStyle(net.minecraft.ChatFormatting.RED));
+                if (state.spent() > 0) {
+                    long ticks = (long) Math.ceil(state.recovery() - minecraft.level.getGameTime());
+                    lines.add(Component.translatable("gui.noonworld.recovery", state.spent(), Math.max(0, (ticks + 19) / 20)));
+                }
+                SoulEffect.describe(minecraft.player, soul, lines);
+                if (soul == Soul.TRIST || state.spent() > 0) {
+                    long percent = Math.round(SoulRecovery.rate(minecraft.player) * 100);
+                    lines.add(Component.translatable("attribute.noonworld.soul_recovery_rate")
+                            .append(" " + percent + "%").withStyle(net.minecraft.ChatFormatting.AQUA));
+                }
+                g.renderComponentTooltip(font, lines, mx, my);
+            }
+        }
         if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
     }
 }

@@ -19,6 +19,132 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Noonworld.MODID)
 @PrefixGameTestTemplate(false)
 public final class AspectGameTests {
+    @GameTest(template = "empty")
+    public static void apotheosisThreshold(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        var key = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "enchanting_discount");
+        var discount = player.getAttribute(net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(key));
+        int[] raw = {0, 15, 30};
+        helper.assertTrue(SoulAbilities.apotheosisRequirements(player, raw) == raw, "no discount");
+        discount.setBaseValue(.2);
+        int[] levels = SoulAbilities.apotheosisRequirements(player, raw);
+        helper.assertTrue(levels[0] == 0 && levels[1] == 12 && levels[2] == 24, "discounted thresholds");
+        discount.setBaseValue(.8);
+        helper.assertTrue(SoulAbilities.apotheosisRequirements(player, raw)[2] == 15,
+                "305 XP costs more than level 14 can pay");
+        helper.assertTrue(SoulAbilities.requirements(player, raw)[2] == 6 && raw[2] == 30,
+                "vanilla levels and original enchanting power stay independent");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void soulModifiers(GameTestHelper helper) {
+        var spent = new Soul.State(2, 2, 0, 0);
+        var sick = new Soul.State(2, 0, 1, 0);
+        helper.assertTrue(SoulEffect.HEALTH.amount(spent) == 20, "exhaustion keeps extra capacity");
+        helper.assertTrue(SoulEffect.HEALTH.amount(sick) == 12, "each malady costs eight health");
+        for (var effect : SoulEffect.values()) {
+            if (effect == SoulEffect.HEALTH) continue;
+            helper.assertTrue(effect.amount(spent) == 0, effect + " disabled when spent");
+            helper.assertTrue(effect.amount(sick) == effect.amount(new Soul.State(1, 0, 0, 0)),
+                    effect + " counts active copies only");
+        }
+        var many = new Soul.State(64, 0, 0, 0);
+        helper.assertTrue(SoulEffect.RESILIENCE.amount(many) == 6, "flat damage reduction cap");
+        helper.assertTrue(SoulEffect.SPEED.amount(many) == 2, "attack speed cap");
+        helper.assertTrue(SoulEffect.DRAIN.amount(many) == .6, "life steal cap");
+        helper.assertTrue(SoulEffect.RETENTION.amount(many) == 1, "retention cap");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void wistExperience(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        for (int level : new int[]{0, 16, 17, 30, 31, 32, 45}) {
+            player.experienceLevel = level;
+            player.experienceProgress = 0;
+            int base = SoulAbilities.points(player);
+            int next = player.getXpNeededForNextLevel();
+            player.experienceLevel++;
+            helper.assertTrue(SoulAbilities.points(player) == base + next, "XP curve at level " + level);
+        }
+        player.experienceLevel = 30;
+        player.experienceProgress = 0;
+        player.totalExperience = 0;
+        helper.assertTrue(SoulAbilities.points(player) == 1395, "ignore stale total experience");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void playerSouls(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        helper.assertTrue(Aspects.innate(player, Aspect.HEART) == 0, "no innate player heart");
+        for (Soul soul : Soul.values()) {
+            int initial = soul == Soul.HEALTH ? 1 : 0;
+            helper.assertTrue(soul.state(player).owned() == initial && soul.state(player).active() == initial, soul.id);
+        }
+        for (Aspect aspect : Aspect.values()) {
+            int expected = switch (aspect) {
+                case HEART, NECTAR, SCALE -> 1;
+                default -> 0;
+            };
+            helper.assertTrue(Aspects.total(player, aspect) == expected, aspect.id);
+        }
+        var data = new CompoundTag();
+        var souls = new CompoundTag();
+        var health = new CompoundTag();
+        health.putInt("owned", 0);
+        health.putInt("spent", 1);
+        souls.put("health", health);
+        data.put("souls", souls);
+        Aspects.store(player, data);
+        helper.assertTrue(Soul.HEALTH.state(player).owned() == 1 && Aspects.total(player, Aspect.HEART) == 0,
+                "exhaustion retains the last Health");
+        health.putInt("owned", 3);
+        helper.assertTrue(Aspects.total(player, Aspect.HEART) == 2, "two available copies");
+        health.putInt("sick", 1);
+        helper.assertTrue(Aspects.total(player, Aspect.WINTER) == 1 && Aspects.total(player, Aspect.HEART) == 1,
+                "sick and available copies contribute independently");
+        souls.put("mettle", health);
+        helper.assertTrue(Soul.METTLE.state(player).sick() == 0, "Mettle is immune");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void starterSoul(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        var starter = SoulDiscoveries.takeStarter(player);
+        helper.assertTrue(starter != null && starter != Soul.HEALTH, "one non-Health reward");
+        helper.assertTrue(SoulDiscoveries.takeStarter(player) == null, "no second reward");
+        var restored = helper.makeMockPlayer();
+        Aspects.store(restored, Aspects.base(player).copy());
+        helper.assertTrue(SoulDiscoveries.takeStarter(restored) == null, "starter flag survives restore");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void tristRecovery(GameTestHelper helper) {
+        var player = helper.makeMockPlayer();
+        helper.assertTrue(SoulRecovery.rate(player) == 1, "default recovery rate");
+        helper.assertTrue(SoulEffect.RECOVERY.amount(new Soul.State(1, 1, 0, 0)) == 0, "no self bonus when spent");
+        helper.assertTrue(SoulEffect.RECOVERY.amount(new Soul.State(1, 0, 1, 0)) == 0, "no bonus from sick Trist");
+        helper.assertTrue(SoulEffect.RECOVERY.amount(new Soul.State(4, 1, 1, 0)) == 0.5, "only two available copies");
+
+        var souls = new CompoundTag();
+        var entry = new CompoundTag();
+        entry.putInt("spent", 1);
+        souls.put(Soul.CHOR.id, entry);
+        SoulRecovery.schedule(souls, 0, 1.25);
+        helper.assertTrue(entry.getDouble("recovery") == 19200, "one active Trist takes 16 minutes");
+        SoulRecovery.schedule(souls, 3200, 1);
+        helper.assertTrue(entry.getDouble("recovery") == 23200, "spent Trist keeps completed progress");
+        SoulRecovery.schedule(souls, 7200, 2);
+        helper.assertTrue(entry.getDouble("recovery") == 15200, "rate changes affect remaining work");
+        SoulRecovery.schedule(souls, 7201, 2);
+        helper.assertTrue(entry.getDouble("recovery") == 15200, "same rate leaves timer alone");
+        helper.succeed();
+    }
+
     private static void checkTag(GameTestHelper helper, Item item, Aspect aspect) {
         helper.assertTrue(Aspects.provided(new ItemStack(item)).getOrDefault(aspect, 0) == 1, aspect.id);
     }

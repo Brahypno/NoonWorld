@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "noonworld:soul_phost"
+    },
+    "title": {
+      "translate": "advancements.noonworld.phost.title"
+    },
+    "description": {
+      "translate": "advancements.noonworld.phost.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "noonworld:souls/health"
+}

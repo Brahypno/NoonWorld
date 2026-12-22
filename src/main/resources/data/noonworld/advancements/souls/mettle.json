@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "noonworld:soul_mettle"
+    },
+    "title": {
+      "translate": "advancements.noonworld.mettle.title"
+    },
+    "description": {
+      "translate": "advancements.noonworld.mettle.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "noonworld:souls/health"
+}

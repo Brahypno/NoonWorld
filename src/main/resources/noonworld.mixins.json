@@ -5,9 +5,16 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "noonworld.refmap.json",
   "mixins": [
-    "MobBucketAccess"
+    "MobBucketAccess",
+    "FoodHealing",
+    "VillagerPrices",
+    "EnchantMenu",
+    "ApotheosisMenu"
   ],
   "client": [
+    "DarkVision",
+    "EnchantScreen",
+    "ApotheosisScreen"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -29,9 +29,14 @@ import static net.minecraft.commands.Commands.literal;
 public class Noonworld {
     public static final String MODID = "noonworld";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "2", "2"::equals, "2"::equals);
+            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "3", "3"::equals, "3"::equals);
 
     public Noonworld() {
+        var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+        SoulDiscoveries.registerIcons(bus);
+        SoulEffect.register(bus);
+        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
+                net.minecraftforge.fml.config.ModConfig.Type.SERVER, SoulEffect.CONFIG, "noonworld-souls.toml");
         CHANNEL.messageBuilder(CompoundTag.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((tag, buf) -> buf.writeNbt(tag))
                 .decoder(FriendlyByteBuf::readNbt)
@@ -60,6 +65,7 @@ public class Noonworld {
     }
 
     static void sync(ServerPlayer player) {
+        SoulEffect.refresh(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), Aspects.base(player).copy());
     }
 
@@ -67,7 +73,7 @@ public class Noonworld {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), RecipeAspects.snapshot());
-            sync(player);
+            SoulDiscoveries.login(player);
         }
     }
 
@@ -79,6 +85,15 @@ public class Noonworld {
     @SubscribeEvent
     public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) sync(player);
+    }
+
+    @SubscribeEvent
+    public static void tick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END
+                && event.player instanceof ServerPlayer player) {
+            SoulEffect.updateWist(player);
+            SoulRecovery.tick(player);
+        }
     }
 
     @SubscribeEvent
@@ -98,7 +113,28 @@ public class Noonworld {
                         return 1;
                     })));
         }
+        var souls = argument("player", EntityArgument.player());
+        for (Soul soul : Soul.values()) {
+            souls.then(literal(soul.id)
+                    .then(argument("owned", IntegerArgumentType.integer(soul == Soul.HEALTH ? 1 : 0, 64))
+                    .then(argument("spent", IntegerArgumentType.integer(0, 64))
+                    .then(argument("sick", IntegerArgumentType.integer(0, soul.malady == null ? 0 : 64)).executes(ctx -> {
+                        var player = EntityArgument.getPlayer(ctx, "player");
+                        int owned = IntegerArgumentType.getInteger(ctx, "owned");
+                        int spent = IntegerArgumentType.getInteger(ctx, "spent");
+                        int sick = IntegerArgumentType.getInteger(ctx, "sick");
+                        if (spent + sick > owned) {
+                            ctx.getSource().sendFailure(Component.translatable("command.noonworld.invalid_soul"));
+                            return 0;
+                        }
+                        soul.set(player, owned, spent, sick);
+                        ctx.getSource().sendSuccess(() -> player.getDisplayName().copy().append(" · ")
+                                .append(soul.label()).append(" ").append(Component.translatable("command.noonworld.counts", owned, spent, sick)), true);
+                        return 1;
+                    })))));
+        }
         event.getDispatcher().register(literal(MODID).requires(source -> source.hasPermission(2))
+                .then(literal("soul").then(souls))
                 .then(literal("set").then(target))
                 .then(literal("get").then(argument("target", EntityArgument.entity()).executes(ctx -> {
                     if (!(EntityArgument.getEntity(ctx, "target") instanceof LivingEntity living)) {
@@ -110,8 +146,9 @@ public class Noonworld {
                     for (Aspect aspect : Aspect.values()) {
                         int base = Aspects.innate(living, aspect);
                         long extra = gear.getOrDefault(aspect, 0L);
-                        if (base + extra > 0) text.append("  ").append(aspect.label())
-                                .append(" " + (base + extra) + " (" + base + " + " + extra + ")");
+                        int soul = Soul.contribution(living, aspect);
+                        if (base + soul + extra > 0) text.append("  ").append(aspect.label())
+                                .append(" " + (base + soul + extra) + " (" + base + " + " + soul + " + " + extra + ")");
                     }
                     ctx.getSource().sendSuccess(() -> text, false);
                     return 1;

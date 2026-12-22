@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "item": "noonworld:soul_fet"
+    },
+    "title": {
+      "translate": "advancements.noonworld.fet.title"
+    },
+    "description": {
+      "translate": "advancements.noonworld.fet.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "discover": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "noonworld:souls/health"
+}

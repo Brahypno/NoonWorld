@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/health"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/phost"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/mettle"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/fet"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/shapt"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/chor"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/ereb"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/trist"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "noonworld:gui/soul/wist"
+    }
+  ]
+}

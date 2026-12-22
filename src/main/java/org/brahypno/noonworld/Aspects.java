@@ -155,6 +155,6 @@ public final class Aspects {
     }
 
     public static long total(LivingEntity entity, Aspect aspect) {
-        return innate(entity, aspect) + equipped(entity).getOrDefault(aspect, 0L);
+        return (long) innate(entity, aspect) + Soul.contribution(entity, aspect) + equipped(entity).getOrDefault(aspect, 0L);
     }
 }
