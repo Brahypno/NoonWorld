@@ -44,6 +44,22 @@ final class WoodModels extends BlockStateProvider {
         for (var key : WoodData.LAYERS) ground(key, (WoodBlocks.GroundCover) block(key));
         knot();
         darkFruit();
+        for (var species : WoodSpecies.values())
+            itemModels().withExistingParent(species.id() + "_spawn_egg", mcLoc("item/template_spawn_egg"));
+        for (var entry : WaxCoating.COVERS.entrySet()) {
+            var coated = entry.getValue().get();
+            var texture = blockTexture(coated);
+            if (coated instanceof LanternBlock) {
+                var name = texture.getPath().substring("block/".length());
+                for (boolean hanging : new boolean[]{false,true}) {
+                    var model = models().withExistingParent(name + (hanging ? "_hanging" : ""),
+                                    mcLoc(hanging ? "block/template_hanging_lantern" : "block/template_lantern"))
+                            .texture("lantern",texture).texture("particle",texture).renderType("cutout");
+                    getVariantBuilder(coated).partialState().with(LanternBlock.HANGING,hanging)
+                            .modelForState().modelFile(model).addModel();
+                }
+            } else simpleBlock(coated);
+        }
     }
 
     private void darkFruit() {

@@ -498,7 +498,21 @@ public final class AspectGameTests {
         max.setBaseValue(160);
         cow.setHealth(1);
         helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 5, "base health, not wounds");
-        helper.assertTrue(Aspects.innate(cow, Aspect.GRAIL) == 3, "blood grows more slowly");
+        helper.assertTrue(Aspects.innate(cow, Aspect.GRAIL) == 2, "health must not increase tagged Grail");
+        var cat = helper.spawn(EntityType.CAT, 1, 1, 1);
+        helper.assertTrue(Aspects.species(EntityType.CAT).getOrDefault(Aspect.GRAIL, 0) == 1, "cat species Grail");
+        for (int[] sample : new int[][]{{10, 1}, {20, 1}, {39, 1}, {40, 2}, {159, 2},
+                {160, 3}, {320, 3}, {640, 4}, {1280, 4}, {10, 1}}) {
+            cat.getAttribute(Attributes.MAX_HEALTH).setBaseValue(sample[0]);
+            helper.assertTrue(Aspects.innate(cat, Aspect.HEART) == sample[1]
+                    && Aspects.innate(cat, Aspect.GRAIL) == sample[1], "cat at base health " + sample[0]);
+        }
+        helper.assertTrue(!Aspects.species(EntityType.ENDER_DRAGON).containsKey(Aspect.GRAIL),
+                "high health alone must not grant Grail");
+        helper.assertTrue(!Aspects.provided(new ItemStack(Items.AXOLOTL_BUCKET)).containsKey(Aspect.GRAIL),
+                "bucket must not inherit health-based Grail");
+        helper.assertTrue(Aspects.provided(new ItemStack(Items.COD_BUCKET)).getOrDefault(Aspect.GRAIL, 0) == 1,
+                "bucket must inherit species-specific Grail");
         max.addTransientModifier(new AttributeModifier("temporary bonus", 500, AttributeModifier.Operation.ADDITION));
         helper.assertTrue(Aspects.innate(cow, Aspect.HEART) == 5, "temporary buffs excluded");
         Aspects.setInnate(cow, Aspect.HEART, 1);
@@ -510,7 +524,7 @@ public final class AspectGameTests {
         var powers = Aspects.defaults(drowned);
         helper.assertTrue(powers.get(Aspect.WINTER) == 6 && powers.get(Aspect.MOON) == 2, "aquatic undead");
         helper.assertTrue(!powers.containsKey(Aspect.HEART) && !powers.containsKey(Aspect.GRAIL), "undead");
-        helper.assertTrue(!Aspects.species(EntityType.IRON_GOLEM).containsKey(Aspect.GRAIL), "bloodless");
+        helper.assertTrue(!Aspects.species(EntityType.IRON_GOLEM).containsKey(Aspect.GRAIL), "iron golem");
         helper.assertTrue(Aspects.species(EntityType.PLAYER).isEmpty(), "player defaults");
         helper.assertTrue(Aspects.species(EntityType.ARROW).isEmpty(), "projectiles");
         helper.assertTrue(EntityAspectRules.vitality(19) == 1 && EntityAspectRules.vitality(20) == 2

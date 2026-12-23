@@ -58,6 +58,20 @@ public final class WoodData {
     public static void gather(GatherDataEvent event) {
         var gen = event.getGenerator();
         var out = gen.getPackOutput();
+        gen.addProvider(event.includeServer(), new net.minecraft.data.tags.EntityTypeTagsProvider(
+                out, event.getLookupProvider(), Noonworld.MODID, event.getExistingFileHelper()) {
+            @Override
+            protected void addTags(net.minecraft.core.HolderLookup.Provider lookup) {
+                tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                        id("aspects/grail/1"))).add(net.minecraft.world.entity.EntityType.CAT);
+                for (var species : WoodSpecies.values()) {
+                    for (String aspect : species.aspects) {
+                        tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                                id("mod_aspects/" + aspect))).add(species.type.get());
+                    }
+                }
+            }
+        });
         var blocks = gen.addProvider(event.includeServer(), new ForestTags(out, event));
         gen.addProvider(event.includeServer(), new ForestItems(out, event, blocks));
         gen.addProvider(event.includeServer(), new Recipes(out));

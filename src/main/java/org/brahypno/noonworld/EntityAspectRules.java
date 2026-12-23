@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 
 final class EntityAspectRules {
     private static final TagKey<EntityType<?>> UNDEAD = tag("undead");
-    private static final TagKey<EntityType<?>> BLOODLESS = tag("bloodless");
     private static final TagKey<EntityType<?>> AQUATIC = tag("aquatic");
 
     private static TagKey<EntityType<?>> tag(String name) {
@@ -44,11 +43,12 @@ final class EntityAspectRules {
         };
         if (aquatic) values.merge(Aspect.MOON, 1, Math::max);
         if (health > 0 && Double.isFinite(health)) {
-            int vitality = vitality(health);
-            values.merge(undead ? Aspect.WINTER : Aspect.HEART, vitality, Math::max);
-            if (!undead && !type.is(BLOODLESS) && health >= 8) {
-                values.merge(Aspect.GRAIL, (vitality + 1) / 2, Math::max);
+            int level = vitality(health);
+            if (!undead && type == EntityType.CAT) {
+                level = (level + 1) / 2;
+                values.merge(Aspect.GRAIL, level, Math::max);
             }
+            values.merge(undead ? Aspect.WINTER : Aspect.HEART, level, Math::max);
         }
         if (type.getCategory() == MobCategory.MONSTER && attributes.hasAttribute(Attributes.ATTACK_DAMAGE)) {
             double attack = attributes.getBaseValue(Attributes.ATTACK_DAMAGE);
