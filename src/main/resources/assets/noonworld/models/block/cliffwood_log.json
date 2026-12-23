@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "noonworld:block/cliffwood_end",
+    "side": "noonworld:block/cliffwood_log"
+  }
+}

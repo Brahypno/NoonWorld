@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "noonworld:archroot_planks"
+    }
+  ],
+  "result": {
+    "item": "noonworld:archroot_button"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/archroot_leaves",
+  "textures": {
+    "all": "noonworld:block/archroot_leaves_ink"
+  }
+}

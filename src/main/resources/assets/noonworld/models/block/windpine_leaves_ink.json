@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/windpine_leaves",
+  "textures": {
+    "all": "noonworld:block/windpine_leaves_ink"
+  }
+}

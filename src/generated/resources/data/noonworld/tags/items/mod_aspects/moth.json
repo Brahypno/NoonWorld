@@ -1,0 +1,18 @@
+{
+  "values": [
+    "#noonworld:rootling_logs",
+    "noonworld:rootling_sapling",
+    "noonworld:rootling_leaves",
+    "noonworld:rootling_planks",
+    "noonworld:rootling_stairs",
+    "noonworld:rootling_slab",
+    "noonworld:rootling_fence",
+    "noonworld:rootling_fence_gate",
+    "noonworld:rootling_door",
+    "noonworld:rootling_trapdoor",
+    "noonworld:rootling_button",
+    "noonworld:rootling_pressure_plate",
+    "noonworld:coil_fern",
+    "noonworld:iron_fern"
+  ]
+}

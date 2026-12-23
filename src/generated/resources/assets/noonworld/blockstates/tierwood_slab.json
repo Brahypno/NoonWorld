@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/tierwood_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/tierwood_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/tierwood_slab_top"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "type": "noonworld:wood",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "noonworld:wood",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "noonworld:interwoven_wood",
+          "parameters": {
+            "temperature": [
+              -0.22,
+              0.36
+            ],
+            "humidity": [
+              -2,
+              0.1
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:rootwood",
+          "parameters": {
+            "temperature": [
+              -0.22,
+              0.36
+            ],
+            "humidity": [
+              0.1,
+              2
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:velvet_marsh",
+          "parameters": {
+            "temperature": [
+              -2,
+              -0.22
+            ],
+            "humidity": [
+              -2,
+              2
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:shale_ridge",
+          "parameters": {
+            "temperature": [
+              0.36,
+              2
+            ],
+            "humidity": [
+              -2,
+              2
+            ],
+            "continentalness": 0,
+            "erosion": 0,
+            "weirdness": 0,
+            "depth": 0,
+            "offset": 0
+          }
+        }
+      ]
+    }
+  }
+}

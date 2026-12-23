@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/rootling_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/rootling_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/rootling_slab_top"
+    }
+  }
+}

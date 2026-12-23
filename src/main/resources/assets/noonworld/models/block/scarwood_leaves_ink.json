@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/scarwood_leaves",
+  "textures": {
+    "all": "noonworld:block/scarwood_leaves_ink"
+  }
+}

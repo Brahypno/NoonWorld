@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/crescent_pad",
+  "textures": {
+    "layer": "noonworld:block/crescent_pad_round"
+  }
+}

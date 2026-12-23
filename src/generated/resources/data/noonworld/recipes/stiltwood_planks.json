@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "tag": "noonworld:stiltwood_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "item": "noonworld:stiltwood_planks"
+  }
+}

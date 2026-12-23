@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/archroot_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/archroot_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/archroot_slab_top"
+    }
+  }
+}

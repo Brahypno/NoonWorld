@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0.95,
+  "effects": {
+    "fog_color": 5650249,
+    "sky_color": 4544127,
+    "water_color": 2443348,
+    "water_fog_color": 1057841,
+    "foliage_color": 8536633,
+    "grass_color": 8536633
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "noonworld:interwoven_wood"
+    ]
+  ]
+}

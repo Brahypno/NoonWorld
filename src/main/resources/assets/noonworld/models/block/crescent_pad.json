@@ -1,0 +1,29 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#layer",
+    "layer": "noonworld:block/crescent_pad"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.5,
+        0
+      ],
+      "to": [
+        16,
+        0.5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#layer"
+        },
+        "down": {
+          "texture": "#layer"
+        }
+      }
+    }
+  ]
+}

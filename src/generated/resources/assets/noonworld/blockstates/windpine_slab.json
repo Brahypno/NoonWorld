@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/windpine_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/windpine_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/windpine_slab_top"
+    }
+  }
+}

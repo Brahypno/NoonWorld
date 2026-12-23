@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "depth=1": {
+      "model": "noonworld:block/well_moss_1"
+    },
+    "depth=2": {
+      "model": "noonworld:block/well_moss_2"
+    },
+    "depth=3": {
+      "model": "noonworld:block/well_moss_3"
+    }
+  }
+}

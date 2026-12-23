@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noonworld:block/peat",
+        "y": 0
+      },
+      {
+        "model": "noonworld:block/peat",
+        "y": 90
+      },
+      {
+        "model": "noonworld:block/peat",
+        "y": 180
+      },
+      {
+        "model": "noonworld:block/peat",
+        "y": 270
+      }
+    ]
+  }
+}

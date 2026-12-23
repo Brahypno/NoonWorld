@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/rootling_leaves",
+  "textures": {
+    "all": "noonworld:block/rootling_leaves_ink"
+  }
+}

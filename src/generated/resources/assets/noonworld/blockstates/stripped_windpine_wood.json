@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "noonworld:block/stripped_windpine_wood_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "noonworld:block/stripped_windpine_wood"
+    },
+    "axis=z": {
+      "model": "noonworld:block/stripped_windpine_wood_horizontal",
+      "x": 90
+    }
+  }
+}

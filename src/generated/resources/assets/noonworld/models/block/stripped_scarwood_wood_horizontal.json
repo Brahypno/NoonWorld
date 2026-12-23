@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "noonworld:block/stripped_scarwood_log",
+    "side": "noonworld:block/stripped_scarwood_log"
+  }
+}

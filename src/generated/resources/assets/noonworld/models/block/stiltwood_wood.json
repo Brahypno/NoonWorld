@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "noonworld:block/stiltwood_log",
+    "side": "noonworld:block/stiltwood_log"
+  }
+}

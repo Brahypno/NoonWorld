@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -38,12 +38,12 @@ final class RecipeAspects {
 
     record Table(Map<Item, Map<Aspect, Integer>> entries) {
         void write(FriendlyByteBuf buf) {
-            buf.writeMap(entries, (b, item) -> b.writeResourceLocation(BuiltInRegistries.ITEM.getKey(item)),
+            buf.writeMap(entries, (b, item) -> b.writeResourceLocation(ForgeRegistries.ITEMS.getKey(item)),
                     (b, levels) -> b.writeMap(levels, (out, a) -> out.writeEnum(a), (out, n) -> out.writeByte(n)));
         }
 
         static Table read(FriendlyByteBuf buf) {
-            return new Table(buf.readMap(b -> BuiltInRegistries.ITEM.get(b.readResourceLocation()),
+            return new Table(buf.readMap(b -> ForgeRegistries.ITEMS.getValue(b.readResourceLocation()),
                     b -> b.readMap(in -> in.readEnum(Aspect.class), in -> (int) in.readUnsignedByte())));
         }
     }
@@ -137,7 +137,7 @@ final class RecipeAspects {
                 options.add(new Input(item, returned, stack.getCount()));
             }
             if (options.isEmpty()) return;
-            options.sort(Comparator.comparing(o -> BuiltInRegistries.ITEM.getKey(o.item).toString()));
+            options.sort(Comparator.comparing(o -> ForgeRegistries.ITEMS.getKey(o.item).toString()));
             slots.add(options);
         }
         if (!slots.isEmpty()) rules.add(new Rule(id.toString(), output.getItem(), output.getCount(), slots));
@@ -221,12 +221,14 @@ final class RecipeAspects {
         var levels = new EnumMap<Aspect, Integer>(Aspect.class);
         boolean reversible = uniform && rule.quantity == 1 && units > 1
                 && unpacking.contains(new Unpack(rule.output, material, units));
-        Process process = reversible || rule.output.builtInRegistryHolder().is(COMPRESSION)
+        // Recipe tags belong to the stack's registry holder, not the Forge remapping delegate.
+        var outputHolder = rule.output.getDefaultInstance().getItemHolder();
+        Process process = reversible || outputHolder.is(COMPRESSION)
                 ? Process.COMPRESSION
-                : rule.output.builtInRegistryHolder().is(REFINED) ? Process.REFINING : Process.CRAFTING;
+                : outputHolder.is(REFINED) ? Process.REFINING : Process.CRAFTING;
         totals.forEach((a, sum) -> levels.put(a, quality(peaks.get(a), sum, rule.quantity, process)));
         // Reduce only inherited Forge, before comparing recipes and applying explicit floors.
-        if (levels.containsKey(Aspect.FORGE) && rule.output.builtInRegistryHolder().is(HALVE_RECIPE_FORGE)) {
+        if (levels.containsKey(Aspect.FORGE) && outputHolder.is(HALVE_RECIPE_FORGE)) {
             levels.put(Aspect.FORGE, halfForge(levels.get(Aspect.FORGE)));
         }
         floors.getOrDefault(rule.output, Map.of()).forEach((a, n) -> levels.merge(a, n, Math::max));

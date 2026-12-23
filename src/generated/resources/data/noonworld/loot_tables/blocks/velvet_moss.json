@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "noonworld:velvet_moss",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "depth": "2"
+                  }
+                }
+              ],
+              "count": 2.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "add": false,
+              "conditions": [
+                {
+                  "block": "noonworld:velvet_moss",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "depth": "3"
+                  }
+                }
+              ],
+              "count": 3.0,
+              "function": "minecraft:set_count"
+            },
+            {
+              "function": "minecraft:explosion_decay"
+            }
+          ],
+          "name": "noonworld:velvet_moss"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "noonworld:blocks/velvet_moss"
+}

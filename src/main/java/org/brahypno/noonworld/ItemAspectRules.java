@@ -93,6 +93,8 @@ final class ItemAspectRules {
     }
 
     private static int swordEdge(ItemStack stack) {
+        // The numerical mining level is stable even when mods insert tiers into Forge’s ordering.
+        @SuppressWarnings("deprecation")
         int tier = stack.getItem() instanceof TieredItem sword ? sword.getTier().getLevel() : 0;
         // Evaluate the stack in isolation with the player's unarmed damage.
         // Vanilla handles additive, base multiplier and total multiplier ordering.

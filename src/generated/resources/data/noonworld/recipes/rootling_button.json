@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "noonworld:rootling_planks"
+    }
+  ],
+  "result": {
+    "item": "noonworld:rootling_button"
+  }
+}

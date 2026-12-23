@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/scarwood_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/scarwood_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/scarwood_slab_top"
+    }
+  }
+}

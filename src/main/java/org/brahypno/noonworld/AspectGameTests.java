@@ -15,6 +15,7 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.core.registries.Registries;
 
 @GameTestHolder(Noonworld.MODID)
 @PrefixGameTestTemplate(false)
@@ -184,7 +185,7 @@ public final class AspectGameTests {
 
     private static void checkInstalled(GameTestHelper helper, String mod, String path, Map<Aspect, Integer> expected) {
         var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(mod, path);
-        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id)
+        helper.getLevel().registryAccess().registryOrThrow(Registries.ITEM).getOptional(id)
                 .ifPresent(item -> checkValues(helper, item, expected));
     }
 
@@ -346,9 +347,10 @@ public final class AspectGameTests {
         helper.assertTrue(RecipeAspects.quality(50, 450, 1, ordinary) == 50, "cap");
         helper.assertTrue(Aspects.species(EntityType.BEE).get(Aspect.NECTAR) == 3, "bee tag overlap");
         helper.assertTrue(Aspects.species(EntityType.SKELETON).get(Aspect.WINTER) == 3, "skeleton tag");
-        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+        var items = helper.getLevel().registryAccess().registryOrThrow(Registries.ITEM);
+        for (var item : items) {
             // The spawner is explicitly checked for an empty value in the item tests.
-            if (item == Items.AIR || item == Items.SPAWNER || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)
+            if (item == Items.AIR || item == Items.SPAWNER || !items.getKey(item)
                     .getNamespace().equals("minecraft")) continue;
             helper.assertTrue(!Aspects.provided(item.getDefaultInstance()).isEmpty(), "Missing powers for " + item);
         }
@@ -357,7 +359,7 @@ public final class AspectGameTests {
 
     @GameTest(template = "empty")
     public static void optionalCompatibility(GameTestHelper helper) {
-        var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var registry = helper.getLevel().registryAccess().registryOrThrow(Registries.ITEM);
         registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("malum", "hex_ash"))
                 .ifPresent(item -> checkValues(helper, item, Map.of(Aspect.MOON, 1, Aspect.WINTER, 1)));
         registry.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("malum", "tainted_rock_tablet"))

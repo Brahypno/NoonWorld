@@ -16,6 +16,7 @@ import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -31,11 +32,12 @@ public class Noonworld {
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "3", "3"::equals, "3"::equals);
 
-    public Noonworld() {
-        var bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
+    public Noonworld(FMLJavaModLoadingContext loadingContext) {
+        var bus = loadingContext.getModEventBus();
         SoulDiscoveries.registerIcons(bus);
+        InterwovenWood.register(bus);
         SoulEffect.register(bus);
-        net.minecraftforge.fml.ModLoadingContext.get().registerConfig(
+        loadingContext.registerConfig(
                 net.minecraftforge.fml.config.ModConfig.Type.SERVER, SoulEffect.CONFIG, "noonworld-souls.toml");
         CHANNEL.messageBuilder(CompoundTag.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder((tag, buf) -> buf.writeNbt(tag))

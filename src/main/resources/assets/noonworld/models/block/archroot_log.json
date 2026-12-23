@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "noonworld:block/archroot_end",
+    "side": "noonworld:block/archroot_log"
+  }
+}

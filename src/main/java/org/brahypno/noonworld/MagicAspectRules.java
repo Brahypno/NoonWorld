@@ -2,7 +2,7 @@ package org.brahypno.noonworld;
 
 import java.lang.reflect.Method;
 import java.util.Map;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -36,7 +36,7 @@ final class MagicAspectRules {
                     }
                 }
                 if (!HAS_IRON) continue;
-                var key = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
+                var key = ForgeRegistries.ATTRIBUTES.getKey(attribute);
                 if (key == null || !IRON.equals(key.getNamespace())) continue;
                 var path = key.getPath();
                 boolean mana = path.equals("max_mana");

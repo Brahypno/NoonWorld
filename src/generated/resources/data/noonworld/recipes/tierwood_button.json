@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "noonworld:tierwood_planks"
+    }
+  ],
+  "result": {
+    "item": "noonworld:tierwood_button"
+  }
+}

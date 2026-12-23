@@ -1,6 +1,6 @@
 package org.brahypno.noonworld;
 
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -27,7 +27,7 @@ final class BucketContents {
         if (stack.getItem() instanceof MobBucketItem bucket) {
             return ((MobBucketAccess) bucket).noonworld$containedType();
         }
-        var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
         String path = id.getPath();
         // These bottles hold the same vanilla species as their released mobs.
         if (id.getNamespace().equals("buzzier_bees")) {
@@ -42,7 +42,7 @@ final class BucketContents {
         if (!id.getNamespace().equals("forbidden_arcanus") || !path.startsWith(EDELWOOD)
                 || !path.endsWith(SUFFIX) || path.length() <= EDELWOOD.length() + SUFFIX.length()) return null;
         String name = path.substring(EDELWOOD.length(), path.length() - SUFFIX.length());
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(
-                ResourceLocation.fromNamespaceAndPath("minecraft", name)).orElse(null);
+        return ForgeRegistries.ENTITY_TYPES.getHolder(
+                ResourceLocation.fromNamespaceAndPath("minecraft", name)).map(net.minecraft.core.Holder::value).orElse(null);
     }
 }

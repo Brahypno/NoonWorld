@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "noonworld:scarwood_planks"
+    }
+  ],
+  "result": {
+    "item": "noonworld:scarwood_button"
+  }
+}

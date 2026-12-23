@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -14,7 +14,7 @@ import net.minecraft.world.item.crafting.Recipe;
 record AspectRecipe(ItemStack result, List<Ingredient> inputs) {
     static AspectRecipe read(Recipe<?> recipe, RegistryAccess registry) {
         try {
-            String type = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer()).toString();
+            String type = ForgeRegistries.RECIPE_SERIALIZERS.getKey(recipe.getSerializer()).toString();
             return switch (type) {
                 case "malum:spirit_infusion", "malum:runeworking", "malum:spirit_focusing",
                         "malum:spirit_transmutation", "malum:favor_of_the_void" -> malum(recipe, type);

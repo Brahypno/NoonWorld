@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "noonworld:block/humus",
+        "y": 0
+      },
+      {
+        "model": "noonworld:block/humus",
+        "y": 90
+      },
+      {
+        "model": "noonworld:block/humus",
+        "y": 180
+      },
+      {
+        "model": "noonworld:block/humus",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "values": [
+    "#noonworld:archroot_logs",
+    "noonworld:archroot_sapling",
+    "noonworld:archroot_leaves",
+    "noonworld:archroot_planks",
+    "noonworld:archroot_stairs",
+    "noonworld:archroot_slab",
+    "noonworld:archroot_fence",
+    "noonworld:archroot_fence_gate",
+    "noonworld:archroot_door",
+    "noonworld:archroot_trapdoor",
+    "noonworld:archroot_button",
+    "noonworld:archroot_pressure_plate",
+    "#noonworld:cliffwood_logs",
+    "noonworld:cliffwood_sapling",
+    "noonworld:cliffwood_leaves",
+    "noonworld:cliffwood_planks",
+    "noonworld:cliffwood_stairs",
+    "noonworld:cliffwood_slab",
+    "noonworld:cliffwood_fence",
+    "noonworld:cliffwood_fence_gate",
+    "noonworld:cliffwood_door",
+    "noonworld:cliffwood_trapdoor",
+    "noonworld:cliffwood_button",
+    "noonworld:cliffwood_pressure_plate",
+    "noonworld:shale_soil",
+    "noonworld:root_fungus"
+  ]
+}

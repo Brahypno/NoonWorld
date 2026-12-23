@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/cliffwood_leaves",
+  "textures": {
+    "all": "noonworld:block/cliffwood_leaves_ink"
+  }
+}

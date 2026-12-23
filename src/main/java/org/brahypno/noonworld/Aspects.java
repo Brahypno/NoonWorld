@@ -3,7 +3,7 @@ package org.brahypno.noonworld;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.stream.Stream;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +60,7 @@ public final class Aspects {
     }
 
     private static Map<Aspect, Integer> resolve(EntityType<?> type, LivingEntity entity) {
-        var values = tagged(type.getTags(), !BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals("minecraft"));
+        var values = tagged(type.getTags(), !ForgeRegistries.ENTITY_TYPES.getKey(type).getNamespace().equals("minecraft"));
         EntityAspectRules.apply(type, entity, values);
         return values;
     }
@@ -120,7 +120,7 @@ public final class Aspects {
             contents.replaceAll((aspect, level) -> Math.min(level, MAX_ITEM_LEVEL));
             return contents;
         }
-        boolean modded = !BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("minecraft");
+        boolean modded = !ForgeRegistries.ITEMS.getKey(stack.getItem()).getNamespace().equals("minecraft");
         var result = tagged(stack.getTags(), modded);
         ItemAspectRules.apply(stack, result, modded);
         result.replaceAll((aspect, level) -> Math.min(level, MAX_ITEM_LEVEL));

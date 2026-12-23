@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "depth=1": {
+      "model": "noonworld:block/black_lichen_1"
+    },
+    "depth=2": {
+      "model": "noonworld:block/black_lichen_2"
+    },
+    "depth=3": {
+      "model": "noonworld:block/black_lichen_3"
+    }
+  }
+}

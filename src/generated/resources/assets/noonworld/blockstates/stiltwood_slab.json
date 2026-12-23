@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/stiltwood_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/stiltwood_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/stiltwood_slab_top"
+    }
+  }
+}

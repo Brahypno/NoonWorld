@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "noonworld:block/windpine_planks",
+    "side": "noonworld:block/windpine_planks",
+    "top": "noonworld:block/windpine_planks"
+  }
+}

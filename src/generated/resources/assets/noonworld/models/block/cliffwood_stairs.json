@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "noonworld:block/cliffwood_planks",
+    "side": "noonworld:block/cliffwood_planks",
+    "top": "noonworld:block/cliffwood_planks"
+  }
+}

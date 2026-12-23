@@ -1,0 +1,6 @@
+{
+  "parent": "noonworld:block/veilwood_leaves",
+  "textures": {
+    "all": "noonworld:block/veilwood_leaves_ink"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "noonworld:block/dark_fruit"
+  },
+  "transform": {
+    "translation": [
+      0.125,
+      -0.125,
+      0.0
+    ]
+  }
+}

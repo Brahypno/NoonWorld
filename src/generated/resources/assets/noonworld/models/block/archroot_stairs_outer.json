@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "noonworld:block/archroot_planks",
+    "side": "noonworld:block/archroot_planks",
+    "top": "noonworld:block/archroot_planks"
+  }
+}

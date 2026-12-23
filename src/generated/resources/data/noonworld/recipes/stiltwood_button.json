@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "noonworld:stiltwood_planks"
+    }
+  ],
+  "result": {
+    "item": "noonworld:stiltwood_button"
+  }
+}

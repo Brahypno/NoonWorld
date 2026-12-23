@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noonworld:block/veilwood_slab"
+    },
+    "type=double": {
+      "model": "noonworld:block/veilwood_planks"
+    },
+    "type=top": {
+      "model": "noonworld:block/veilwood_slab_top"
+    }
+  }
+}

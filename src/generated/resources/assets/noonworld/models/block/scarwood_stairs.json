@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "noonworld:block/scarwood_planks",
+    "side": "noonworld:block/scarwood_planks",
+    "top": "noonworld:block/scarwood_planks"
+  }
+}

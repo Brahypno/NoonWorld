@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "noonworld:block/rootling_planks",
+    "side": "noonworld:block/rootling_planks",
+    "top": "noonworld:block/rootling_planks"
+  }
+}

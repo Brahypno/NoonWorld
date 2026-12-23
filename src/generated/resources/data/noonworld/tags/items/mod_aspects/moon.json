@@ -1,0 +1,23 @@
+{
+  "values": [
+    "#noonworld:veilwood_logs",
+    "noonworld:veilwood_sapling",
+    "noonworld:veilwood_leaves",
+    "noonworld:veilwood_planks",
+    "noonworld:veilwood_stairs",
+    "noonworld:veilwood_slab",
+    "noonworld:veilwood_fence",
+    "noonworld:veilwood_fence_gate",
+    "noonworld:veilwood_door",
+    "noonworld:veilwood_trapdoor",
+    "noonworld:veilwood_button",
+    "noonworld:veilwood_pressure_plate",
+    "noonworld:water_cup",
+    "noonworld:crescent_pad",
+    "noonworld:water_vine",
+    "noonworld:pool_cap",
+    "noonworld:dew_bush",
+    "noonworld:well_moss",
+    "noonworld:peat"
+  ]
+}
