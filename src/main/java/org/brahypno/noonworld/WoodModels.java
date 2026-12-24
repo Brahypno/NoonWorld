@@ -45,6 +45,9 @@ final class WoodModels extends BlockStateProvider {
         axisBlock((RotatedPillarBlock) block("inscribed_bark"),modLoc("block/inscribed_bark"),modLoc("block/scarwood_end"));
         parent("inscribed_bark", "");
         itemModels().withExistingParent("lost_dead_spawn_egg", mcLoc("item/template_spawn_egg"));
+        for (var root : java.util.List.of("echo_root","marrow_root","scraped_root"))
+            simpleBlockWithItem(block(root),cubeAll(block(root)));
+        itemModels().basicItem(WoodBlocks.ROOT_MARROW.get());
         itemModels().basicItem(WoodBlocks.RUBBING.get());
         var loose=getVariantBuilder(WoodBlocks.LOOSE_BARK.get());
         for (int stage=0;stage<=LooseBark.SPENT;stage++) {

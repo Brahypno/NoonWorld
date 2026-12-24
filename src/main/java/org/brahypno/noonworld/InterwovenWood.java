@@ -34,6 +34,7 @@ final class InterwovenWood extends Feature<NoneFeatureConfiguration> {
     static void register(IEventBus bus) {
         FEATURES.register("interwoven_wood", InterwovenWood::new);
         FEATURES.register(bus);
+        EchoHallStructure.register(bus);
         BranchKnot.register(bus);
         WoodBlocks.register(bus);
     }

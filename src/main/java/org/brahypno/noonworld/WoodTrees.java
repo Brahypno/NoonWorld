@@ -32,6 +32,20 @@ final class WoodTrees {
         this.center = center;
     }
 
+    private net.minecraft.world.level.levelgen.structure.BoundingBox hallClip;
+
+    // Plan the same pair on every pass. Only the current chunk owns the final writes.
+    void hallTrees(BlockPos[] bases,net.minecraft.world.level.levelgen.structure.BoundingBox clip) {
+        hallClip=clip;
+        plan=new LinkedHashMap<>();
+        for (var base:bases) giant(base);
+        finishCanopy();
+        plan.forEach((pos,state)->{
+            if (clip.isInside(pos) && world.isEmptyBlock(pos)) world.setBlock(pos,state,2);
+        });
+        decorations.forEach(Runnable::run);
+    }
+
     private boolean ink;
     private Map<BlockPos, BlockState> plan;
     private final Set<BlockPos> canopy = new HashSet<>();
@@ -91,6 +105,7 @@ final class WoodTrees {
     }
 
     private BlockPos support(BlockPos end) {
+        if (hallClip!=null) return new BlockPos(end.getX(),center.getY()+10,end.getZ());
         if (plan == null) return floor(world, end.getX(), end.getZ());
         var foot = new BlockPos(end.getX(), center.getY(), end.getZ());
         for (int i = 0; i < 4 && world.isEmptyBlock(foot.below()); i++) foot = foot.below();
@@ -127,6 +142,10 @@ final class WoodTrees {
 
     private void wood(BlockPos p, BlockState state) {
         if (!within(p)) return;
+        if (hallClip!=null) {
+            put(p,state);
+            return;
+        }
         var old = world.getBlockState(p);
         if (old.isAir() || old.is(Blocks.WATER) || old.getBlock() instanceof LeavesBlock
                 && (plan == null || !old.getValue(LeavesBlock.PERSISTENT))
@@ -171,13 +190,14 @@ final class WoodTrees {
                 double distance = r + (double) (y*y)/(ry*ry);
                 if (distance > 0.65 && distance > 0.72 + random.nextDouble() * 0.48) continue;
                 BlockPos leaf = p.offset(x, y, z);
-                if (within(leaf) && world.isEmptyBlock(leaf)) put(leaf, leaves);
+                if (within(leaf) && (hallClip!=null || world.isEmptyBlock(leaf))) put(leaf, leaves);
             }
         }
     }
 
     private void pendant(BlockPos p, Block plant, int length) {
         if (!within(p)) return;
+        if (hallClip!=null && !hallClip.isInside(p)) return;
         if (plan == null) WoodLandscape.hang(world, p, plant, length);
         else decorations.add(() -> WoodLandscape.hang(world, p, plant, length));
     }

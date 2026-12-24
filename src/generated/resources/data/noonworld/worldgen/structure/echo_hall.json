@@ -1,0 +1,6 @@
+{
+  "type": "noonworld:echo_hall",
+  "biomes": "#noonworld:has_structure/echo_hall",
+  "spawn_overrides": {},
+  "step": "underground_structures"
+}

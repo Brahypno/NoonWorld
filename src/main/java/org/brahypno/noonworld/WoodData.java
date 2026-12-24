@@ -56,6 +56,7 @@ public final class WoodData {
 
     @SubscribeEvent
     public static void gather(GatherDataEvent event) {
+        EchoHallData.gather(event);
         var gen = event.getGenerator();
         var out = gen.getPackOutput();
         gen.addProvider(event.includeServer(), new net.minecraft.data.tags.EntityTypeTagsProvider(
@@ -100,6 +101,11 @@ public final class WoodData {
         gen.addProvider(event.includeServer(), new Recipes(out));
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK),
+                new LootTableProvider.SubProviderEntry(() -> output -> output.accept(EchoRoot.SCRAPING,
+                        LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(
+                                WoodBlocks.ROOT_MARROW.get()).apply(SetItemCountFunction.setCount(
+                                net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(1,2)))))),
+                        LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(() -> output -> {
                     var pool=LootPool.lootPool().setRolls(ConstantValue.exactly(1));
                     for (var entry : List.of("branch","path","eye")) {
@@ -142,7 +148,7 @@ public final class WoodData {
             BlockTags.SAPLINGS, BlockTags.PLANKS, BlockTags.WOODEN_STAIRS, BlockTags.WOODEN_SLABS,
             BlockTags.WOODEN_FENCES, BlockTags.FENCE_GATES, BlockTags.WOODEN_DOORS, BlockTags.WOODEN_TRAPDOORS,
             BlockTags.WOODEN_BUTTONS, BlockTags.WOODEN_PRESSURE_PLATES, BlockTags.SMALL_FLOWERS,
-            local("soils"), local("grasses"), local("ferns"), local("shrubs"), local("vines"), local("mosses"),
+            local("hall_roots"), local("soils"), local("grasses"), local("ferns"), local("shrubs"), local("vines"), local("mosses"),
             local("fungi"), local("aquatic_plants"), local("forest_fruits"), local("branch_knots"), local("forest_floor"),
             net.minecraftforge.common.Tags.Blocks.FENCES_WOODEN, net.minecraftforge.common.Tags.Blocks.FENCE_GATES_WOODEN);
 
@@ -274,6 +280,9 @@ public final class WoodData {
             tag(BlockTags.SMALL_FLOWERS).add(block("bell_bloom"), block("marrow_cup"), block("star_bloom"), block("water_cup"));
             tag(BlockTags.MINEABLE_WITH_SHOVEL).addTag(local("soils")).add(block("rotting_litter"));
             tag(BlockTags.MINEABLE_WITH_HOE).addTag(local("mosses")).addTag(local("fungi"));
+            group("hall_roots","echo_root","marrow_root","scraped_root");
+            tag(BlockTags.LOGS_THAT_BURN).addTag(local("hall_roots"));
+            tag(BlockTags.MINEABLE_WITH_AXE).addTag(local("hall_roots"));
             tag(BlockTags.LOGS).add(WoodBlocks.LOOSE_BARK.get());
             tag(BlockTags.MINEABLE_WITH_AXE).add(WoodBlocks.LOOSE_BARK.get());
             tag(BlockTags.MINEABLE_WITH_AXE).add(block("branch_knot")).addTag(local("vines"));
@@ -318,7 +327,7 @@ public final class WoodData {
                             name + "_log", "stripped_" + name + "_log", name + "_sapling", name + "_leaves"),
                     PARTS.stream().map(part -> name + "_" + part)));
             return java.util.stream.Stream.concat(java.util.stream.Stream.concat(wood, LAYERS.stream()),
-                    java.util.stream.Stream.of("dark_fruit","inscribed_bark")).map(WoodData::block).toList();
+                    java.util.stream.Stream.of("dark_fruit","inscribed_bark","echo_root","marrow_root","scraped_root")).map(WoodData::block).toList();
         }
 
         @Override

@@ -96,6 +96,10 @@ final class SproutingHusk extends Monster {
         if (t.getBoolean("Uprooted")) enter(t.getBoolean("Spent")?Phase.SPENT:life<=0?Phase.ROOTING:Phase.HUNT);
     }
 
+    void hearRoot(ServerLevel l,Player player) {
+        if (phase()==Phase.BURIED && isAlive() && canAttack(player)) wake(l,player);
+    }
+
     private void wake(ServerLevel l,LivingEntity target) {
         setTarget(target);
         enter(Phase.RISING);
@@ -220,6 +224,7 @@ final class SproutingHusk extends Monster {
                 enter(Phase.WINDUP);
                 playSound(close?SoundEvents.HUSK_STEP:warning(),1,.7f);
                 if (!close && kind==BUTTRESS) {
+                    EchoRoot.strikeBelow(l,blockPosition(),this);
                     var front=position().add(aim.subtract(position()).normalize().scale(3));
                     if (l.getBlockState(BlockPos.containing(front.x,getY()-.2,front.z)).is(BlockTags.LOGS))
                         l.playSound(null,front.x,getY(),front.z,SoundEvents.WOOD_HIT,SoundSource.HOSTILE,1.4f,.55f);
