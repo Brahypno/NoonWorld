@@ -90,6 +90,13 @@ final class LostDead extends Monster {
         direction=1;
     }
 
+    boolean follows(List<BlockPos> route) { return trail.equals(route); }
+
+    void approach(List<BlockPos> route,int start) {
+        patrol(route,start);
+        enter(Phase.RETURN);
+    }
+
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putLongArray("Trail",trail.stream().mapToLong(BlockPos::asLong).toArray());
@@ -162,7 +169,7 @@ final class LostDead extends Monster {
         var l=(ServerLevel)level();
         ticks++;
         if (readDelay>0) readDelay--;
-        if (trail.isEmpty() && onGround()) {
+        if (trail.isEmpty() && onGround() && !InscribedHollow.assign(l,this)) {
             var path=DeadTrail.trace(l,blockPosition(),getDirection());
             patrol(path,path.indexOf(blockPosition()));
         }

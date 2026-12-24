@@ -119,9 +119,10 @@ final class WoodLandscape {
         return false;
     }
 
-    static void understory(WorldGenLevel world, BlockPos center, RandomSource random) {
+    static void understory(WorldGenLevel world, BlockPos center, RandomSource random, InscribedHollow site) {
         var patches = new ImprovedNoise(RandomSource.create(world.getSeed() ^ 0x51FA193L));
         for (int dx = -8; dx < 8; dx++) for (int dz = -8; dz < 8; dz++) {
+            if (site!=null && Math.abs(dx)<=4 && Math.abs(dz)<=4) continue;
             var p = floor(world, center.getX()+dx, center.getZ()+dz);
             if (!soil(world.getBlockState(p.below()))) continue;
             var biome = world.getBiome(p);

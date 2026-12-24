@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "item.noonworld.bark_rubbing.branch"
+              }
+            }
+          ],
+          "name": "noonworld:bark_rubbing",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "item.noonworld.bark_rubbing.path"
+              }
+            }
+          ],
+          "name": "noonworld:bark_rubbing",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "item.noonworld.bark_rubbing.eye"
+              }
+            }
+          ],
+          "name": "noonworld:bark_rubbing"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "noonworld:archaeology/inscribed_hollow"
+}

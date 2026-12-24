@@ -101,6 +101,16 @@ public final class WoodData {
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(() -> output -> {
+                    var pool=LootPool.lootPool().setRolls(ConstantValue.exactly(1));
+                    for (var entry : List.of("branch","path","eye")) {
+                        pool.add(LootItem.lootTableItem(WoodBlocks.RUBBING.get())
+                                .setWeight(switch(entry) { case "branch" -> 6; case "path" -> 3; default -> 1; })
+                                .apply(net.minecraft.world.level.storage.loot.functions.SetNameFunction.setName(
+                                        net.minecraft.network.chat.Component.translatable("item.noonworld.bark_rubbing."+entry))));
+                    }
+                    output.accept(LooseBark.LOOT,LootTable.lootTable().withPool(pool));
+                },LootContextParamSets.ARCHAEOLOGY),
+                new LootTableProvider.SubProviderEntry(() -> output -> {
                     for (var species:WoodSpecies.values()) {
                         if (species.worm()) output.accept(species.type.get().getDefaultLootTable(),
                                 LootTable.lootTable().withPool(LootPool.lootPool()
@@ -264,6 +274,8 @@ public final class WoodData {
             tag(BlockTags.SMALL_FLOWERS).add(block("bell_bloom"), block("marrow_cup"), block("star_bloom"), block("water_cup"));
             tag(BlockTags.MINEABLE_WITH_SHOVEL).addTag(local("soils")).add(block("rotting_litter"));
             tag(BlockTags.MINEABLE_WITH_HOE).addTag(local("mosses")).addTag(local("fungi"));
+            tag(BlockTags.LOGS).add(WoodBlocks.LOOSE_BARK.get());
+            tag(BlockTags.MINEABLE_WITH_AXE).add(WoodBlocks.LOOSE_BARK.get());
             tag(BlockTags.MINEABLE_WITH_AXE).add(block("branch_knot")).addTag(local("vines"));
         }
     }

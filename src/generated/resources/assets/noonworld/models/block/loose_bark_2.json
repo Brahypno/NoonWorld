@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "noonworld:block/loose_bark_2",
+    "side": "noonworld:block/scarwood_log",
+    "top": "noonworld:block/scarwood_end"
+  }
+}

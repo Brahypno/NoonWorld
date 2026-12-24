@@ -59,13 +59,16 @@ final class InterwovenWood extends Feature<NoneFeatureConfiguration> {
         BlockPos center = floor(world, (x << 4) + 8, (z << 4) + 8);
         var biome = world.getBiome(center);
         var trees = new WoodTrees(world, random, center);
+        InscribedHollow hollow=null;
         if (biome.is(FOREST) && court(world.getSeed(), x, z) && suitable(world, center)) {
             garden(world, center, random, trees);
         } else {
-            WoodLandscape.grove(world, center, random, trees);
+            if (biome.is(FOREST)) hollow=InscribedHollow.choose(world,center);
+            if (hollow==null) WoodLandscape.grove(world, center, random, trees);
+            else hollow.grow(world,trees);
         }
         trees.finishCanopy();
-        WoodLandscape.understory(world, center, random);
+        WoodLandscape.understory(world, center, random, hollow);
         return true;
     }
 

@@ -45,6 +45,16 @@ final class WoodModels extends BlockStateProvider {
         axisBlock((RotatedPillarBlock) block("inscribed_bark"),modLoc("block/inscribed_bark"),modLoc("block/scarwood_end"));
         parent("inscribed_bark", "");
         itemModels().withExistingParent("lost_dead_spawn_egg", mcLoc("item/template_spawn_egg"));
+        itemModels().basicItem(WoodBlocks.RUBBING.get());
+        var loose=getVariantBuilder(WoodBlocks.LOOSE_BARK.get());
+        for (int stage=0;stage<=LooseBark.SPENT;stage++) {
+            for (var dir:Direction.Plane.HORIZONTAL) {
+                var model=models().orientable("loose_bark_"+stage,modLoc("block/scarwood_log"),
+                        modLoc("block/loose_bark_"+Math.min(stage,LooseBark.OPEN)),modLoc("block/scarwood_end"));
+                loose.partialState().with(LooseBark.STAGE,stage).with(LooseBark.FACING,dir)
+                        .modelForState().modelFile(model).rotationY(((int)dir.toYRot()+180)%360).addModel();
+            }
+        }
         knot();
         darkFruit();
         for (var husk : HuskKind.values())

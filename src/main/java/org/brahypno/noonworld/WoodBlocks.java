@@ -152,6 +152,8 @@ final class WoodBlocks {
 
     static final Timber SCARWOOD = tree("scarwood");
     static final RegistryObject<Block> INSCRIBED_BARK = withItem("inscribed_bark", () -> new ForestLog(SCARWOOD, false));
+    static final RegistryObject<Block> LOOSE_BARK = BLOCKS.register("loose_bark", LooseBark::new);
+    static final RegistryObject<Item> RUBBING = ITEMS.register("bark_rubbing", () -> new Item(new Item.Properties()));
     static final Timber TIERWOOD = tree("tierwood");
     static final Timber ARCHROOT = tree("archroot");
     static final Timber ROOTLING = tree("rootling");

@@ -34,6 +34,10 @@ final class BeastHabitat {
             if (kind==ROOT_HUNTER && l.getDifficulty()==Difficulty.PEACEFUL) continue;
             var local=l.getEntitiesOfClass(WoodBeast.class,player.getBoundingBox().inflate(44));
             if (local.size()>=12 || local.stream().filter(b->b.kind==kind).count()>=(kind.mole()?4:kind==FRUIT_BEAST?5:1)) continue;
+            if (kind==BLACK_CAT && r.nextBoolean()) {
+                var hides=InsectLights.nearby(l,center,16,s->s.is(LOOSE_BARK.get()));
+                if (!hides.isEmpty() && spawnInHollow(l,hides.get(r.nextInt(hides.size())))) continue;
+            }
             var sites=InsectLights.nearby(l,center,13,s->switch(kind) {
                 case ROOT_MOLE -> s.is(ROOT_SOIL.get()) || s.is(SHALE_SOIL.get());
                 case STAR_NOSED_MOLE -> s.is(PEAT.get());
@@ -75,6 +79,18 @@ final class BeastHabitat {
                 break;
             }
         }
+    }
+
+    private static boolean spawnInHollow(ServerLevel l,BlockPos mark) {
+        var hollow=InscribedHollow.fromMark(mark,l.getBlockState(mark));
+        var pos=hollow.center();
+        if (!DeadTrail.clear(l,pos) || l.getNearestPlayer(pos.getX()+.5,pos.getY(),pos.getZ()+.5,10,false)!=null)
+            return false;
+        var cat=BLACK_CAT.type.get().create(l);
+        if (cat==null) return false;
+        cat.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,hollow.front().toYRot(),0);
+        return l.noCollision(cat) && l.getEntitiesOfClass(WoodBeast.class,cat.getBoundingBox()).isEmpty()
+                && l.addFreshEntity(cat);
     }
 
     @SubscribeEvent
