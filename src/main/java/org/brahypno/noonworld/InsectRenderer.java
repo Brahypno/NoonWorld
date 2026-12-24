@@ -22,6 +22,7 @@ public final class InsectRenderer extends MobRenderer<WoodInsect, InsectRenderer
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(LostDead.TYPE.get(), LostDeadRenderer::new);
         for (var kind : HuskKind.values())
             event.registerEntityRenderer(kind.type.get(), ctx -> new HuskRenderer(ctx,kind));
         for (var kind : BeastKind.values())

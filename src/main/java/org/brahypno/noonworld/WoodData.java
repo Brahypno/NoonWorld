@@ -71,6 +71,10 @@ public final class WoodData {
                         "cataclysm:deepling_priest", "cataclysm:deepling_warlock",
                         "cataclysm:the_baby_leviathan", "graveyard:lich"))
                     moonThree.addOptional(ResourceLocation.parse(other));
+                var lost = LostDead.TYPE.get();
+                tag(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("forge","undead"))).add(lost);
+                tag(TagKey.create(Registries.ENTITY_TYPE, id("mod_aspects/moon/3"))).add(lost);
+                tag(TagKey.create(Registries.ENTITY_TYPE, id("mod_aspects/rose/2"))).add(lost);
                 for (var husk : HuskKind.values()) {
                     tag(TagKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation
                             .fromNamespaceAndPath("forge", "undead"))).add(husk.type.get());
@@ -226,6 +230,7 @@ public final class WoodData {
         protected void addTags(HolderLookup.Provider lookup) {
             for (var name : SPECIES) {
                 String p = name + "_";
+                if (name.equals("scarwood")) group(p + "logs", "inscribed_bark");
                 group(p + "logs", p + "log", "stripped_" + p + "log", p + "wood", "stripped_" + p + "wood");
                 tag(BlockTags.LOGS_THAT_BURN).addTag(local(p + "logs"));
                 tag(BlockTags.LEAVES).add(block(p + "leaves"));
@@ -301,7 +306,7 @@ public final class WoodData {
                             name + "_log", "stripped_" + name + "_log", name + "_sapling", name + "_leaves"),
                     PARTS.stream().map(part -> name + "_" + part)));
             return java.util.stream.Stream.concat(java.util.stream.Stream.concat(wood, LAYERS.stream()),
-                    java.util.stream.Stream.of("dark_fruit")).map(WoodData::block).toList();
+                    java.util.stream.Stream.of("dark_fruit","inscribed_bark")).map(WoodData::block).toList();
         }
 
         @Override

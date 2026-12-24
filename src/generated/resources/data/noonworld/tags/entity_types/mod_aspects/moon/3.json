@@ -24,6 +24,7 @@
       "id": "graveyard:lich",
       "required": false
     },
+    "noonworld:lost_dead",
     "noonworld:mire_husk"
   ]
 }

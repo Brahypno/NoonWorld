@@ -151,6 +151,7 @@ final class WoodBlocks {
     }
 
     static final Timber SCARWOOD = tree("scarwood");
+    static final RegistryObject<Block> INSCRIBED_BARK = withItem("inscribed_bark", () -> new ForestLog(SCARWOOD, false));
     static final Timber TIERWOOD = tree("tierwood");
     static final Timber ARCHROOT = tree("archroot");
     static final Timber ROOTLING = tree("rootling");
@@ -167,6 +168,7 @@ final class WoodBlocks {
         WoodSpecies.register(bus, ITEMS);
         BeastKind.register(bus, ITEMS);
         HuskKind.register(bus, ITEMS);
+        LostDead.register(bus, ITEMS);
         WaxCoating.register(BLOCKS);
         ITEMS.register("water_cup", () -> new PlaceOnWaterBlockItem(WATER_CUP.get(), new Item.Properties()));
         ITEMS.register("crescent_pad", () -> new PlaceOnWaterBlockItem(CRESCENT_PAD.get(), new Item.Properties()));

@@ -235,6 +235,17 @@ final class WoodTrees {
             else pendant(lowest, BELL_BLOOM.get(), 1);
         }
         foliage(tree, top, 4, tiered ? 1 : 3, 4);
+        // Only mark naturally generated trees. Do not consume any of the canopy RNG.
+        if (!tiered && plan==null && (tree.log().getSeed(p)&3)==0) {
+            var mark=p.above(2);
+            for (var dir:Direction.Plane.HORIZONTAL) {
+                var face=mark.relative(dir);
+                if (world.getBlockState(face).is(tree.stem().get()) && world.isEmptyBlock(face.relative(dir))) {
+                    world.setBlock(face, INSCRIBED_BARK.get().defaultBlockState(), 2);
+                    break;
+                }
+            }
+        }
     }
 
     private BlockPos trunkAt(BlockPos point, Timber tree) {

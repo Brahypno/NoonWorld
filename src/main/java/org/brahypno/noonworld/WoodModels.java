@@ -42,6 +42,9 @@ final class WoodModels extends BlockStateProvider {
             itemModels().basicItem(block(p + "door").asItem());
         }
         for (var key : WoodData.LAYERS) ground(key, (WoodBlocks.GroundCover) block(key));
+        axisBlock((RotatedPillarBlock) block("inscribed_bark"),modLoc("block/inscribed_bark"),modLoc("block/scarwood_end"));
+        parent("inscribed_bark", "");
+        itemModels().withExistingParent("lost_dead_spawn_egg", mcLoc("item/template_spawn_egg"));
         knot();
         darkFruit();
         for (var husk : HuskKind.values())
