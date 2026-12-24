@@ -166,6 +166,7 @@ final class WoodBlocks {
     static void register(IEventBus bus) {
         WoodSpecies.register(bus, ITEMS);
         BeastKind.register(bus, ITEMS);
+        HuskKind.register(bus, ITEMS);
         WaxCoating.register(BLOCKS);
         ITEMS.register("water_cup", () -> new PlaceOnWaterBlockItem(WATER_CUP.get(), new Item.Properties()));
         ITEMS.register("crescent_pad", () -> new PlaceOnWaterBlockItem(CRESCENT_PAD.get(), new Item.Properties()));

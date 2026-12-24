@@ -412,7 +412,7 @@ final class WoodBeast extends WoodlandMob implements OwnableEntity {
         return distanceToSqr(p)<range*range;
     }
 
-    private void retreatFrom(Entity e) {
+    void retreatFrom(Entity e) {
         if (kind==BLACK_CAT) standUp();
         setTarget(null);
         retreat=position().subtract(e.position()).horizontalDistanceSqr()<.01?new Vec3(1,0,0):

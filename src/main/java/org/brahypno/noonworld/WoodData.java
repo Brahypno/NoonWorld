@@ -66,6 +66,17 @@ public final class WoodData {
                         id("aspects/grail/1"))).add(net.minecraft.world.entity.EntityType.CAT);
                 tag(TagKey.create(Registries.ENTITY_TYPE, id("cats")))
                         .add(net.minecraft.world.entity.EntityType.CAT, BeastKind.BLACK_CAT.type.get());
+                var moonThree=tag(TagKey.create(Registries.ENTITY_TYPE, id("mod_aspects/moon/3")));
+                for (String other : List.of("aquamirae:captain_cornelia", "cataclysm:coralssus",
+                        "cataclysm:deepling_priest", "cataclysm:deepling_warlock",
+                        "cataclysm:the_baby_leviathan", "graveyard:lich"))
+                    moonThree.addOptional(ResourceLocation.parse(other));
+                for (var husk : HuskKind.values()) {
+                    tag(TagKey.create(Registries.ENTITY_TYPE, net.minecraft.resources.ResourceLocation
+                            .fromNamespaceAndPath("forge", "undead"))).add(husk.type.get());
+                    for (String aspect : husk.aspects)
+                        tag(TagKey.create(Registries.ENTITY_TYPE, id("mod_aspects/" + aspect))).add(husk.type.get());
+                }
                 for (var beast : BeastKind.values()) {
                     for (String aspect : beast.aspects) {
                         tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,

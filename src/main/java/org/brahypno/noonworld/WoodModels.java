@@ -44,6 +44,8 @@ final class WoodModels extends BlockStateProvider {
         for (var key : WoodData.LAYERS) ground(key, (WoodBlocks.GroundCover) block(key));
         knot();
         darkFruit();
+        for (var husk : HuskKind.values())
+            itemModels().withExistingParent(husk.id() + "_spawn_egg", mcLoc("item/template_spawn_egg"));
         for (var beast : BeastKind.values())
             itemModels().withExistingParent(beast.id() + "_spawn_egg", mcLoc("item/template_spawn_egg"));
         for (var species : WoodSpecies.values()) {
