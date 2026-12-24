@@ -88,6 +88,8 @@ final class DarkFruit extends BushBlock {
         if (state.getValue(AGE) != RIPE || !player.mayBuild()) return InteractionResult.PASS;
         if (!level.isClientSide && level.setBlockAndUpdate(pos, state.setValue(AGE, 0))) {
             popResource(level, pos, new ItemStack(this));
+            for (var beast:level.getEntitiesOfClass(WoodBeast.class,new net.minecraft.world.phys.AABB(pos).inflate(6)))
+                if (beast.guards(pos)) beast.defend(player);
             level.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1, 1);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }

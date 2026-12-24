@@ -22,6 +22,8 @@ public final class InsectRenderer extends MobRenderer<WoodInsect, InsectRenderer
 
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        for (var kind : BeastKind.values())
+            event.registerEntityRenderer(kind.type.get(), ctx -> new BeastRenderer(ctx,kind));
         for (var kind : WoodSpecies.values())
             event.registerEntityRenderer(kind.type.get(), ctx -> new InsectRenderer(ctx,kind));
     }
@@ -33,6 +35,11 @@ public final class InsectRenderer extends MobRenderer<WoodInsect, InsectRenderer
 
     @Override
     public ResourceLocation getTextureLocation(WoodInsect mob) { return texture; }
+
+    @Override protected void scale(WoodInsect mob,PoseStack stack,float partial) {
+        float scale=mob.getScale();
+        stack.scale(scale,scale,scale);
+    }
 
     static final class Body extends EntityModel<WoodInsect> {
         private final WoodSpecies kind;

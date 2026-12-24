@@ -75,7 +75,11 @@ public final class InsectGameTests {
         var pos=helper.absolutePos(new BlockPos(1,1,1));
         var level=helper.getLevel();
         level.setBlockAndUpdate(pos.below(),WoodBlocks.HUMUS.get().defaultBlockState());
+        level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos.above(),Blocks.AIR.defaultBlockState());
         var larva=WoodSpecies.LITTER.type.get().create(level);
+        larva.setLarge(true);
+        larva.setPersistenceRequired();
         var tag=new CompoundTag();
         larva.addAdditionalSaveData(tag);
         tag.putInt("Development",11999);
@@ -90,7 +94,9 @@ public final class InsectGameTests {
         });
         helper.runAfterDelay(26,()->{
             var adults=level.getEntitiesOfClass(WoodInsect.class,new AABB(pos).inflate(5),e->e.kind==WoodSpecies.SPOTTED);
-            helper.assertTrue(larva.isRemoved() && adults.size()==1,"Expected one moth");
+            helper.assertTrue(larva.isRemoved() && adults.size()==1,"Expected one moth, found "+adults.size()
+                    +", larva removed="+larva.isRemoved()+", age="+larva.tickCount+", pos="+larva.blockPosition());
+            helper.assertTrue(adults.get(0).getScale()>1,"Large larva must become a large moth");
             helper.succeed();
         });
     }
@@ -124,7 +130,7 @@ public final class InsectGameTests {
                         kind + " needs a distinct adult moth");
             }
             var mob=kind.type.get().create(helper.getLevel());
-            helper.assertTrue(mob.getMaxHealth()==kind.health && mob.getAttributeValue(
+            helper.assertTrue(mob.getMaxHealth()==kind.health && mob.getAttributeBaseValue(
                     net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)==kind.damage,kind+" attributes");
             var profile=Aspects.species(kind.type.get());
             for (String key:kind.aspects) {
@@ -145,6 +151,38 @@ public final class InsectGameTests {
         }
         helper.assertTrue(adults.size()==4,"Four moth species");
         helper.succeed();
+    }
+
+    @GameTest(template="empty")
+    public static void woodlandWormDrops(GameTestHelper h) {
+        var level=h.getLevel();
+        var p=h.absolutePos(new BlockPos(1,1,1));
+        var bodies=new java.util.HashSet<net.minecraft.world.item.Item>();
+        for (var species:WoodSpecies.values()) {
+            if (!species.worm()) continue;
+            var worm=species.type.get().create(level);
+            worm.moveTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+            var params=new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY,worm)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,worm.position())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE,level.damageSources().generic())
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+            var table=level.getServer().getLootData().getLootTable(worm.getType().getDefaultLootTable());
+            var items=table.getRandomItems(params);
+            h.assertTrue(items.size()==1 && items.get(0).is(species.body.get()) && items.get(0).getCount()==1,
+                    "Unexpected worm loot "+species);
+            var expected=switch(species) {
+                case LITTER -> Aspect.MOTH;
+                case MUD -> Aspect.MOON;
+                case PITH -> Aspect.KNOCK;
+                case SAW -> Aspect.EDGE;
+                default -> throw new IllegalStateException(species.id());
+            };
+            h.assertTrue(Aspects.provided(items.get(0)).equals(java.util.Map.of(expected,1)),species+" body aspect");
+            bodies.add(species.body.get());
+        }
+        h.assertTrue(bodies.size()==4,"Distinct worm bodies");
+        h.succeed();
     }
 
     private InsectGameTests() {}

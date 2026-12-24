@@ -16,7 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.player.Player;
@@ -30,12 +29,58 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import static org.brahypno.noonworld.WoodSpecies.*;
 
-final class WoodInsect extends PathfinderMob {
+final class WoodInsect extends WoodlandMob {
     private static final EntityDataAccessor<Boolean> PUPA =
             SynchedEntityData.defineId(WoodInsect.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> POLLEN =
             SynchedEntityData.defineId(WoodInsect.class, EntityDataSerializers.BOOLEAN);
     final WoodSpecies kind;
+
+    @Override boolean breeds() { return !kind.hostile() && !kind.worm(); }
+
+    @Override public WoodlandMob getBreedOffspring(ServerLevel l,net.minecraft.world.entity.AgeableMob partner) {
+        if (!breeds() || partner.getType()!=getType()) return null;
+        if (kind.bee()) {
+            var child=(WoodInsect)super.getBreedOffspring(l,partner);
+            if (child!=null) child.home=home;
+            return child;
+        }
+        for (var larva:WoodSpecies.values()) {
+            if (larva.adult()!=kind) continue;
+            var child=larva.type.get().create(l);
+            if (child!=null) child.setPersistenceRequired();
+            return child;
+        }
+        return null;
+    }
+
+    // A worm already represents a larval stage and uses its own development clock.
+    @Override public void setBaby(boolean baby) {
+        if (!kind.worm()) super.setBaby(baby);
+    }
+
+    @Override public net.minecraft.world.InteractionResult mobInteract(Player p,net.minecraft.world.InteractionHand hand) {
+        var stack=p.getItemInHand(hand);
+        if (kind.worm() && !kind.hostile() && !cocoon() && development<11999
+                && stack.is(WoodBlocks.DARK_FRUIT.get().asItem())) {
+            if (level() instanceof ServerLevel l) {
+                usePlayerItem(p,hand,stack);
+                development=Math.min(11999,development+Math.max(20,(12000-development)/10));
+                l.sendParticles(ParticleTypes.HAPPY_VILLAGER,getX(),getY()+.3,getZ(),5,.2,.1,.2,0);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(p,hand);
+    }
+
+    @Override Aspect largeAspect() {
+        return switch (kind) {
+            case SPOTTED, SILK, PIERCER, LITTER -> Aspect.MOTH;
+            case RIPPLE, MUD -> Aspect.MOON;
+            case BELL, MOSS -> Aspect.NECTAR;
+            case MARROW, PITH, SAW -> Aspect.KNOCK;
+        };
+    }
     BlockPos home;
     private BlockPos lamp, bloom, lastFlower;
     private int visit, cooldown, attackDelay, anger, development, nectar;
@@ -151,6 +196,7 @@ final class WoodInsect extends PathfinderMob {
         if (cooldown > 0) cooldown--;
         if (kind.worm() && develop(level)) return;
         if (combat(level)) return;
+        if (isInLove()) return;
         if (kind.worm()) {
             if (tickCount % 70 == 0) {
                 var to = blockPosition().offset(random.nextInt(7)-3,0,random.nextInt(7)-3);
@@ -350,6 +396,7 @@ final class WoodInsect extends PathfinderMob {
         if (distanceToSqr(target) < (kind==SAW ? 4 : 2.3) && attackDelay==0 && hasLineOfSight(target)) {
             playSound(kind.bee() ? SoundEvents.BEE_STING : kind.worm() ? SoundEvents.FOX_BITE : SoundEvents.PHANTOM_BITE,
                     .85f,getVoicePitch());
+            if (kind.damage==0 && large()) doHurtTarget(target);
             if (kind==SPOTTED) target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,45));
             else if (kind==SILK) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,70,1));
             else if (kind==RIPPLE) target.knockback(.38,getX()-target.getX(),getZ()-target.getZ());
@@ -376,6 +423,7 @@ final class WoodInsect extends PathfinderMob {
         if (++development >= 2400 && tickCount%20==0) {
             var adult = kind.adult().type.get().create(level);
             if (adult == null) return true;
+            adult.setLarge(large());
             var pos = blockPosition();
             for (int i=0;i<4 && !level.isEmptyBlock(pos);i++) pos = pos.above();
             adult.moveTo(pos.getX()+.5,pos.getY()+.2,pos.getZ()+.5,getYRot(),0);

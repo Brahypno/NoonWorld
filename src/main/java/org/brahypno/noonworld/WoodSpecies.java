@@ -33,6 +33,7 @@ enum WoodSpecies {
     final String[] aspects;
     RegistryObject<EntityType<WoodInsect>> type;
     RegistryObject<Item> egg;
+    RegistryObject<Item> body;
 
     WoodSpecies(float size, int min, int max, int weight, int primary, int secondary,
                 int health, int damage, String... aspects) {
@@ -76,6 +77,7 @@ enum WoodSpecies {
         var types = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, Noonworld.MODID);
         for (var species : values()) {
             String name = species.id();
+            if (species.worm()) species.body=items.register(name,()->new Item(new Item.Properties()));
             species.type = types.register(name, () -> EntityType.Builder.<WoodInsect>of(
                     (type, level) -> new WoodInsect(type, level, species), MobCategory.AMBIENT)
                     .sized(Math.min(species == SAW ? 1.55f : .94f, species.size * .65f), Math.min(.86f, species.size * .48f))

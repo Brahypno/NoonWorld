@@ -64,6 +64,14 @@ public final class WoodData {
             protected void addTags(net.minecraft.core.HolderLookup.Provider lookup) {
                 tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
                         id("aspects/grail/1"))).add(net.minecraft.world.entity.EntityType.CAT);
+                tag(TagKey.create(Registries.ENTITY_TYPE, id("cats")))
+                        .add(net.minecraft.world.entity.EntityType.CAT, BeastKind.BLACK_CAT.type.get());
+                for (var beast : BeastKind.values()) {
+                    for (String aspect : beast.aspects) {
+                        tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                                id("mod_aspects/" + aspect))).add(beast.type.get());
+                    }
+                }
                 for (var species : WoodSpecies.values()) {
                     for (String aspect : species.aspects) {
                         tag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
@@ -76,7 +84,14 @@ public final class WoodData {
         gen.addProvider(event.includeServer(), new ForestItems(out, event, blocks));
         gen.addProvider(event.includeServer(), new Recipes(out));
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
-                new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK))));
+                new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK),
+                new LootTableProvider.SubProviderEntry(() -> output -> {
+                    for (var species:WoodSpecies.values()) {
+                        if (species.worm()) output.accept(species.type.get().getDefaultLootTable(),
+                                LootTable.lootTable().withPool(LootPool.lootPool()
+                                        .add(LootItem.lootTableItem(species.body.get()))));
+                    }
+                },LootContextParamSets.ENTITY))));
         gen.addProvider(event.includeClient(), new WoodModels(out, event.getExistingFileHelper()));
         for (var language : List.of("zh_cn", "en_us")) {
             gen.addProvider(event.includeClient(), new LanguageProvider(out, Noonworld.MODID, language) {
@@ -127,6 +142,14 @@ public final class WoodData {
             timber(Aspect.HEART, "stiltwood");
             timber(Aspect.ROSE, "windpine");
             understory();
+            var worms=tag(TagKey.create(Registries.ITEM,id("wood_worms")));
+            for (var species:WoodSpecies.values()) {
+                if (species.worm()) worms.add(species.body.get());
+            }
+            tag(TagKey.create(Registries.ITEM,id("mod_aspects/moth"))).add(WoodSpecies.LITTER.body.get());
+            tag(TagKey.create(Registries.ITEM,id("mod_aspects/moon"))).add(WoodSpecies.MUD.body.get());
+            tag(TagKey.create(Registries.ITEM,id("mod_aspects/knock"))).add(WoodSpecies.PITH.body.get());
+            tag(TagKey.create(Registries.ITEM,id("mod_aspects/edge"))).add(WoodSpecies.SAW.body.get());
         }
 
         private void understory() {

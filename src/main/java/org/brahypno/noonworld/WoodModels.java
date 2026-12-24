@@ -44,8 +44,13 @@ final class WoodModels extends BlockStateProvider {
         for (var key : WoodData.LAYERS) ground(key, (WoodBlocks.GroundCover) block(key));
         knot();
         darkFruit();
-        for (var species : WoodSpecies.values())
+        for (var beast : BeastKind.values())
+            itemModels().withExistingParent(beast.id() + "_spawn_egg", mcLoc("item/template_spawn_egg"));
+        for (var species : WoodSpecies.values()) {
             itemModels().withExistingParent(species.id() + "_spawn_egg", mcLoc("item/template_spawn_egg"));
+            if (species.worm()) itemModels().withExistingParent(species.id(),mcLoc("item/generated"))
+                    .texture("layer0",modLoc("item/"+species.id()));
+        }
         for (var entry : WaxCoating.COVERS.entrySet()) {
             var coated = entry.getValue().get();
             var texture = blockTexture(coated);
@@ -119,20 +124,28 @@ final class WoodModels extends BlockStateProvider {
     }
 
     private void knot() {
-        var model = models().getBuilder("branch_knot").texture("particle", modLoc("block/scarwood_log"))
+        var model = models().withExistingParent("branch_knot",mcLoc("block/block"))
+                .texture("particle", modLoc("block/scarwood_log"))
                 .texture("bark", modLoc("block/scarwood_log")).texture("thread", modLoc("block/knot_silk"))
                 .texture("wood", modLoc("block/stripped_scarwood_log"));
+        // Raise the hanging strands above the lower edge of the first-person view.
+        var transforms = model.transforms();
+        transforms.transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0, 18, 0).translation(-1, 4, 0).scale(.4f).end();
+        transforms.transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0, 198, 0).translation(-1, 4, 0).scale(.4f).end();
+        transforms.end();
         // Hooked branches loop through the binding beneath the low limb.
         box(model, "bark", 0, 11, 5, 6, 5, 6);
         box(model, "bark", 10, 11, 5, 6, 5, 6);
-        box(model, "wood", 2, 8, 6, 4, 4, 4);
-        box(model, "wood", 10, 8, 6, 4, 4, 4);
+        box(model, "wood", 2, 10, 6, 3, 1, 4);
+        box(model, "wood", 10, 10, 6, 4, 1, 4);
         box(model, "bark", 3, 6, 5, 10, 4, 6);
         box(model, "thread", 5, 5, 4, 2, 6, 8);
         box(model, "thread", 8, 5, 4, 2, 6, 8);
         box(model, "thread", 6, 6, 3, 3, 3, 2);
-        box(model, "thread", 6, 1, 5, 1, 5, 1);
-        box(model, "thread", 9, 3, 6, 1, 3, 1);
+        box(model, "thread", 6, 1, 5, 1, 4, 1);
+        box(model, "thread", 9, 3, 6, 1, 2, 1);
         simpleBlockWithItem(BranchKnot.BLOCK.get(), model);
     }
 }

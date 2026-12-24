@@ -15,6 +15,7 @@ import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 
 final class EntityAspectRules {
+    private static final TagKey<EntityType<?>> CATS = tag("cats");
     private static final TagKey<EntityType<?>> UNDEAD = tag("undead");
     private static final TagKey<EntityType<?>> AQUATIC = tag("aquatic");
 
@@ -42,9 +43,12 @@ final class EntityAspectRules {
             default -> false;
         };
         if (aquatic) values.merge(Aspect.MOON, 1, Math::max);
+        if (entity instanceof WoodlandMob mob && mob.large()) {
+            values.merge(mob.largeAspect(),1,Integer::sum);
+        }
         if (health > 0 && Double.isFinite(health)) {
             int level = vitality(health);
-            if (!undead && type == EntityType.CAT) {
+            if (!undead && type.is(CATS)) {
                 level = (level + 1) / 2;
                 values.merge(Aspect.GRAIL, level, Math::max);
             }
