@@ -1,6 +1,8 @@
 package org.brahypno.noonworld;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -8,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -66,8 +70,16 @@ public class Noonworld {
         CHANNEL.send(PacketDistributor.ALL.noArg(), RecipeAspects.snapshot());
     }
 
+    private static final Set<ServerPlayer> RECOVERING = new HashSet<>();
+    private static boolean keepInventory;
+
     static void sync(ServerPlayer player) {
-        SoulEffect.refresh(player);
+        sync(player, null);
+    }
+
+    static void sync(ServerPlayer player, Soul changed) {
+        SoulEffect.refresh(player, changed);
+        if (SoulRecovery.pending(player)) RECOVERING.add(player);
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), Aspects.base(player).copy());
     }
 
@@ -90,12 +102,27 @@ public class Noonworld {
     }
 
     @SubscribeEvent
-    public static void tick(net.minecraftforge.event.TickEvent.PlayerTickEvent event) {
-        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END
-                && event.player instanceof ServerPlayer player) {
-            SoulEffect.updateWist(player);
-            SoulRecovery.tick(player);
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) RECOVERING.remove(player);
+    }
+
+    @SubscribeEvent
+    public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent event) {
+        RECOVERING.clear();
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        var server = event.getServer();
+        boolean keep = server.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        if (keep != keepInventory) {
+            keepInventory = keep;
+            server.getPlayerList().getPlayers().forEach(SoulEffect::updateWist);
         }
+        if (RECOVERING.isEmpty()) return;
+        // sync only adds deadlines. Only this iterator retires the finished ones.
+        RECOVERING.removeIf(player -> player.isRemoved() || !SoulRecovery.tick(player));
     }
 
     @SubscribeEvent

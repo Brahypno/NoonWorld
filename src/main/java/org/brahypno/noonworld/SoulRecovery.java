@@ -37,13 +37,17 @@ final class SoulRecovery {
         }
     }
 
-    static void tick(ServerPlayer player) {
+    static boolean pending(ServerPlayer player) {
+        return Aspects.base(player).getCompound("souls").contains(NEXT);
+    }
+
+    static boolean tick(ServerPlayer player) {
         var souls = Aspects.base(player).getCompound("souls");
-        if (!souls.contains(NEXT)) return;
+        if (!souls.contains(NEXT)) return false;
         long now = player.level().getGameTime();
         if (now < souls.getDouble(NEXT)) {
             if (rate(player) != souls.getDouble(RATE_KEY)) Noonworld.sync(player);
-            return;
+            return true;
         }
         for (Soul soul : Soul.values()) {
             var entry = souls.getCompound(soul.id);
@@ -53,5 +57,6 @@ final class SoulRecovery {
             }
         }
         Noonworld.sync(player);
+        return pending(player);
     }
 }

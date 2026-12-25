@@ -77,7 +77,7 @@ public enum Soul {
         base.put("souls", souls);
         Aspects.store(player, base);
         if (discovered) SoulDiscoveries.award(player, this);
-        Noonworld.sync(player);
+        Noonworld.sync(player, this);
     }
 
     public void setSick(ServerPlayer player, int sick) {

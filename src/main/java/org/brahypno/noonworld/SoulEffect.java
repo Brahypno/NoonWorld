@@ -95,11 +95,12 @@ public enum SoulEffect {
         RETENTION.apply(player, enchanting ? 0 : RETENTION.amount(state));
     }
 
-    static void refresh(ServerPlayer player) {
+    static void refresh(ServerPlayer player, Soul changed) {
         for (var effect : values()) {
-            if (effect.soul != Soul.WIST) effect.apply(player, effect.amount(effect.soul.state(player)));
+            if (effect.soul == Soul.WIST || changed != null && changed != effect.soul) continue;
+            effect.apply(player, effect.amount(effect.soul.state(player)));
         }
-        updateWist(player);
+        if (changed == null || changed == Soul.WIST) updateWist(player);
         SoulRecovery.schedule(Aspects.base(player).getCompound("souls"),
                 player.level().getGameTime(), SoulRecovery.rate(player));
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
