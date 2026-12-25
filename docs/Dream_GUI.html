@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>入梦 · 交互草图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e0c15;color:#ecddc6;font:16px "Microsoft YaHei";display:grid;justify-items:center;align-content:center;min-height:100vh}
+main{width:960px;height:665px;position:relative;background:radial-gradient(ellipse at 40% 40%,#433047,#191626 76%);border:2px solid #bc985f;outline:1px solid #675240;outline-offset:5px;overflow:hidden}
+button{cursor:pointer;color:inherit;font:inherit;background:#251e30;border:1px solid #766074;padding:9px 17px}
+button:hover,button:focus-visible{border-color:#ffdda0;color:white;outline:1px solid #efc791}
+h1,h2{font-family:SimSun,serif;color:#ffe2a5;font-weight:400;letter-spacing:6px}
+h1{position:absolute;text-align:center;top:9px;left:0;right:0;font-size:24px}
+#map{position:absolute;width:100%;height:100%;left:0;top:0;background:radial-gradient(ellipse at 50% 95%,#43605b66,transparent 45%)}
+svg{width:100%;height:100%}
+.region{cursor:pointer;stroke-width:1.8;transition:fill-opacity .2s;fill-opacity:.34}
+.region:hover,.region:focus-visible,.region.active{fill-opacity:.72;stroke-width:3;outline:none;filter:drop-shadow(0 0 10px #f2cd8666)}
+.region.blocked{fill:#352d40;stroke:#807482;cursor:not-allowed;fill-opacity:.68;filter:none}
+.tag{position:absolute;transform:translate(-50%,-50%);left:50%;text-align:center;pointer-events:none;color:#fff0c5;font: bold 24px SimSun,serif;text-shadow:0 1px 6px #090715,0 0 12px black}
+.tag small,#payment{display:flex;gap:8px;align-items:center;justify-content:center;font:15px 'Microsoft YaHei';margin-top:10px;background:#171421df;padding:6px 14px;border:1px solid #ad9168}
+.tag small img{width:24px}#wood{top:76%}#gate{top:33%}
+#payment{display:none}.packing #payment{display:flex;position:absolute;bottom:0;left:12px;width:224px;font-size:14px}
+.packing .tag,.packing .region:not(.active){display:none}.packing .region{pointer-events:none}
+#screen:not(.packing) #go{display:none}
+#go{position:absolute;bottom:28px;right:28px;color:#ffe2a5;border-color:#c49b63;min-width:148px;background:#483446;font-size:19px}
+#hint{position:absolute;left:28px;bottom:35px;color:#dbc8ab;max-width:720px}
+#pack,.packing h1{display:none}.packing #pack{display:block;position:absolute;left:265px;top:25px;width:664px}
+.packing #map{width:248px;height:535px;top:20px;border-right:1px solid #786047;cursor:pointer}
+
+#budget{display:flex;gap:6px;align-items:center;margin-bottom:19px;height:56px}
+#budget button{display:flex;align-items:center;gap:4px;padding:6px;font:17px monospace;color:#fddc96}
+img{width:29px;image-rendering:pixelated}
+.row{display:flex;gap:7px;margin:7px 0}
+.slot{position:relative;width:59px;height:59px;display:grid;place-items:center;padding:0;background:#191524;border:1px solid #584759}
+.slot svg{width:43px;height:43px}.slot b{position:absolute;right:2px;bottom:0;font:16px monospace;text-shadow:1px 1px black}
+.on{border:2px solid #f4c780;background:#423444}.on:before{content:'✓';position:absolute;top:-4px;left:1px;color:#ffdc85}
+.off{background:repeating-linear-gradient(135deg,#272032 0 5px,#34293a 5px 7px);color:#bba9ae}.off svg{opacity:.44;filter:grayscale(1)}
+.mark{outline:2px solid #a4efdc}.label{color:#c6ac8a;font-size:14px;letter-spacing:3px;margin:14px 0 7px}
+#gear{display:flex;gap:26px}#gear .row{margin:0}
+footer{width:960px;color:#ac9bb1;font-size:14px;padding:20px 0;display:flex;align-items:center;justify-content:space-between}
+select{background:#211a2c;color:#eed7af;padding:5px}dialog{background:#272032;color:#edd7ba;border:1px solid #cbab70;max-width:520px;line-height:2}dialog::backdrop{background:#090711bb}
+</style>
+<main id="screen">
+<div id="map">
+<svg viewBox="0 0 960 660" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#ac895a">
+<defs>
+<radialGradient id="sun"><stop stop-color="#ffc87e" stop-opacity=".52"/><stop offset="1" stop-color="#a3715b" stop-opacity="0"/></radialGradient>
+<g id="wing"><path d="M480 115Q346 238 173 170Q198 257 313 285L242 298L338 342L260 390L398 402L480 568" fill="#241c30"/>
+<path d="M460 165Q317 270 192 194Q261 287 400 271L335 319L410 335L337 373L445 392"/>
+<path d="M437 205Q368 250 261 236M420 260L380 310L433 305M402 357L439 344"/>
+<path d="M0 520Q200 409 400 476L480 585L0 670" fill="#18272b" stroke="#547165"/>
+<g id="trees" stroke="#708a74"/></g></defs>
+<circle cx="480" cy="235" r="220" fill="url(#sun)" stroke="none"/>
+<g opacity=".45"><circle cx="480" cy="305" r="248"/><circle cx="480" cy="305" r="257"/><path d="M68 307H892M480 65V630M230 85L730 552M730 85L230 552"/></g>
+<use href="#wing"/><use href="#wing" transform="translate(960) scale(-1 1)"/>
+<path d="M431 283V184Q432 145 480 121Q528 145 529 184V283Z" fill="#1c1829"/>
+<path d="M445 280V188Q445 161 480 140Q515 161 515 188V280M480 141V215"/>
+<circle cx="480" cy="103" r="18" fill="#efce93"/><path d="M480 283Q402 347 480 420" stroke-dasharray="3 9" stroke-width="2"/>
+<path d="M480 600C376 556 577 506 480 452" stroke="#ffd791" stroke-width="3"/>
+<path d="M480 397L504 421L480 445L456 421Z" fill="#29483e" stroke="#ffda89" stroke-width="2"/>
+<path d="M480 437V407M480 425L469 414M480 430L492 418" stroke="#ffdb91" stroke-width="3"/>
+<circle cx="480" cy="600" r="7" fill="#ffe6ba"/>
+<path class="region" id="white" tabindex="0" role="button" aria-label="纯白之门" fill="#dccaa0" stroke="#fae7b9" d="M327 279L342 185L416 149L480 82L544 149L618 185L633 279L544 313L480 338L416 313Z"/>
+<path class="region" id="forest" tabindex="0" role="button" aria-label="林地" fill="#388269" stroke="#9cd7a5" d="M44 445L158 365L235 401L352 362L480 414L608 362L725 401L802 365L916 445L883 548L707 576L480 605L253 576L77 548Z"/>
+</svg>
+<div class="tag" id="gate"></div><div class="tag" id="wood"></div><div id="payment"></div>
+</div>
+<h1>漫 宿</h1>
+<section id="pack"><div id="budget"></div>
+<div id="gear"><div><div class="label">护甲与副手</div><div class="row" id="armor"></div></div>
+<div><div class="label">饰品</div><div class="row" id="rings"></div></div></div>
+<div class="label">物品栏</div><div id="bag"></div><div class="label">快捷栏</div><div class="row" id="bar"></div>
+</section>
+<div id="hint"></div><button id="go">选择随身物品　›</button></main>
+<footer><button id="restore">模拟恢复</button>　滚轮调数量　·　Esc 返回
+<label><input id="unlock" checked type="checkbox">纯白之门已知</label>
+<label>试用魂质　<select id="preset"><option>健康 + 脉律 + 黯晦</option><option>健康 + 脉律</option><option>健康 + 脉律 + 黯晦 + 刚毅</option><option>健康 + 刚毅</option></select></label></footer>
+<dialog id="result"><h2>林地</h2><p></p><button id="wake">模拟醒来</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+for(let i=0;i<28;i++){
+ const x=i*16,y=530-Math.sin(i*.12)*54,h=45+(i*41%99);
+ $('trees').innerHTML+='<path transform="translate('+x+' '+y+')" d="M0 0V-'+h+'m0 24l-16 -18m16 40l22 -29m-22 49l-24 -28"/>'
+}
+const shapes=['M3 17V7L7 3H17L21 7V17H17V11H7V17Z','M2 5L8 2L12 6L16 2L22 5V12H18V22H6V12H2Z','M5 3H19V22H14V11H10V22H5Z','M4 4H10V21H1V16H4ZM14 4H20V16H23V21H14Z','M3 4L12 2L21 4V14L12 22L3 14Z','M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M7 12A5 5 0 1 1 17 12A5 5 0 1 1 7 12','M2 20L7 15L4 12L6 10L9 13L19 2H22V6L12 16L15 19L13 21L10 18L5 23Z','M2 21L14 8L5 4L9 2L17 5L22 11L21 17L16 10L5 23Z','M2 16Q1 9 11 4Q21 1 22 10Q23 17 15 20Q3 23 2 16Z'];
+const items=[
+ ['钻石头盔',4,'心鳞',0],['钻石胸甲',4,'心鳞',1],['钻石护腿',4,'心鳞',2],['钻石靴子',4,'心鳞',3],['盾牌',2,'心鳞',4,'#cb9567'],
+ ['重力晶戒指',4,'穹鳞',5,'#b397ed'],['天使之祝',4,'穹',5,'#ffdd86'],
+ ['下界合金剑',5,'刃',6,'#9988a9'],['林地木盾',0,'',4,'#85b486'],['面包',1,'杯',8,'#f1bc69',16],
+ ['钻石剑',4,'刃',6],['钻石镐',1,'铸鳞',7],['牛排',2,'杯',8,'#d57858',64]];
+let selected={},cap={},packing=false,road='林地';
+const routes=[
+ {name:'林地',price:'脉律',icon:'chor',area:'forest',label:'wood'},
+ {name:'纯白之门',price:'健康',icon:'health',area:'white',label:'gate'}
+];
+const spent=new Set();
+const route=()=>routes.find(r=>r.name===road);
+function reason(r){
+ if(r.area==='white'&&!$('unlock').checked)return '未掌握道路';
+ if(r.area==='forest'&&$('preset').selectedIndex===3)return '尚未发掘脉律';
+ return spent.has(r.price)?r.price+'已枯竭':''
+}
+function icon(r){return '<img alt="'+r.price+'" src="../src/main/resources/assets/noonworld/textures/gui/soul/'+r.icon+(reason(r)?'_gray':'')+'.png">'}
+function regions(){
+ for(const r of routes){
+  const why=reason(r),a=$(r.area);
+  a.classList.toggle('blocked',!!why);
+  a.classList.toggle('active',packing&&r.name===road);
+  a.setAttribute('aria-disabled',!!why);
+  a.setAttribute('tabindex',packing?'-1':'0');
+  $(r.label).innerHTML=r.name+'<small>'+icon(r)+(why||r.price+' × 1')+'</small>';
+ }
+ $('payment').innerHTML=icon(route())+road
+}
+for(const r of routes){
+ const a=$(r.area);
+ a.onmouseenter=()=>{if(!packing)hint(reason(r)?r.name+'　·　'+reason(r):r.name+'　·　醒来时枯竭 1 份'+r.price)};
+ a.onmouseleave=()=>{if(!packing)normal()};
+ a.onclick=e=>{if(packing)return;e.stopPropagation();if(reason(r))return hint(reason(r));road=r.name;page(true)};
+ a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.dispatchEvent(new MouseEvent('click'))}}
+}
+$('unlock').onchange=()=>page(false);
+const icons={心:'heart',鳞:'scale',蜜:'nectar',杯:'grail',刃:'edge',铸:'forge',穹:'sky'};
+function cost(i,n){return items[i][1]*(n>32?4:n>16?3:n>8?2:1)}
+// Residual paths let a newly selected item displace earlier allocations.
+function solve(list){
+ const graph={},edge=(a,b,n)=>{(graph[a]??={})[b]=n;(graph[b]??={})[a]=0};
+ for(const k in cap)edge('s',k,cap[k]);
+ let need=0;
+ for(const i in list){
+  const d=cost(i,list[i]);need+=d;edge(i,'t',d);
+  for(const k of items[i][2])if(k in cap)edge(k,i,d);
+  edge('通',i,3)
+ }
+ while(need){
+  const q=['s'],prev={s:null};
+  for(const a of q)for(const b in graph[a])if(graph[a][b]>0&&!(b in prev)){prev[b]=a;q.push(b)}
+  if(!prev.t)break;
+  for(let b='t';b!='s';b=prev[b]){graph[prev[b]][b]--;graph[b][prev[b]]++}
+  need--
+ }
+ return {need,left:graph.s,graph}
+}
+function maximum(i){
+ const max=items[i][5]||1;
+ return [max,32,16,8,1].find(n=>n<=max&&!solve({...selected,[i]:n}).need)||0
+}
+function hint(t){$('hint').textContent=t}
+function normal(){hint(packing?'金框随行　·　斜纹暂不可带　·　☾ 免额　　点击左图换路':'点击亮起的区域　·　醒来时枯竭所示魂质')}
+function budget(state){
+ $('budget').replaceChildren();
+ for(const k of ['通',...Object.keys(cap).filter(x=>x!='通')]){
+  const b=document.createElement('button'),v=state.left[k];
+  b.innerHTML=k=='通'?'◆'.repeat(v)+'◇'.repeat(5-v):'<img alt="'+k+'" src="../src/main/resources/assets/noonworld/textures/gui/'+icons[k]+'.png">'+v;
+  b.title=(k=='通'?'醒时的牵绊':k)+' '+v+'/'+cap[k];
+  b.onmouseenter=()=>{hint(b.title);for(const i in selected)if(state.graph[i][k])$('i'+i).classList.add('mark')};
+  b.onmouseleave=()=>{document.querySelectorAll('.mark').forEach(e=>e.classList.remove('mark'));normal()};
+  $('budget').append(b)
+ }
+}
+function preview(i){
+ const [name,d,k,,,n=1]=items[i],m=maximum(i),q=selected[i],next=solve({...selected,[i]:m||1});
+ const extra=k.split('').reduce((a,c)=>a+(cap[c]||0),0);
+ let msg=!d?'☾ 免额':k.split('').join(' / ')+'　'+cost(i,q||m||1);
+ if(!m)msg+=extra+3<d?'　至少需要 '+(d-3)+' 点对应性相':'　还缺 '+next.need+' 点';
+ else if(n>1)msg+='　最多带 '+m+' / '+n;
+ hint(name+'　'+msg+(q?'　✓ 随行':''));
+ if(!q&&m)budget(next)
+}
+function draw(){
+ const state=solve(selected);budget(state);
+ for(const id of ['armor','rings','bag','bar'])$(id).replaceChildren();
+ function slot(parent,i){
+  const b=document.createElement('button');b.className='slot';parent.append(b);
+  if(i==null){b.disabled=true;return}
+  const [name,d,k,shape,c='#67d8d1',n=1]=items[i],q=selected[i],m=maximum(i);
+  b.id='i'+i;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',!!q);
+  b.className+=' '+(q?'on':m?'':'off');
+  b.innerHTML='<svg viewBox="0 0 24 24"><path fill="'+c+'" stroke="#181426" stroke-width="1" d="'+shapes[shape]+'"/></svg><b>'+(!d?'☾':n>1?(q||n):'')+'</b>';
+  b.onmouseenter=()=>preview(i);b.onmouseleave=()=>{normal();budget(state)};
+  b.onclick=()=>{if(q)delete selected[i];else if(m)selected[i]=m;draw();preview(i)};
+  b.onwheel=e=>{if(n==1)return;e.preventDefault();const v=Math.max(0,Math.min(m,(q||0)-Math.sign(e.deltaY)));if(v)selected[i]=v;else delete selected[i];draw();preview(i)};
+ }
+ for(let i=0;i<5;i++)slot($('armor'),i);
+ for(let i of [5,6,null])slot($('rings'),i);
+ for(let j=0;j<3;j++){const r=document.createElement('div');r.className='row';$('bag').append(r);for(let i=0;i<9;i++)slot(r,j==0&&i<3?7+i:null)}
+ for(let i=0;i<9;i++)slot($('bar'),i<2?10+i:i==8?12:null)
+}
+function reset(){
+ const p=$('preset').selectedIndex;
+ const h=spent.has('健康')?0:1,c=p===3||spent.has('脉律')?0:1,e=p===0||p===2?1:0,m=p>=2?1:0;
+ cap={心:4*h+8*c,鳞:4*h,蜜:4*h,杯:4*c+8*e,刃:4*(e+m),铸:8*m,通:5};
+ regions();
+ selected={};for(const i of [0,1,2,3,4,10,11,12]){let m=maximum(i);if(m)selected[i]=m}
+ draw();normal()
+}
+function page(v){
+ packing=v;$('screen').classList.toggle('packing',v);$('go').textContent='入 梦　✧';
+ regions();draw();normal()
+}
+$('preset').onchange=$('restore').onclick=()=>{spent.clear();reset();page(false)};
+$('map').onclick=()=>{if(packing)page(false)};
+$('go').onclick=()=>{
+ if(!packing||reason(route()))return;
+ $('result').querySelector('h2').textContent=road+' · 梦中';
+ $('result').querySelector('p').textContent='随行　'+(Object.entries(selected).map(([i,n])=>items[i][0]+(n>1?' ×'+n:'')).join('、')||'空手')+'。醒来时枯竭一份'+route().price+'。';
+ $('result').showModal()
+};
+$('result').oncancel=e=>e.preventDefault();
+$('wake').onclick=()=>{
+ $('result').close();spent.add(route().price);reset();page(false);
+ hint('已醒来　·　'+route().price+'已枯竭　·　可模拟恢复')
+};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('result').open)page(false)});
+reset();
+</script></html>
