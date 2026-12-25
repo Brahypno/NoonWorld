@@ -33,14 +33,15 @@ import static net.minecraft.commands.Commands.literal;
 @Mod.EventBusSubscriber(modid = Noonworld.MODID)
 public class Noonworld {
     public static final String MODID = "noonworld";
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "3", "3"::equals, "3"::equals);
+    static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(MODID, "aspects"), () -> "4", "4"::equals, "4"::equals);
 
     public Noonworld(FMLJavaModLoadingContext loadingContext) {
         var bus = loadingContext.getModEventBus();
         SoulDiscoveries.registerIcons(bus);
         InterwovenWood.register(bus);
         SoulEffect.register(bus);
+        DreamTravel.register(loadingContext);
         loadingContext.registerConfig(
                 net.minecraftforge.fml.config.ModConfig.Type.SERVER, SoulEffect.CONFIG, "noonworld-souls.toml");
         CHANNEL.messageBuilder(CompoundTag.class, 0, NetworkDirection.PLAY_TO_CLIENT)

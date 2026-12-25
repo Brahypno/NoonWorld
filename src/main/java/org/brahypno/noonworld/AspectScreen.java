@@ -137,8 +137,15 @@ public final class AspectScreen extends Screen {
     @Override
     protected void init() {
         int cx = width / 2, y = height / 2 + 89;
+        boolean inDream = minecraft.level != null && DreamWay.find(minecraft.level.dimension()) != null;
         addRenderableWidget(Button.builder(Component.translatable("gui.noonworld.return"), b -> onClose())
-                .bounds(cx - 53, y, 106, 20).build());
+                .bounds(cx - (inDream ? 106 : 53), y, inDream ? 102 : 106, 20).build());
+        if (inDream) {
+            addRenderableWidget(Button.builder(Component.translatable("gui.noonworld.awaken"), b -> {
+                minecraft.setScreen(null);
+                DreamTravel.send(DreamTravel.Action.WAKE);
+            }).bounds(cx + 4, y, 102, 20).build());
+        }
         if (PAGES > 1) {
             previous = addRenderableWidget(Button.builder(Component.literal("<"), b -> showPage(page - 1))
                     .bounds(cx - 152, y, 26, 20).build());
