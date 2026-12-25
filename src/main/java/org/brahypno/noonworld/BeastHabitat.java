@@ -20,9 +20,12 @@ final class BeastHabitat {
     @SubscribeEvent
     public static void populate(TickEvent.LevelTickEvent event) {
         if (event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel l)
-                || !l.dimension().location().equals(WoodData.id("wood")) || l.getGameTime()%120!=20
+                || !l.dimension().location().equals(WoodData.id("wood")) || l.getGameTime()%5!=1
                 || !l.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
-        for (var player:l.players()) {
+        // Spread players across the 120-tick cycle, with a separate tick for each habitat.
+        var players=l.players();
+        for (int index=(int)(l.getGameTime()/5%24);index<players.size();index+=24) {
+            var player=players.get(index);
             if (player.isSpectator()) continue;
             var r=l.random;
             var center=player.blockPosition().offset(r.nextInt(49)-24,0,r.nextInt(49)-24);

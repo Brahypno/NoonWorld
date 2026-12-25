@@ -29,9 +29,12 @@ final class HuskHabitat {
     @SubscribeEvent
     public static void populate(TickEvent.LevelTickEvent event) {
         if (event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel l)
-                || !l.dimension().location().equals(WoodData.id("wood")) || l.getGameTime()%160!=40
+                || !l.dimension().location().equals(WoodData.id("wood")) || l.getGameTime()%5!=2
                 || l.getDifficulty()==Difficulty.PEACEFUL || !l.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
-        for (var player:l.players()) {
+        // Spread players across the 160-tick cycle, with a separate tick for each habitat.
+        var players=l.players();
+        for (int index=(int)(l.getGameTime()/5%32);index<players.size();index+=32) {
+            var player=players.get(index);
             if (player.isSpectator()) continue;
             var r=l.random;
             var nearby=l.getEntitiesOfClass(SproutingHusk.class,player.getBoundingBox().inflate(48));

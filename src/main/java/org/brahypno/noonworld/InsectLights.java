@@ -42,10 +42,16 @@ final class InsectLights {
                 var section = chunk.getSection(level.getSectionIndexFromSectionY(cy));
                 if (section.hasOnlyAir() || !section.maybeHas(match)) continue;
                 for (int y = Math.max(cy*16,y0); y <= Math.min(cy*16+15,y1); y++)
-                    for (int x = Math.max(cx*16,x0); x <= Math.min(cx*16+15,x1); x++)
-                        for (int z = Math.max(cz*16,z0); z <= Math.min(cz*16+15,z1); z++)
-                            if (match.test(section.getBlockState(x&15,y&15,z&15))
-                                    && cursor.set(x,y,z).distSqr(center) <= radius*radius) result.add(cursor.immutable());
+                    for (int x = Math.max(cx*16,x0); x <= Math.min(cx*16+15,x1); x++) {
+                        int dx = x - center.getX(), dy = y - center.getY();
+                        int remaining = radius * radius - dx * dx - dy * dy;
+                        if (remaining < 0) continue;
+                        int reach = (int) Math.sqrt(remaining);
+                        int end = Math.min(cz * 16 + 15, center.getZ() + reach);
+                        for (int z = Math.max(cz * 16, center.getZ() - reach); z <= end; z++) {
+                            if (match.test(section.getBlockState(x&15,y&15,z&15))) result.add(cursor.set(x,y,z).immutable());
+                        }
+                    }
             }
         }
         return result;

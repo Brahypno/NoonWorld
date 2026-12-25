@@ -58,9 +58,12 @@ final class WoodHabitat {
     @SubscribeEvent
     public static void populate(TickEvent.LevelTickEvent event) {
         if (event.phase!=TickEvent.Phase.END || !(event.level instanceof ServerLevel level)
-                || !level.dimension().location().equals(WoodData.id("wood")) || level.getGameTime()%100!=0
+                || !level.dimension().location().equals(WoodData.id("wood")) || level.getGameTime()%5!=0
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
-        for (var player:level.players()) {
+        // Spread players across the 100-tick cycle, with a separate tick for each habitat.
+        var players=level.players();
+        for (int index=(int)(level.getGameTime()/5%20);index<players.size();index+=20) {
+            var player=players.get(index);
             if (player.isSpectator()) continue;
             var r=level.random;
             var pos=player.blockPosition().offset(r.nextInt(49)-24,0,r.nextInt(49)-24);
