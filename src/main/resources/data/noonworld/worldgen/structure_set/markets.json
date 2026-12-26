@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "noonworld:crossroads_market",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 711812,
+    "spacing": 24,
+    "separation": 12
+  }
+}
