@@ -11,6 +11,16 @@
 
 详细规则见 [性相设计](docs/Aspects.md)。完整数值和变更对照见 [性相验收表](docs/NoonWorld-1.20.1.xlsx)。
 
+## 边境道路
+
+在主世界遗迹中空主手右键门拱下的磁石。路仍通行时，彼端是边境的一座集市。回程在集市门下使用磁石，返回地点按玩家单独保存。道路只连接主世界与边境，林地没有实体入口。
+
+默认可直接跨维度旅行。若想透过门洞看到彼端并步行穿越，可选装 [Immersive Portals for Forge 3.0.7](https://www.curseforge.com/minecraft/mc-mods/immersive-portals-for-forge/files/6368524) 和 Cloth Config API 11.1+，多人游戏需在服务端与客户端同时安装。门面只对开启者生效，最多维持一分钟。门面关闭后可以再次开启，已记录的回程仍然有效。
+
+开发环境使用 `./gradlew runClient -PwithImmersivePortals` 启用兼容测试。省略该参数即可验证未安装前置时的普通通行。
+
+## 开发与许可
+
 使用 `./gradlew build` 构建，`./gradlew runGameTestServer` 运行游戏测试。
 
 代码采用 [LGPL-3.0-only](LICENSE)。Weather Factory 的设定、13 张力量图标和标志适用[第六史社区许可](https://weatherfactory.biz/sixth-history-community-licence/)，详见 [NOTICE](NOTICE)。

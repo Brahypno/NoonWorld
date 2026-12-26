@@ -132,6 +132,14 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     maven {
+        url = 'https://maven.shedaniel.me'
+        content { includeGroup 'me.shedaniel.cloth' }
+    }
+    maven {
+        url = 'https://www.cursemaven.com'
+        content { includeModule 'curse.maven', 'immersive-portals-355440' }
+    }
+    maven {
         name = 'CurseMaven'
         url = 'https://cfa2.cursemaven.com'
         content { includeGroup 'curse.maven' }
@@ -150,6 +158,14 @@ dependencies {
     // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
     // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Compile against the public Forge API. Neither mod is bundled or required at runtime.
+    def portals = 'curse.maven:immersive-portals-355440:6368524'
+    compileOnly fg.deobf(portals)
+    if (project.hasProperty('withImmersivePortals')) {
+        runtimeOnly fg.deobf(portals)
+        runtimeOnly fg.deobf('me.shedaniel.cloth:cloth-config-forge:11.1.136')
+    }
 
     // JEI's API signatures already match the development mappings. Remap only the runtime mod.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
