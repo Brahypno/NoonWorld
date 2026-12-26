@@ -11,6 +11,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.event.level.SleepFinishedTimeEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.brahypno.noonworld.Aspect;
+import org.brahypno.noonworld.Aspects;
 import org.brahypno.noonworld.Noonworld;
 
 /** Only deliver the note. The bed interaction and dream progression belong to the sleep UI. */
@@ -39,7 +41,12 @@ public final class LetterDelivery {
             CompoundTag root = player.getPersistentData();
             CompoundTag persistent = root.getCompound(Player.PERSISTED_NBT_TAG);
             CompoundTag progress = persistent.getCompound(KEY);
-            if (progress.getBoolean("delivered")) continue;
+            if (progress.getBoolean("delivered")) {
+                if (holdsGuide(player.getMainHandItem(), player.getOffhandItem())) {
+                    // TODO 接入已有入梦系统：若尚未知晓林地道路，调用其学习接口。此处不传送、不切屏。
+                }
+                continue;
+            }
             boolean deliver = finishNight(progress, player.getRandom().nextInt(100));
             persistent.put(KEY, progress);
             root.put(Player.PERSISTED_NBT_TAG, persistent);
@@ -48,6 +55,17 @@ public final class LetterDelivery {
                 player.getInventory().placeItemBackInInventory(letter);
             }
         }
+    }
+
+    static boolean holdsGuide(ItemStack main, ItemStack off) {
+        return guides(main) || guides(off);
+    }
+
+    private static boolean guides(ItemStack stack) {
+        var powers = Aspects.provided(stack);
+        return powers.getOrDefault(Aspect.LANTERN, 0) > 0
+                || powers.getOrDefault(Aspect.MOTH, 0) > 0
+                || powers.getOrDefault(Aspect.KNOCK, 0) > 0;
     }
 
     static boolean finishNight(CompoundTag progress, int roll) {

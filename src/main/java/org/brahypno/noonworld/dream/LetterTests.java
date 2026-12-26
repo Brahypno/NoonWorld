@@ -3,6 +3,8 @@ package org.brahypno.noonworld.dream;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.brahypno.noonworld.Noonworld;
@@ -32,6 +34,23 @@ public final class LetterTests {
         h.assertTrue(!LetterDelivery.skippedNight(6000, 24000), "daytime storm");
         h.assertTrue(!LetterDelivery.skippedNight(14000, 14000), "no time change");
         h.assertTrue(!LetterDelivery.skippedNight(14000, 15000), "still night");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void heldGuides(GameTestHelper h) {
+        var empty = ItemStack.EMPTY;
+        h.assertTrue(!LetterDelivery.holdsGuide(empty, empty), "empty hands");
+        h.assertTrue(!LetterDelivery.holdsGuide(new ItemStack(Items.SNOWBALL), empty), "winter alone");
+        for (var item : java.util.List.of(Items.TORCH, Items.FEATHER, Items.OAK_DOOR)) {
+            var held = new ItemStack(item);
+            h.assertTrue(LetterDelivery.holdsGuide(held, empty), "main hand " + item);
+            h.assertTrue(LetterDelivery.holdsGuide(empty, held), "offhand " + item);
+            h.assertTrue(held.getCount() == 1, "no consumption");
+        }
+        var dark = new ItemStack(Items.TORCH);
+        dark.getOrCreateTagElement("noonworld:aspects").putInt("lantern", 0);
+        h.assertTrue(!LetterDelivery.holdsGuide(dark, empty), "use actual aspects");
         h.succeed();
     }
 
