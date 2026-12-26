@@ -6,10 +6,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import org.brahypno.noonworld.Aspect;
 
 final class LetterScreen extends Screen {
-    private final ItemStack letter;
     private final Component text;
     private final Component signature;
 
@@ -24,12 +22,8 @@ final class LetterScreen extends Screen {
 
     private LetterScreen(ItemStack letter) {
         super(letter.getHoverName());
-        this.letter = letter;
         var tag = letter.getOrCreateTag();
-        var hint = Aspect.LANTERN;
-        for (Aspect option : WoodDream.HINTS) if (option.id.equals(tag.getString("hint"))) hint = option;
-        text = tag.getBoolean("remembered") ? Component.translatable("dream.noonworld.page.memory")
-                : Component.translatable("dream.noonworld.page.night", Component.translatable("dream.noonworld.hint." + hint.id));
+        text = Component.translatable("dream.noonworld.page.night");
         signature = Component.literal("— " + tag.getString("author"));
     }
 
@@ -49,8 +43,7 @@ final class LetterScreen extends Screen {
             g.fill(dx, dy, dx + 5, dy + 6, 0x24997846);
         }
         long tick = Math.floorMod(time(), 24000);
-        float ink = switch (DreamLetter.phase(letter, tick)) {
-            case "memory" -> 1f;
+        float ink = switch (DreamLetter.phase(tick)) {
             case "night" -> Mth.clamp((23000 - tick) / 250f, 0f, 1f);
             case "dusk" -> (tick - 11500) / 1000f;
             default -> 0f;

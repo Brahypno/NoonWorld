@@ -1,0 +1,49 @@
+package org.brahypno.noonworld.dream;
+
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import org.brahypno.noonworld.Noonworld;
+
+import static org.brahypno.noonworld.dream.LetterDelivery.finishNight;
+
+@GameTestHolder(Noonworld.MODID)
+@PrefixGameTestTemplate(false)
+public final class LetterTests {
+    @GameTest(template = "empty")
+    public static void delivery(GameTestHelper h) {
+        var progress = new CompoundTag();
+        h.assertTrue(!finishNight(progress, 20), "first miss");
+        h.assertTrue(!finishNight(progress, 50), "second miss");
+        h.assertTrue(finishNight(progress, 99), "third night guarantee");
+        h.assertTrue(!finishNight(progress.copy(), 0), "no duplicate after reload");
+        h.assertTrue(finishNight(new CompoundTag(), 19), "first night");
+        var other = new CompoundTag();
+        h.assertTrue(!finishNight(other, 90) && finishNight(other, 49), "second night");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyFinishedNights(GameTestHelper h) {
+        h.assertTrue(LetterDelivery.skippedNight(14000, 24000), "normal skip");
+        h.assertTrue(LetterDelivery.skippedNight(46000, 48000), "later night");
+        h.assertTrue(!LetterDelivery.skippedNight(6000, 24000), "daytime storm");
+        h.assertTrue(!LetterDelivery.skippedNight(14000, 14000), "no time change");
+        h.assertTrue(!LetterDelivery.skippedNight(14000, 15000), "still night");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ink(GameTestHelper h) {
+        var paper = DreamLetter.write("M");
+        h.assertTrue(DreamLetter.phase(11499).equals("day"), "blank");
+        h.assertTrue(DreamLetter.phase(11500).equals("dusk"), "bleed");
+        h.assertTrue(DreamLetter.phase(12500).equals("night"), "readable");
+        h.assertTrue(DreamLetter.phase(23000).equals("day"), "dawn");
+        h.assertTrue(DreamLetter.phase(37000).equals("night"), "next night");
+        h.assertTrue("M".equals(paper.getTag().getString("author")), "signed by original recipient");
+        h.succeed();
+    }
+}
