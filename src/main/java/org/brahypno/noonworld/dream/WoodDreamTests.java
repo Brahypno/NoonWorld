@@ -37,6 +37,16 @@ public final class WoodDreamTests {
     }
 
     @GameTest(template = "empty")
+    public static void onlyFinishedNights(GameTestHelper h) {
+        h.assertTrue(WoodDream.skippedNight(14000, 24000), "normal skip");
+        h.assertTrue(WoodDream.skippedNight(46000, 48000), "later night");
+        h.assertTrue(!WoodDream.skippedNight(6000, 24000), "daytime storm");
+        h.assertTrue(!WoodDream.skippedNight(14000, 14000), "no time change");
+        h.assertTrue(!WoodDream.skippedNight(14000, 15000), "still night");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void ink(GameTestHelper h) {
         var paper = DreamLetter.write("M", Aspect.MOTH);
         h.assertTrue(DreamLetter.phase(paper, 11499).equals("day"), "blank");
