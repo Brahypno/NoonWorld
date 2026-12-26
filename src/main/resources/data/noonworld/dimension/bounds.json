@@ -1,0 +1,192 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "noonworld:bounds",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "noonworld:nameless_sea",
+          "parameters": {
+            "temperature": [
+              -2,
+              2
+            ],
+            "humidity": [
+              -2,
+              2
+            ],
+            "continentalness": [
+              -2,
+              -0.2
+            ],
+            "erosion": [
+              -2,
+              2
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:grey_bounds",
+          "parameters": {
+            "temperature": [
+              -2,
+              0.28
+            ],
+            "humidity": [
+              -2,
+              0.26
+            ],
+            "continentalness": [
+              -0.2,
+              2
+            ],
+            "erosion": [
+              -0.24,
+              2
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:dry_bounds",
+          "parameters": {
+            "temperature": [
+              0.28,
+              2
+            ],
+            "humidity": [
+              -2,
+              0.26
+            ],
+            "continentalness": [
+              -0.2,
+              2
+            ],
+            "erosion": [
+              -0.24,
+              2
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:elder_heights",
+          "parameters": {
+            "temperature": [
+              -2,
+              0
+            ],
+            "humidity": [
+              -2,
+              2
+            ],
+            "continentalness": [
+              -0.2,
+              2
+            ],
+            "erosion": [
+              -2,
+              -0.24
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:boundary_thicket",
+          "parameters": {
+            "temperature": [
+              -2,
+              2
+            ],
+            "humidity": [
+              0.26,
+              2
+            ],
+            "continentalness": [
+              -0.2,
+              2
+            ],
+            "erosion": [
+              -0.24,
+              2
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        },
+        {
+          "biome": "noonworld:rift_waste",
+          "parameters": {
+            "temperature": [
+              0,
+              2
+            ],
+            "humidity": [
+              -2,
+              2
+            ],
+            "continentalness": [
+              -0.2,
+              2
+            ],
+            "erosion": [
+              -2,
+              -0.24
+            ],
+            "weirdness": [
+              -2,
+              2
+            ],
+            "depth": [
+              -2,
+              2
+            ],
+            "offset": 0
+          }
+        }
+      ]
+    }
+  }
+}

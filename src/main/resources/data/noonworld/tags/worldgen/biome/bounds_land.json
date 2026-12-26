@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "noonworld:grey_bounds",
+    "noonworld:dry_bounds",
+    "noonworld:elder_heights",
+    "noonworld:boundary_thicket",
+    "noonworld:rift_waste"
+  ]
+}

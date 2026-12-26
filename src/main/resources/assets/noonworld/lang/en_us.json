@@ -1,4 +1,11 @@
 {
+  "dimension.noonworld.bounds": "The Bounds",
+  "biome.noonworld.grey_bounds": "Grey Bounds",
+  "biome.noonworld.dry_bounds": "Dry Bounds",
+  "biome.noonworld.elder_heights": "Elder Heights",
+  "biome.noonworld.boundary_thicket": "Boundary Thicket",
+  "biome.noonworld.rift_waste": "Rift Waste",
+  "biome.noonworld.nameless_sea": "Nameless Sea",
   "aspect.noonworld.knock": "Knock",
   "aspect.noonworld.lantern": "Lantern",
   "aspect.noonworld.forge": "Forge",

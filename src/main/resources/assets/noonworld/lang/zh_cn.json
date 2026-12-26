@@ -1,4 +1,11 @@
 {
+  "dimension.noonworld.bounds": "边境",
+  "biome.noonworld.grey_bounds": "灰色边境",
+  "biome.noonworld.dry_bounds": "干燥边境",
+  "biome.noonworld.elder_heights": "苍老山地",
+  "biome.noonworld.boundary_thicket": "边境密林",
+  "biome.noonworld.rift_waste": "罅隙荒野",
+  "biome.noonworld.nameless_sea": "无名海域",
   "aspect.noonworld.knock": "启",
   "aspect.noonworld.lantern": "灯",
   "aspect.noonworld.forge": "铸",
