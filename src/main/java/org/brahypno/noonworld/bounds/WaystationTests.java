@@ -33,6 +33,8 @@ public final class WaystationTests {
                 h.assertTrue(template.filterBlocks(pos, settings, Blocks.CHISELED_STONE_BRICKS)
                         .stream().anyMatch(block -> block.pos().equals(center.above(5))), "lintel " + name + rot);
             }
+            // Never place fixtures outside the dedicated test world in a developer save.
+            if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) continue;
             h.assertTrue(template.placeInWorld(level, pos, pos, new StructurePlaceSettings(), level.random, 2), name);
             if (name.equals("crossroads_market")) {
                 var residents = level.getEntitiesOfClass(Villager.class, new AABB(pos).expandTowards(21, 6, 17));
