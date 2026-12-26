@@ -15,5 +15,20 @@
   "tooltip.noonworld.aspect": "%s %s",
   "gui.noonworld.title": "力量性相",
   "gui.noonworld.source": "自身 %s   装备 %s",
-  "gui.noonworld.return": "返回"
+  "gui.noonworld.return": "返回",
+  "item.noonworld.dream_letter": "一张纸",
+  "item.noonworld.dream_letter.day": "一张纸",
+  "item.noonworld.dream_letter.dusk": "一张纸",
+  "item.noonworld.dream_letter.night": "一封写给自己的信",
+  "item.noonworld.dream_letter.memory": "林地的记忆",
+  "dream.noonworld.tip.day": "纸有些潮，闻起来像腐叶。",
+  "dream.noonworld.tip.dusk": "有什么正从纸背渗出来。",
+  "dream.noonworld.tip.night": "我认得这笔迹。",
+  "dream.noonworld.tip.memory": "墨迹已经干了。",
+  "dream.noonworld.page.night": "我知道你又忘了。\\n\\n那片树林，那些纠缠的树根，还有枝叶间扑簌作响的东西。\\n\\n我们已经去过那里许多次了。\\n\\n%s",
+  "dream.noonworld.hint.lantern": "今晚睡下以前，记得在手中握一盏灯。",
+  "dream.noonworld.hint.moth": "今晚握着一根羽毛入睡。别惊动树皮底下的东西。",
+  "dream.noonworld.hint.knock": "今晚握着一扇小木门入睡。树根底下正缺这么一扇门。",
+  "dream.noonworld.page.memory": "我又回到了那里。\\n\\n这次我走得更远。树根在脚下盘结，枝叶在头顶交错。透过林木的间隙，我看见了一座居屋。\\n\\n我已经记住了来时的路。",
+  "dream.noonworld.remember": "我记住了梦中通往林地的道路。"
 }

@@ -15,5 +15,20 @@
   "tooltip.noonworld.aspect": "%s %s",
   "gui.noonworld.title": "Powers",
   "gui.noonworld.source": "Innate %s   Equipment %s",
-  "gui.noonworld.return": "Back"
+  "gui.noonworld.return": "Back",
+  "item.noonworld.dream_letter": "A Scrap of Paper",
+  "item.noonworld.dream_letter.day": "A Scrap of Paper",
+  "item.noonworld.dream_letter.dusk": "A Scrap of Paper",
+  "item.noonworld.dream_letter.night": "A Letter to Myself",
+  "item.noonworld.dream_letter.memory": "A Memory of the Wood",
+  "dream.noonworld.tip.day": "It smells of damp leaves.",
+  "dream.noonworld.tip.dusk": "Something is seeping through.",
+  "dream.noonworld.tip.night": "I know this hand.",
+  "dream.noonworld.tip.memory": "The ink has dried.",
+  "dream.noonworld.page.night": "I know you have forgotten again.\\n\\nThe tangle of roots. The rustle of wings in the branches. We have been there so many times.\\n\\n%s",
+  "dream.noonworld.hint.lantern": "Tonight, hold a light in your hand as you fall asleep.",
+  "dream.noonworld.hint.moth": "Sleep with a feather in your hand. Let the bark lie still.",
+  "dream.noonworld.hint.knock": "Hold an oak door as you fall asleep. There is a gap beneath the roots.",
+  "dream.noonworld.page.memory": "I came back.\\n\\nThis time I went further. Roots knotted underfoot. Through a gap in the canopy I saw a House.\\n\\nI remember the way now.",
+  "dream.noonworld.remember": "I remember the way to the Wood in dreams."
 }
