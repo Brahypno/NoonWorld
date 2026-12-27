@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.network.chat.Component;
@@ -62,54 +62,39 @@ public final class BoundsRoad {
 
     static BlockPos market(ServerLevel level, BlockPos origin) {
         var found = level.findNearestMapStructure(MARKETS, origin, 2, false);
-        if (found == null || !level.getWorldBorder().isWithinBounds(found)) return null;
+        if (found == null) return null;
         for (var start : level.getChunkAt(found).getAllStarts().values()) {
             if (!start.isValid() || !level.registryAccess().registryOrThrow(Registries.STRUCTURE)
                     .wrapAsHolder(start.getStructure()).is(MARKETS)) continue;
             // Use the actual piece, not the terrain adaptation margin or the map marker.
             var box = start.getPieces().get(0).getBoundingBox();
             var center = box.getCenter().atY(box.minY());
-            if (arch(level, center)) return center;
+            return center;
         }
         return null;
     }
 
-    // Only the authored threshold of the first jigsaw piece can originate a trip.
+    // Player-built copies do not become roads.
     static boolean entrance(ServerLevel level, BlockPos pos) {
         if (!Bounds.allowsRoad(level.dimension()) || !RoadPassage.clear(level, pos)) return false;
+        if (RoadExits.get(level).peer(pos) != null) return true;
         var tag = level.dimension() == Bounds.LEVEL ? MARKETS : WAYS;
         var start = level.structureManager().getStructureWithPieceAt(pos, tag);
-        if (!start.isValid() || !(start.getPieces().get(0) instanceof PoolElementStructurePiece piece)) return false;
+        return pos.equals(threshold(level, start));
+    }
+
+    static BlockPos threshold(ServerLevel level, StructureStart start) {
+        if (!start.isValid() || !(start.getPieces().get(0) instanceof PoolElementStructurePiece piece)) return null;
         var key = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
-        if (key == null) return false;
+        if (key == null) return null;
         var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
         return level.getStructureManager().get(key).stream()
                 .flatMap(template -> template.filterBlocks(piece.getPosition(), settings, Blocks.LODESTONE).stream())
-                .anyMatch(block -> block.pos().equals(pos));
+                .map(block -> block.pos()).findFirst().orElse(null);
     }
 
     static BlockPos landing(ServerLevel level, BlockPos stone) {
         return RoadPassage.platform(level, stone) ? stone.above() : null;
-    }
-
-    // A lost return arch never authorizes editing the player's buildings. Search
-    // inward from the border, then around spawn, only when the player crosses.
-    static BlockPos refuge(ServerLevel level, BlockPos origin) {
-        var border = level.getWorldBorder();
-        if (border.getSize() < 3) return null;
-        for (var anchor : java.util.List.of(origin, level.getSharedSpawnPos())) {
-            double margin = Math.min(8, border.getSize() / 2);
-            int x = (int) Math.floor(net.minecraft.util.Mth.clamp(anchor.getX() + .5,
-                    border.getMinX() + margin, border.getMaxX() - margin));
-            int z = (int) Math.floor(net.minecraft.util.Mth.clamp(anchor.getZ() + .5,
-                    border.getMinZ() + margin, border.getMaxZ() - margin));
-            for (var candidate : BlockPos.withinManhattan(new BlockPos(x, 0, z), 16, 0, 16)) {
-                if (!border.isWithinBounds(candidate)) continue;
-                var feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, candidate);
-                if (landing(level, feet.below()) != null) return feet;
-            }
-        }
-        return null;
     }
 
     private record Step(ResourceKey<Level> level, Vec3 position) {}
@@ -196,28 +181,25 @@ public final class BoundsRoad {
         boolean returning = from.dimension() == Bounds.LEVEL;
         var to = from.getServer().getLevel(returning ? Level.OVERWORLD : Bounds.LEVEL);
         if (to == null || !entrance(from, pos)) return false;
-        BlockPos target;
+        var peer = RoadExits.get(from).peer(pos);
+        BlockPos anchor;
         if (returning) {
             var progress = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
             boolean linked = progress.contains(HOME, Tag.TAG_LONG)
                     && (!progress.contains(MARKET, Tag.TAG_LONG) || progress.getLong(MARKET) == pos.asLong());
-            var anchor = linked ? BlockPos.of(progress.getLong(HOME)) : pos;
-            if (linked && to.getWorldBorder().isWithinBounds(anchor) && entrance(to, anchor)) {
-                target = anchor;
-            } else {
-                if (immersive) return false;
-                var feet = refuge(to, anchor);
-                if (feet == null) return closed(player);
-                return transfer(player, pos, to, feet, player.getYRot());
-            }
+            anchor = linked ? BlockPos.of(progress.getLong(HOME)) : peer != null ? peer : pos;
+        } else if (peer != null) {
+            anchor = peer;
         } else {
             double distance = from.getWorldBorder().getDistanceToBorder(pos.getX() + .5, pos.getZ() + .5);
             if (!active(from.getSeed(), pos, distance)) return false;
-            target = market(to, pos);
-            if (target == null || !entrance(to, target)) {
-                if (!immersive) closed(player);
-                return false;
-            }
+            anchor = market(to, pos);
+            if (anchor == null) anchor = pos;
+        }
+        var target = RoadExits.resolve(to, anchor, pos, RoadPassage.normal(from, pos));
+        if (target == null) {
+            if (!immersive) closed(player);
+            return false;
         }
         if (immersive) return RoadPassage.open(player, pos, to, target);
         var exit = RoadPassage.normal(to, target);

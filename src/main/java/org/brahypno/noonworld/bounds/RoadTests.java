@@ -78,7 +78,7 @@ public final class RoadTests {
     }
 
     @GameTest(template = "empty")
-    public static void borderRefuge(GameTestHelper h) {
+    public static void borderExit(GameTestHelper h) {
         var level = h.getLevel();
         if (level.getServer() instanceof GameTestServer) {
             var border = level.getWorldBorder();
@@ -89,14 +89,30 @@ public final class RoadTests {
             try {
                 border.setCenter(80, 80);
                 border.setSize(40);
-                var safe = center.east(12);
-                for (var floor : BlockPos.betweenClosed(safe.offset(-1, 0, -1), safe.offset(1, 0, 1)))
-                    level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
-                h.assertTrue(safe.above().equals(BoundsRoad.refuge(level, center.east(400))), "outside old road");
-                level.removeBlock(safe.west(), false);
-                h.assertTrue(BoundsRoad.landing(level, safe) == null, "gap next to exit");
+                var source = new BlockPos(12, 72, 55);
+                var original = center.east(400);
+                var site = RoadExits.resolve(level, original, source, Direction.SOUTH);
+                h.assertTrue(site != null && border.isWithinBounds(site) && BoundsRoad.entrance(level, site),
+                        "registered replacement inside border");
+                h.assertTrue(source.equals(RoadExits.load(RoadExits.get(level).save(
+                        new net.minecraft.nbt.CompoundTag())).peer(site)), "persisted reverse route");
+                h.assertTrue(site.equals(RoadExits.resolve(level, original, source, Direction.SOUTH)),
+                        "reuse existing replacement");
+                // Constrain the whole search to open water in the disposable test world.
+                var water = new BlockPos(192, 235, 192);
+                border.setCenter(192.5, 192.5);
+                border.setSize(11);
+                for (var cell : BlockPos.betweenClosed(water.offset(-5, 0, -5), water.offset(5, 6, 5)))
+                    level.setBlock(cell, cell.getY() == water.getY()
+                            ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                var deck = RoadExits.resolve(level, water, source, Direction.EAST);
+                h.assertTrue(deck != null && deck.equals(water.above()) && RoadPassage.clear(level, deck),
+                        "supported exit above open water");
+                h.assertTrue(level.getBlockState(water).is(Blocks.WATER)
+                        && level.getBlockState(deck.east(4)).is(Blocks.STONE_BRICKS), "dry runout, intact water");
                 border.setSize(2);
-                h.assertTrue(BoundsRoad.refuge(level, center) == null, "never fit through a narrow border");
+                h.assertTrue(RoadExits.resolve(level, original, source, Direction.SOUTH) == null,
+                        "no exit outside the search area");
             } finally {
                 border.setSize(oldSize);
                 border.setCenter(oldX, oldZ);

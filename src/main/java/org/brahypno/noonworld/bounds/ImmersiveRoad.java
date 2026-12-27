@@ -18,12 +18,12 @@ final class ImmersiveRoad {
                              ServerLevel to, BlockPos b, Direction exit) {
         Portal portal = new Portal(IPRegistry.PORTAL.get(), from);
         portal.specificPlayerId = owner;
-        portal.setOriginPos(Vec3.atCenterOf(a).add(0, 2, 0));
+        portal.setOriginPos(Vec3.atCenterOf(a).add(0, 2.5, 0));
         portal.setOrientationAndSize(Vec3.atLowerCornerOf(facing.getCounterClockWise().getNormal()),
-                new Vec3(0, 1, 0), 3, 3);
+                new Vec3(0, 1, 0), 3, 4);
         // The normal points back toward the approaching player. Motion exits along -normal.
         double rotation = facing.getOpposite().toYRot() - exit.toYRot();
-        PortalAPI.setPortalTransformation(portal, to.dimension(), Vec3.atCenterOf(b).add(0, 2, 0),
+        PortalAPI.setPortalTransformation(portal, to.dimension(), Vec3.atCenterOf(b).add(0, 2.5, 0),
                 DQuaternion.rotationByDegrees(new Vec3(0, 1, 0), rotation), 1);
         portal.setInteractable(false);
         Portal reverse = PortalAPI.createReversePortal(portal);

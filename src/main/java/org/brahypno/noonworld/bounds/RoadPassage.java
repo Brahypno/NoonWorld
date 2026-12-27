@@ -63,13 +63,13 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
     }
 
     static boolean platform(Level level, BlockPos stone) {
-        if (level.isOutsideBuildHeight(stone) || level.isOutsideBuildHeight(stone.above(3))) return false;
+        if (level.isOutsideBuildHeight(stone) || level.isOutsideBuildHeight(stone.above(4))) return false;
         for (var floor : BlockPos.betweenClosed(stone.offset(-1, 0, -1), stone.offset(1, 0, 1))) {
             var state = level.getBlockState(floor);
             if (level.getWorldBorder().getDistanceToBorder(floor.getX() + .5, floor.getZ() + .5) < .5 || !state.isFaceSturdy(level, floor, Direction.UP)
                     || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)
                     || state.is(Blocks.CACTUS) || !state.getFluidState().isEmpty()) return false;
-            for (int y = 1; y <= 3; y++) if (!level.isEmptyBlock(floor.above(y))) return false;
+            for (int y = 1; y <= 4; y++) if (!level.isEmptyBlock(floor.above(y))) return false;
         }
         return true;
     }
