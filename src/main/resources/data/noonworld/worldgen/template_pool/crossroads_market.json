@@ -7,8 +7,8 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "noonworld:crossroads_market",
-        "processors": "minecraft:empty",
-        "projection": "rigid"
+        "projection": "rigid",
+        "processors": "noonworld:market_terrain"
       }
     }
   ]

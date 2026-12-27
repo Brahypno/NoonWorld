@@ -26,6 +26,13 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
     static final String TAG = "noonworld.temporary_road";
     private static final Map<UUID, RoadPassage> ACTIVE = new HashMap<>();
 
+    static boolean nearby(ServerPlayer player) {
+        var pair = ACTIVE.get(player.getUUID());
+        if (pair == null) return false;
+        var portal = pair.entrance.level() == player.level() ? pair.entrance : pair.exit;
+        return portal.level() == player.level() && player.distanceToSqr(portal) < 16 * 16;
+    }
+
     static boolean open(ServerPlayer player, BlockPos a, ServerLevel to, BlockPos b) {
         if (!ModList.get().isLoaded("immersive_portals")) return false;
         var from = player.serverLevel();
@@ -41,7 +48,7 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
             ACTIVE.put(id, pair);
             return true;
         } catch (RuntimeException | LinkageError error) {
-            LogUtils.getLogger().warn("Cannot open Immersive Portals passage, using ordinary travel", error);
+            LogUtils.getLogger().warn("Cannot open Immersive Portals passage", error);
             return false;
         }
     }

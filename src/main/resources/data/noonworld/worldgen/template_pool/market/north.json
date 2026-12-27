@@ -1,0 +1,24 @@
+{
+  "name": "noonworld:market/north",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "noonworld:market/north_cistern",
+        "projection": "rigid",
+        "processors": "noonworld:market_terrain"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "noonworld:market/north_hall",
+        "projection": "rigid",
+        "processors": "noonworld:market_terrain"
+      }
+    }
+  ]
+}

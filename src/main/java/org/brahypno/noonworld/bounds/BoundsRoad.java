@@ -1,24 +1,26 @@
 package org.brahypno.noonworld.bounds;
 
+import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.noonworld.Noonworld;
 
@@ -80,58 +82,110 @@ public final class BoundsRoad {
         return null;
     }
 
+    private record Step(ResourceKey<Level> level, Vec3 position) {}
+    private static final Map<ServerPlayer, Step> STEPS = new WeakHashMap<>();
+
     @SubscribeEvent
-    public static void use(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND || !event.getItemStack().isEmpty()
-                || event.getEntity().isSpectator() || event.getEntity().isShiftKeyDown()) return;
-        Level level = event.getLevel();
-        BlockPos pos = event.getPos();
-        if (!Bounds.allowsRoad(level.dimension()) || !arch(level, pos)) return;
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
-        if (event.getEntity() instanceof ServerPlayer player) cross(player, pos);
+    public static void tick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        boolean immersive = ModList.get().isLoaded("immersive_portals");
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (!Bounds.allowsRoad(player.level().dimension()) || !player.isAlive() || player.isSpectator()
+                    || player.isPassenger() || player.isVehicle() || !player.canChangeDimensions()) {
+                STEPS.remove(player);
+                continue;
+            }
+            if (immersive) {
+                if ((player.tickCount + player.getId()) % 10 == 0 && !RoadPassage.nearby(player))
+                    approach(player);
+            } else {
+                var last = STEPS.put(player, new Step(player.level().dimension(), player.position()));
+                if (last != null && last.level == player.level().dimension() && !last.position.equals(player.position()))
+                    walk(player, last.position);
+            }
+        }
     }
 
-    static void cross(ServerPlayer player, BlockPos pos) {
+    // Skip whole chunk sections whose palette cannot contain a threshold.
+    // getChunkNow never brings an unloaded neighbour into memory.
+    private static boolean hasStone(ServerLevel level, BlockPos at, int radius, int upper) {
+        int low = Math.max(at.getY() - 3, level.getMinBuildHeight());
+        int high = Math.min(at.getY() + upper, level.getMaxBuildHeight() - 1);
+        for (int x = (at.getX() - radius) >> 4; x <= (at.getX() + radius) >> 4; x++) {
+            for (int z = (at.getZ() - radius) >> 4; z <= (at.getZ() + radius) >> 4; z++) {
+                var chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (int y = low >> 4; y <= high >> 4; y++) {
+                    var section = chunk.getSection(level.getSectionIndexFromSectionY(y));
+                    if (section.maybeHas(s -> s.is(Blocks.LODESTONE))) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void approach(ServerPlayer player) {
+        var level = player.serverLevel();
+        var at = player.blockPosition();
+        if (!hasStone(level, at, 9, 1)) return;
+        // Search only loaded terrain near foot level. A view never counts as a trip.
+        for (var stone : BlockPos.withinManhattan(at.below(), 9, 2, 9)) {
+            if (!level.hasChunkAt(stone) || !arch(level, stone) || !RoadPassage.clear(level, stone)) continue;
+            if (travel(player, stone.immutable(), true)) return;
+        }
+    }
+
+    static boolean crosses(BlockPos stone, Direction normal, Vec3 previous, Vec3 now) {
+        if (previous.distanceToSqr(now) > 4) return false;
+        Vec3 axis = Vec3.atLowerCornerOf(normal.getNormal());
+        Vec3 a = previous.subtract(stone.getCenter());
+        Vec3 b = now.subtract(stone.getCenter());
+        double before = a.dot(axis), after = b.dot(axis);
+        if (!(before < 0 && after >= 0 || before > 0 && after <= 0)) return false;
+        Vec3 hit = a.lerp(b, before / (before - after));
+        return Math.abs(hit.x) < 1.5 && Math.abs(hit.z) < 1.5 && hit.y >= .49 && hit.y < 3.5;
+    }
+
+    private static void walk(ServerPlayer player, Vec3 previous) {
+        var level = player.serverLevel();
+        var at = player.blockPosition();
+        if (previous.distanceToSqr(player.position()) > 4 || !hasStone(level, at, 2, -1)) return;
+        for (var stone : BlockPos.betweenClosed(at.offset(-2, -3, -2), at.offset(2, -1, 2))) {
+            if (level.hasChunkAt(stone) && arch(level, stone)
+                    && crosses(stone, RoadPassage.normal(level, stone), previous, player.position())
+                    && travel(player, stone.immutable(), false)) return;
+        }
+    }
+
+    private static boolean travel(ServerPlayer player, BlockPos pos, boolean immersive) {
         var from = player.serverLevel();
-        if (player.isPassenger() || player.isVehicle() || !player.canChangeDimensions()) return;
         boolean returning = from.dimension() == Bounds.LEVEL;
         var to = from.getServer().getLevel(returning ? Level.OVERWORLD : Bounds.LEVEL);
-        var root = player.getPersistentData();
-        var progress = root.getCompound(Player.PERSISTED_NBT_TAG);
-        if (to == null || !from.getWorldBorder().isWithinBounds(pos)) {
-            notify(player, "unsafe");
-            return;
-        }
+        if (to == null || !from.getWorldBorder().isWithinBounds(pos)) return false;
         BlockPos target;
         if (returning) {
-            if (!progress.contains(HOME, Tag.TAG_LONG)) {
-                notify(player, "no_home");
-                return;
-            }
+            var progress = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+            if (!progress.contains(HOME, Tag.TAG_LONG)) return false;
             target = BlockPos.of(progress.getLong(HOME));
+            if (!to.getWorldBorder().isWithinBounds(target) || !arch(to, target)) return false;
         } else {
             double distance = from.getWorldBorder().getDistanceToBorder(pos.getX() + .5, pos.getZ() + .5);
-            if (!active(from.getSeed(), pos, distance)) {
-                notify(player, "lost");
-                return;
-            }
+            if (!active(from.getSeed(), pos, distance)) return false;
             target = market(to, pos);
         }
-        BlockPos feet = target == null ? null : landing(to, target);
-        if (feet == null) {
-            notify(player, "unsafe");
-            return;
-        }
-        if (RoadPassage.open(player, pos, to, target)) {
-            notify(player, "open");
-            return;
-        }
-        if (!net.minecraftforge.common.ForgeHooks.onTravelToDimension(player, to.dimension())) return;
-        player.teleportTo(to, feet.getX() + .5, feet.getY(), feet.getZ() + .5, player.getYRot(), player.getXRot());
-        if (player.serverLevel() != to) return;
+        if (target == null) return false;
+        if (immersive) return RoadPassage.open(player, pos, to, target);
+        var feet = landing(to, target);
+        if (feet == null || !net.minecraftforge.common.ForgeHooks.onTravelToDimension(player, to.dimension()))
+            return false;
+        var exit = RoadPassage.normal(to, target);
+        float yaw = player.getYRot() + (exit.getAxis() == RoadPassage.normal(from, pos).getAxis() ? 0 : 90);
+        player.teleportTo(to, feet.getX() + .5, feet.getY(), feet.getZ() + .5, yaw, player.getXRot());
+        if (player.serverLevel() != to) return false;
         player.fallDistance = 0;
+        STEPS.remove(player);
         arrived(player, returning, pos);
+        return true;
     }
 
     static void arrived(ServerPlayer player, boolean returning, BlockPos pos) {
@@ -140,10 +194,5 @@ public final class BoundsRoad {
         if (returning) progress.remove(HOME);
         else progress.putLong(HOME, pos.asLong());
         root.put(Player.PERSISTED_NBT_TAG, progress);
-        notify(player, returning ? "home" : "arrived");
-    }
-
-    private static void notify(ServerPlayer player, String key) {
-        player.displayClientMessage(Component.translatable("road.noonworld." + key), true);
     }
 }
