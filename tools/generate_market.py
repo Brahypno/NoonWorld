@@ -74,6 +74,14 @@ def villager(x, z, role):
     people.append((x, z, data))
 
 
+def guard(x, z, escort=False):
+    # The post is captured from the rotated world position on first AI tick.
+    nbt = Compound(id=String("noonworld:market_guard"), PersistenceRequired=Byte(1))
+    if escort:
+        nbt["Tags"] = List[String]([String("noonworld.escort")])
+    people.append((x, z, nbt))
+
+
 def streets():
     # Leave open space above the squares even in the thickets and hills.
     fill(-60, 1, -60, 60, 8, 60, AIR)
@@ -363,6 +371,7 @@ def layout(variant):
     ]
     for side in (-1, 1):
         gatehouse(side)
+        guard(3*side, 7*side, escort=side > 0)
         for d in (-1, 1):
             stall(side*6, d*5, side, "cyan_wool" if d*side > 0 else "orange_wool", "potted_cactus")
             stall(side*6, d*11, side, "red_wool" if d*side > 0 else "blue_wool", "melon")
@@ -372,6 +381,7 @@ def layout(variant):
             lamp(side*10, d*17)
             cypress(side*17, d*18)
     for s in (-1, 1):
+        guard(2*s, 46*s)
         # Water courts on the main axis, with inns overlooking the caravan road.
         if variant == 0:
             cistern(0, s*30)
@@ -387,6 +397,7 @@ def layout(variant):
             house(side*13, s*48, 5, 4, 1, *styles[2 if s > 0 else 3])
             lamp(side*6, s*38)
             villager(side*13, s*30, "guide" if side > 0 else "trader")
+            guard(side*40, s*40)
             # Workshop and inn yards, with cross streets between blocks.
             for i, (u, v) in enumerate([(30, 30), (30, 48), (48, 30), (48, 47)]):
                 if variant == 1 and u == 30:
@@ -412,6 +423,7 @@ def layout(variant):
             villager(side*(30 if variant == 0 else 48), s*30, "trader")
             villager(side*48, s*47, "guide")
     for side in (-1, 1):
+        guard(side*46, -2*side)
         hall = (side == 1) == (variant == 0)
         if hall:
             exchange(side*32, 0)

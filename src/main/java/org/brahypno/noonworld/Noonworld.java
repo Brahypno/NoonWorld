@@ -38,6 +38,7 @@ public class Noonworld {
 
     public Noonworld(FMLJavaModLoadingContext loadingContext) {
         var bus = loadingContext.getModEventBus();
+        org.brahypno.noonworld.bounds.MarketGuard.ENTITIES.register(bus);
         StudyMenu.register(bus);
         SoulDiscoveries.registerIcons(bus);
         InterwovenWood.register(bus);

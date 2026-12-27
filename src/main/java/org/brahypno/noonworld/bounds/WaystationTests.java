@@ -4,7 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -43,15 +47,59 @@ public final class WaystationTests {
             if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) continue;
             h.assertTrue(template.placeInWorld(level, pos, pos, new StructurePlaceSettings(), level.random, 2), name);
             if (name.equals("crossroads_market")) {
-                var residents = level.getEntitiesOfClass(Villager.class, new AABB(pos).expandTowards(40, 6, 40));
+                var area = new AABB(pos).expandTowards(40, 6, 40);
+                var guards = level.getEntitiesOfClass(MarketGuard.class, area);
+                h.assertTrue(guards.size() == 2, "two central posts");
+                h.assertTrue(guards.stream().filter(g -> g.getTags().contains(MarketGuard.ESCORT)).count() == 1,
+                        "one caravan escort");
+                h.assertTrue(guards.stream().allMatch(g -> g.getMainHandItem().is(Items.IRON_SWORD)), "armed");
+                var residents = level.getEntitiesOfClass(Villager.class, area);
                 h.assertTrue(residents.size() == 4, "four market stallholders");
                 for (var villager : residents) {
                     h.assertTrue(villager.getOffers().size() >= 3 && !villager.getOffers().get(0).getResult().isEmpty(),
                             "stock " + villager.getTags());
                 }
+                // Exercise the vanilla panic path with the actual stallholders.
+                // Supply only the sleep memory and proximity, never a prebuilt golem.
+                var center = pos.offset(20, 1, 20);
+                long now = level.getGameTime();
+                for (int i = 0; i < 3; i++) {
+                    var v = residents.get(i);
+                    h.assertTrue(!v.wantsToSpawnGolem(now), "not rested on arrival");
+                    v.moveTo(center.getX() + .5, center.getY(), center.getZ() + i + 1.5);
+                    v.getBrain().setMemory(MemoryModuleType.LAST_SLEPT, now);
+                    h.assertTrue(v.wantsToSpawnGolem(now), "eligible after rest");
+                }
+                var caller = residents.get(0);
+                caller.spawnGolemIfNeeded(level, now, 5);
+                h.assertTrue(level.getEntitiesOfClass(IronGolem.class, area).isEmpty(), "three cannot gossip-summon");
+                for (int i = 0; i < 8 && caller.wantsToSpawnGolem(now); i++) caller.spawnGolemIfNeeded(level, now, 3);
+                h.assertTrue(level.getEntitiesOfClass(IronGolem.class, area).size() == 1, "one vanilla golem");
+                h.assertTrue(!caller.wantsToSpawnGolem(now), "recent golem suppresses repeat summons");
             }
             x += 32;
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void watch(GameTestHelper h) {
+        var guard = h.spawn(MarketGuard.TYPE.get(), 1, 1, 1);
+        var trader = h.spawn(EntityType.WANDERING_TRADER, 1, 1, 2);
+        var player = h.makeMockSurvivalPlayer();
+        player.moveTo(guard.getX() + 1, guard.getY(), guard.getZ());
+        h.assertTrue(!trader.getOffers().isEmpty(), "vanilla wandering trades");
+        h.assertTrue(guard.getTarget() == null, "peaceful by default");
+        trader.hurt(player.damageSources().playerAttack(player), 1);
+        h.assertTrue(guard.getTarget() == player, "defends a trader against the aggressor");
+        guard.setTarget(null);
+        var golem = h.spawn(EntityType.IRON_GOLEM, 2, 1, 2);
+        guard.hurt(golem.damageSources().mobAttack(golem), 1);
+        h.assertTrue(guard.getTarget() == null, "no feud with village defenders");
+        var husk = h.spawn(EntityType.HUSK, 2, 1, 1);
+        float before = husk.getHealth();
+        h.assertTrue(guard.doHurtTarget(husk) && husk.getHealth() < before, "melee deals damage");
+        for (var e : java.util.List.of(guard, trader, golem, husk)) e.discard();
         h.succeed();
     }
 }

@@ -1,0 +1,230 @@
+package org.brahypno.noonworld.bounds;
+
+import java.util.EnumSet;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import org.brahypno.noonworld.Noonworld;
+
+/** A civilian melee fighter. It has no villager brain, profession or claim on a bed. */
+@Mod.EventBusSubscriber(modid = Noonworld.MODID)
+public final class MarketGuard extends PathfinderMob {
+    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "market_guard");
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(
+            ForgeRegistries.ENTITY_TYPES, Noonworld.MODID);
+    public static final RegistryObject<EntityType<MarketGuard>> TYPE = ENTITIES.register(ID.getPath(),
+            () -> EntityType.Builder.of(MarketGuard::new, MobCategory.CREATURE)
+                    .sized(.62F, 1.98F).clientTrackingRange(10).build(ID.toString()));
+    static final String ESCORT = "noonworld.escort";
+    private static final int POST_RADIUS = 24;
+    private static final int STAY = 48000;
+    private int nextVisit;
+    private UUID guest;
+    private int alarm;
+
+    @Mod.EventBusSubscriber(modid = Noonworld.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static final class Registration {
+        @SubscribeEvent
+        public static void attributes(EntityAttributeCreationEvent event) {
+            event.put(TYPE.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 32)
+                    .add(Attributes.MOVEMENT_SPEED, .30).add(Attributes.FOLLOW_RANGE, 20)
+                    .add(Attributes.ARMOR, 6).add(Attributes.ATTACK_DAMAGE, 2).build());
+        }
+    }
+
+    private MarketGuard(EntityType<? extends MarketGuard> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12, true));
+        goalSelector.addGoal(2, new ReturnOrEscort());
+        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, .68));
+        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7));
+        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+    }
+
+    private boolean danger(LivingEntity other) {
+        if (other instanceof Creeper || !(other instanceof Enemy) || !isWithinRestriction(other.blockPosition()))
+            return false;
+        if (other instanceof Zombie || other instanceof AbstractSkeleton || other instanceof Raider || other instanceof Vex)
+            return true;
+        if (!(other instanceof Mob mob)) return false;
+        var victim = mob.getTarget();
+        return victim instanceof AbstractVillager || victim instanceof MarketGuard || victim instanceof Player;
+    }
+
+    private boolean inRange(LivingEntity other) {
+        if (other instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
+        return other.isAlive() && other.level() == level() && isWithinRestriction(other.blockPosition())
+                && distanceToSqr(other) <= POST_RADIUS * POST_RADIUS && canAttack(other) && !isAlliedTo(other);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void defend(LivingDamageEvent event) {
+        var victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel level) || event.getAmount() <= 0
+                || !(victim instanceof MarketGuard || victim instanceof AbstractVillager)) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
+                || attacker instanceof MarketGuard || attacker instanceof IronGolem || attacker instanceof AbstractVillager
+                || attacker instanceof Creeper || !(attacker instanceof Enemy || attacker instanceof Player)) return;
+        for (var guard : level.getEntitiesOfClass(MarketGuard.class, victim.getBoundingBox().inflate(20))) {
+            if (guard.inRange(attacker) && guard.hasLineOfSight(attacker)) {
+                guard.setTarget(attacker);
+                guard.alarm = 400;
+            }
+        }
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (!hasRestriction()) restrictTo(blockPosition(), POST_RADIUS);
+        if (alarm > 0) alarm--;
+        var target = getTarget();
+        if (target != null && (!inRange(target) || !isWithinRestriction() || (alarm == 0 && !danger(target)))) {
+            setTarget(null);
+            alarm = 0;
+        }
+        if (getTarget() == null && isWithinRestriction() && (tickCount + getId()) % 10 == 0) {
+            var rule = TargetingConditions.forCombat().range(18).selector(this::danger);
+            var threat = level().getNearestEntity(Mob.class, rule, this, getX(), getY(), getZ(),
+                    getBoundingBox().inflate(18, 6, 18));
+            if (threat != null) setTarget(threat);
+        }
+        if (getTags().contains(ESCORT) && level().dimension() == Bounds.LEVEL) {
+            if (nextVisit > 0) nextVisit--;
+            if (nextVisit == 0 && tickCount % 40 == 0 && getTarget() == null) invite((ServerLevel) level());
+        }
+    }
+
+    private WanderingTrader visitor() {
+        if (guest != null && level() instanceof ServerLevel server
+                && server.getEntity(guest) instanceof WanderingTrader trader && trader.isAlive()) return trader;
+        return null;
+    }
+
+    // Exactly one escort post per market keeps its own loaded-time schedule.
+    // No global scan or world-wide spawning rule is needed.
+    private void invite(ServerLevel level) {
+        var post = getRestrictCenter();
+        if (!level.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)
+                || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+                || !level.hasNearbyAlivePlayer(post.getX(), post.getY(), post.getZ(), 36)
+                || visitor() != null || !level.hasChunksAt(post.offset(-3, 0, -3), post.offset(3, 0, 3))) return;
+        var trader = EntityType.WANDERING_TRADER.create(level);
+        if (trader == null) return;
+        for (var feet : BlockPos.withinManhattan(post, 3, 0, 3)) {
+            if (!level.getWorldBorder().isWithinBounds(feet) || !level.isEmptyBlock(feet)
+                    || !level.isEmptyBlock(feet.above()) || !level.getBlockState(feet.below()).isFaceSturdy(
+                            level, feet.below(), Direction.UP)) continue;
+            trader.moveTo(feet.getX() + .5, feet.getY(), feet.getZ() + .5, getYRot(), 0);
+            if (!level.noCollision(trader) || !level.isUnobstructed(trader)) continue;
+            trader.setDespawnDelay(STAY);
+            trader.setWanderTarget(post);
+            trader.restrictTo(post, 12);
+            trader.addTag("noonworld.caravan");
+            if (level.addFreshEntity(trader)) {
+                guest = trader.getUUID();
+                nextVisit = STAY + 24000;
+            }
+            return;
+        }
+    }
+
+    private final class ReturnOrEscort extends Goal {
+        private BlockPos destination;
+
+        ReturnOrEscort() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!hasRestriction() || getTarget() != null) return false;
+            var trader = visitor();
+            boolean escort = trader != null && isWithinRestriction(trader.blockPosition());
+            destination = escort ? trader.blockPosition() : getRestrictCenter();
+            return !destination.closerToCenterThan(position(), escort ? 4 : 9);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (getTarget() != null || getNavigation().isDone() || destination.closerToCenterThan(position(), 2.5))
+                return false;
+            var trader = visitor();
+            return trader == null || !isWithinRestriction(trader.blockPosition())
+                    || destination.closerToCenterThan(trader.position(), 3);
+        }
+
+        @Override
+        public void start() {
+            getNavigation().moveTo(destination.getX() + .5, destination.getY(), destination.getZ() + .5, 1);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (hasRestriction()) tag.putLong("MarketPost", getRestrictCenter().asLong());
+        if (guest != null) tag.putUUID("MarketGuest", guest);
+        tag.putInt("NextVisit", nextVisit);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("MarketPost")) restrictTo(BlockPos.of(tag.getLong("MarketPost")), POST_RADIUS);
+        guest = tag.hasUUID("MarketGuest") ? tag.getUUID("MarketGuest") : null;
+        nextVisit = Math.max(0, tag.getInt("NextVisit"));
+    }
+}
