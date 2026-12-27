@@ -18,6 +18,83 @@ import org.brahypno.noonworld.Noonworld;
 @PrefixGameTestTemplate(false)
 public final class RoadTests {
     @GameTest(template = "empty")
+    public static void roadDestinations(GameTestHelper h) {
+        int markets = 0;
+        var sites = new java.util.HashSet<BlockPos>();
+        for (int i = 0; i < 256; i++) {
+            var origin = new BlockPos(i * 512, 64, 512);
+            if (BoundsRoad.leadsToMarket(71, origin)) markets++;
+            var target = BoundsRoad.wildTarget(71, origin);
+            h.assertTrue(target.equals(BoundsRoad.wildTarget(71, origin)), "repeatable wilderness target");
+            sites.add(target.subtract(origin));
+        }
+        h.assertTrue(markets > 90 && markets < 210 && sites.size() > 240, "varied destinations");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void milestones(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(Bounds.LEVEL);
+        if (level.getServer() instanceof GameTestServer) {
+            var center = new BlockPos(256, 241, 112);
+            var home = new BlockPos(-10000, 80, -10000);
+            for (var block : BlockPos.betweenClosed(center.offset(-3, -1, -3), center.offset(3, -1, 3)))
+                level.setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
+            var site = RoadExits.resolve(level, center, home, Direction.SOUTH);
+            h.assertTrue(center.equals(site) && BoundsRoad.entrance(level, site), "outdoor return route");
+            h.assertTrue(level.isEmptyBlock(site.above(5)), "no lintel");
+            for (int i : new int[]{-2, 2})
+                h.assertTrue(level.getBlockState(site.above(2).east(i)).is(Blocks.LANTERN), "milestone");
+            h.assertTrue(home.equals(RoadExits.get(level).peer(site)), "known source");
+            h.assertTrue(site.equals(RoadExits.resolve(level, center, home, Direction.SOUTH)), "reuse exit");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void spans(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(Bounds.LEVEL);
+        if (level.getServer() instanceof GameTestServer) {
+            int x = 100;
+            for (var rotation : net.minecraft.world.level.block.Rotation.values()) {
+                var direction = rotation.rotate(Direction.SOUTH);
+                var seam = new BlockPos(x, 240, 112);
+                for (String name : new String[]{"broken_bridge", "bridge_landing"}) {
+                    var template = level.getStructureManager().get(BoundsData.id(name)).orElseThrow();
+                    var origin = seam.subtract(BridgeRoad.PIVOT.rotate(rotation));
+                    var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                            .setRotation(rotation).setIgnoreEntities(true);
+                    h.assertTrue(template.placeInWorld(level, origin, origin, settings, level.random, 2), name);
+                    h.assertTrue(BridgeRoad.intact(level, seam, direction), "closed span " + rotation);
+                    BridgeRoad.signal(level, seam, direction, 2, true);
+                    h.assertTrue(BridgeRoad.intact(level, seam, direction), "open span " + rotation);
+                    var gate = seam.relative(direction, -8).above();
+                    h.assertTrue(level.isEmptyBlock(gate), "raised barrier");
+                    for (int i = 0; i <= 8; i++) {
+                        var row = seam.relative(direction, -i);
+                        h.assertTrue(level.isEmptyBlock(row.above()) && level.getBlockState(row)
+                                .isFaceSturdy(level, row, Direction.UP), "level surface " + i);
+                        for (int side : new int[]{3, -3})
+                            h.assertTrue(!level.isEmptyBlock(row.relative(direction.getClockWise(), side).above()),
+                                    "continuous railing");
+                    }
+                    BridgeRoad.signal(level, seam, direction, 1, true);
+                    var lamp = seam.relative(direction.getClockWise(), 3).above(2);
+                    var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+                    h.assertTrue(level.getBlockState(lamp.relative(direction, -4)).getValue(lit)
+                            && !level.getBlockState(lamp.relative(direction, -8)).getValue(lit), "warning lights");
+                    BridgeRoad.signal(level, seam, direction, 0, false);
+                    h.assertTrue(level.getBlockState(gate).is(Blocks.DARK_OAK_FENCE), "lowered barrier");
+                    level.removeBlock(seam.relative(direction, -2), false);
+                    h.assertTrue(!BridgeRoad.intact(level, seam, direction), "damaged deck");
+                }
+                x += 32;
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void distance(GameTestHelper h) {
         var near = new BlockPos(100, 0, 100);
         var far = new BlockPos(-100000, 80, 20);

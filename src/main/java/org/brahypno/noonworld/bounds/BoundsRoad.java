@@ -50,14 +50,26 @@ public final class BoundsRoad {
     }
 
     static boolean arch(Level level, BlockPos pos) {
-        if (!level.getBlockState(pos).is(Blocks.LODESTONE)
-                || !level.getBlockState(pos.above(5)).is(Blocks.CHISELED_STONE_BRICKS)) return false;
+        if (!level.getBlockState(pos).is(Blocks.LODESTONE)) return false;
+        if (!level.getBlockState(pos.above(5)).is(Blocks.CHISELED_STONE_BRICKS)
+                && (!(level instanceof ServerLevel server) || server.dimension() != Bounds.LEVEL
+                || RoadExits.get(server).peer(pos) == null)) return false;
         for (Direction axis : new Direction[]{Direction.NORTH, Direction.EAST}) {
             if (level.getBlockState(pos.above().relative(axis, 2)).is(Blocks.CHISELED_STONE_BRICKS)
                     && level.getBlockState(pos.above().relative(axis.getOpposite(), 2)).is(Blocks.CHISELED_STONE_BRICKS))
                 return true;
         }
         return false;
+    }
+
+    static BlockPos wildTarget(long seed, BlockPos origin) {
+        var random = new java.util.SplittableRandom(seed ^ origin.asLong() ^ 0x425249444745L);
+        return origin.offset(random.nextInt(769) - 384, 0, random.nextInt(769) - 384);
+    }
+
+    static boolean leadsToMarket(long seed, BlockPos origin) {
+        return new Random(seed ^ origin.getX() * 132897987541L ^ origin.getZ() * 341873128712L
+                ^ 0x4D41524B4554L).nextInt(5) < 3;
     }
 
     static BlockPos market(ServerLevel level, BlockPos origin) {
@@ -87,6 +99,11 @@ public final class BoundsRoad {
         if (!start.isValid() || !(start.getPieces().get(0) instanceof PoolElementStructurePiece piece)) return null;
         var key = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
         if (key == null) return null;
+        // Existing worlds keep their original arched bridge. New spans are handled by BridgeRoad.
+        if (key.equals(BridgeRoad.BRIDGE.location())) {
+            var legacy = piece.getPosition().offset(new BlockPos(4, 0, 10).rotate(piece.getRotation()));
+            return arch(level, legacy) ? legacy : null;
+        }
         var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
         return level.getStructureManager().get(key).stream()
                 .flatMap(template -> template.filterBlocks(piece.getPosition(), settings, Blocks.LODESTONE).stream())
@@ -193,8 +210,8 @@ public final class BoundsRoad {
         } else {
             double distance = from.getWorldBorder().getDistanceToBorder(pos.getX() + .5, pos.getZ() + .5);
             if (!active(from.getSeed(), pos, distance)) return false;
-            anchor = market(to, pos);
-            if (anchor == null) anchor = pos;
+            anchor = leadsToMarket(from.getSeed(), pos) ? market(to, pos) : null;
+            if (anchor == null) anchor = wildTarget(from.getSeed(), pos);
         }
         var target = RoadExits.resolve(to, anchor, pos, RoadPassage.normal(from, pos));
         if (target == null) {

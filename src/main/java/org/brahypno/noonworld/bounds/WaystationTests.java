@@ -40,6 +40,10 @@ public final class WaystationTests {
                     h.assertTrue(template.filterBlocks(pos, settings, Blocks.LIGHTNING_ROD).size() >= 6,
                             "two clock towers and their turrets");
                 }
+                if (name.equals("broken_bridge")) {
+                    h.assertTrue(center.equals(pos.offset(BridgeRoad.PIVOT.rotate(rot))), "rotated bridge seam");
+                    continue;
+                }
                 h.assertTrue(template.filterBlocks(pos, settings, Blocks.CHISELED_STONE_BRICKS)
                         .stream().anyMatch(block -> block.pos().equals(center.above(5))), "lintel " + name + rot);
             }

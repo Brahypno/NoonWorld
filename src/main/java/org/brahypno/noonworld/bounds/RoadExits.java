@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 
-/** Only server-built replacement arches are recorded. Peers are always in the other waking dimension. */
+/** Records server-built arches and open-air milestones. Peers are always in the other waking dimension. */
 final class RoadExits extends SavedData {
     private static final int RADIUS = 16;
     private final Map<BlockPos, BlockPos> peers = new HashMap<>();
@@ -69,8 +69,11 @@ final class RoadExits extends SavedData {
         var site = site(level, center);
         if (site == null) return null;
         build(level, site, normal);
-        if (!RoadPassage.clear(level, site)) return null;
         data.peers.put(site, source.immutable());
+        if (!RoadPassage.clear(level, site)) {
+            data.peers.remove(site);
+            return null;
+        }
         data.setDirty();
         return site;
     }
@@ -110,6 +113,7 @@ final class RoadExits extends SavedData {
         double best = Double.POSITIVE_INFINITY;
         for (var column : BlockPos.withinManhattan(center, RADIUS, 0, RADIUS)) {
             if (level.getWorldBorder().getDistanceToBorder(column.getX() + .5, column.getZ() + .5) < 2.5) continue;
+            level.getChunkAt(column);
             var pos = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, column);
             if (pos.getY() <= level.getMinBuildHeight())
                 pos = pos.atY(Mth.clamp(center.getY(), level.getMinBuildHeight() + 1, level.getMaxBuildHeight() - 6));
@@ -152,6 +156,16 @@ final class RoadExits extends SavedData {
                         level.setBlockAndUpdate(block, state);
                 }
             }
+        }
+        // Wild Bounds roads have two lit milestones, with open sky above the path.
+        if (level.dimension() == Bounds.LEVEL) {
+            for (int side : new int[]{-2, 2}) {
+                var marker = pos.relative(across, side);
+                level.setBlockAndUpdate(marker.above(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                level.setBlockAndUpdate(marker.above(2), Blocks.LANTERN.defaultBlockState());
+            }
+            level.setBlockAndUpdate(pos, Blocks.LODESTONE.defaultBlockState());
+            return;
         }
         for (int side : new int[]{-2, 2}) {
             for (int y = 1; y <= 4; y++) {

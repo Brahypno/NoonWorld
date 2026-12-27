@@ -482,8 +482,9 @@ def check_routes(x0, z0, w, depth):
     assert required <= seen, required - seen
 
 
-def save_piece(name, x0, z0, w, depth):
-    check_routes(x0, z0, w, depth)
+def save_piece(name, x0, z0, w, depth, *, market=True):
+    if market:
+        check_routes(x0, z0, w, depth)
     palette, indices, entries, entities = [], {}, [], []
     # Include the whole footprint of each rigid piece; connectors are on the paving layer.
     for pos in sorted((p for p in blocks if x0 <= p[0] < x0+w and z0 <= p[2] < z0+depth),
