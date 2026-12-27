@@ -48,6 +48,11 @@ final class WoodBlocks {
     private static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, Noonworld.MODID);
 
+    static final RegistryObject<Block> DESK = withItem("writing_desk", WritingDesk::new);
+    static final RegistryObject<Item> SILENCE = ITEMS.register("forms_of_silence",
+            () -> new Item(new Item.Properties().stacksTo(1)));
+    static final RegistryObject<Item> MEMOIR = ITEMS.register("memory_folio",
+            () -> new Item(new Item.Properties().stacksTo(1)));
     static final RegistryObject<Block> HUMUS = soil("humus");
     static final RegistryObject<Block> ROOT_SOIL = soil("root_soil");
     static final RegistryObject<Block> PEAT = soil("peat");

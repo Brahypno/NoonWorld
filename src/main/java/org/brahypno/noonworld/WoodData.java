@@ -72,6 +72,11 @@ public final class WoodData {
                         "cataclysm:deepling_priest", "cataclysm:deepling_warlock",
                         "cataclysm:the_baby_leviathan", "graveyard:lich"))
                     moonThree.addOptional(ResourceLocation.parse(other));
+                // Only affect NoonWorld's health conversion, never other mods' undead checks.
+                tag(TagKey.create(Registries.ENTITY_TYPE, id("winter_vitality")))
+                        .addOptionalTag(id("undead"))
+                        .addOptional(ResourceLocation.parse("irons_spellbooks:necromancer"))
+                        .addOptional(ResourceLocation.parse("irons_spellbooks:dead_king_corpse"));
                 var lost = LostDead.TYPE.get();
                 tag(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("forge","undead"))).add(lost);
                 tag(TagKey.create(Registries.ENTITY_TYPE, id("mod_aspects/moon/3"))).add(lost);
@@ -244,6 +249,7 @@ public final class WoodData {
 
         @Override
         protected void addTags(HolderLookup.Provider lookup) {
+            tag(BlockTags.MINEABLE_WITH_AXE).add(WoodBlocks.DESK.get());
             for (var name : SPECIES) {
                 String p = name + "_";
                 if (name.equals("scarwood")) group(p + "logs", "inscribed_bark");
@@ -296,6 +302,16 @@ public final class WoodData {
 
         @Override
         protected void buildRecipes(Consumer<FinishedRecipe> output) {
+            var book = net.minecraft.world.item.Items.BOOK;
+            net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, WoodBlocks.DESK.get())
+                    .pattern("IBF").pattern("PPP").pattern("P P")
+                    .define('P', net.minecraft.tags.ItemTags.PLANKS).define('B', book)
+                    .define('I', net.minecraft.world.item.Items.INK_SAC).define('F', net.minecraft.world.item.Items.FEATHER)
+                    .unlockedBy("has_book", has(book)).save(output);
+            net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, WoodBlocks.SILENCE.get())
+                    .requires(book).requires(net.minecraft.world.item.Items.BONE)
+                    .requires(net.minecraft.world.item.Items.INK_SAC)
+                    .unlockedBy("has_book", has(book)).save(output);
             for (var name : SPECIES) {
                 var p = name + "_";
                 var planks = block(p + "planks");
@@ -327,7 +343,7 @@ public final class WoodData {
                             name + "_log", "stripped_" + name + "_log", name + "_sapling", name + "_leaves"),
                     PARTS.stream().map(part -> name + "_" + part)));
             return java.util.stream.Stream.concat(java.util.stream.Stream.concat(wood, LAYERS.stream()),
-                    java.util.stream.Stream.of("dark_fruit","inscribed_bark","echo_root","marrow_root","scraped_root")).map(WoodData::block).toList();
+                    java.util.stream.Stream.of("writing_desk","dark_fruit","inscribed_bark","echo_root","marrow_root","scraped_root")).map(WoodData::block).toList();
         }
 
         @Override

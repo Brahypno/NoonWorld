@@ -25,3 +25,6 @@ run-data/
 
 # Local review exports (published version in docs/)
 /outputs/
+
+# Local reference texts from Reckoner
+/docs/reckoner/

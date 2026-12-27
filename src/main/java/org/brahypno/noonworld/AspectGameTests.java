@@ -1,11 +1,17 @@
 package org.brahypno.noonworld;
 
+import java.util.List;
 import java.util.Map;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.animal.Cow;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -529,6 +535,33 @@ public final class AspectGameTests {
         helper.assertTrue(Aspects.species(EntityType.ARROW).isEmpty(), "projectiles");
         helper.assertTrue(EntityAspectRules.vitality(19) == 1 && EntityAspectRules.vitality(20) == 2
                 && EntityAspectRules.vitality(100000) == 8, "vitality thresholds");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void winterVitality(GameTestHelper helper) {
+        var zombie = Aspects.species(EntityType.ZOMBIE);
+        helper.assertTrue(zombie.containsKey(Aspect.WINTER) && !zombie.containsKey(Aspect.HEART), "undead tag");
+        // A mod may report undead only on a particular instance of an otherwise living species.
+        var revenant = new Cow(EntityType.COW, helper.getLevel()) {
+            @Override public MobType getMobType() { return MobType.UNDEAD; }
+        };
+        // Cow has an explicit Heart 2 tag. Only the health contribution should change.
+        revenant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(320);
+        var powers = Aspects.defaults(revenant);
+        helper.assertTrue(powers.getOrDefault(Aspect.WINTER, 0) == 6 && powers.getOrDefault(Aspect.HEART, 0) == 2
+                && !Aspects.species(EntityType.COW).containsKey(Aspect.WINTER), "individual MobType " + powers);
+        var registry = ForgeRegistries.ENTITY_TYPES;
+        for (String path : List.of("necromancer", "dead_king_corpse")) {
+            var id = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", path);
+            if (!registry.containsKey(id)) continue;
+            var type = registry.getValue(id);
+            var expected = path.equals("necromancer") ? Map.of(Aspect.LANTERN, 3, Aspect.WINTER, 2)
+                    : Map.of(Aspect.WINTER, 6);
+            helper.assertTrue(Aspects.species(type).equals(expected), id + " species " + Aspects.species(type));
+            helper.assertTrue(type.create(helper.getLevel()) instanceof LivingEntity entity
+                    && Aspects.defaults(entity).equals(expected), id + " individual");
+        }
         helper.succeed();
     }
 

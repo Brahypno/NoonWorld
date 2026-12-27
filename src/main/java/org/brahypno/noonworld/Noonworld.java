@@ -38,6 +38,7 @@ public class Noonworld {
 
     public Noonworld(FMLJavaModLoadingContext loadingContext) {
         var bus = loadingContext.getModEventBus();
+        StudyMenu.register(bus);
         SoulDiscoveries.registerIcons(bus);
         InterwovenWood.register(bus);
         SoulEffect.register(bus);

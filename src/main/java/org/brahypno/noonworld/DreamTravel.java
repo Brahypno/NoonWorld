@@ -332,6 +332,7 @@ final class DreamTravel {
         }
         p.setHealth(data.getFloat("health"));
         p.invulnerableTime = 40;
+        Journal.awake(p, shock);
         cue(p, shock ? Cue.SHOCK : Cue.RETURNED);
     }
 }

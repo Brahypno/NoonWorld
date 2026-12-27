@@ -15,6 +15,7 @@ final class WoodModels extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        DeskModels.generate(this);
         for (var name : WoodData.SPECIES) {
             String p = name + "_";
             var planks = block(p + "planks");

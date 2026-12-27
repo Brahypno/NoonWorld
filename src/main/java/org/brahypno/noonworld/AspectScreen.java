@@ -260,6 +260,24 @@ public final class AspectScreen extends Screen {
                 g.renderComponentTooltip(font, lines, mx, my);
             }
         }
+        // The last cell of the second column is spare with thirteen aspects.
+        var journal = new Journal(minecraft.player);
+        var memories = journal.memories();
+        int count = Math.max(journal.capacity(), memories.size());
+        int start = cx + 78 - 8 * count;
+        int top = cy + 66;
+        g.fill(cx+4, top+7, cx+152, top+8, 0xffbc985f);
+        for (int i=0; i<count; i++) {
+            int x = start + 16*i;
+            g.fill(x+6, top+5, x+10, top+10, 0xffbc985f);
+            if (i >= memories.size()) continue;
+            var m = memories.get(i);
+            drawIcon(g, m.aspect, x, top);
+            if (journal.pinned(m)) g.fill(x, top+16, x+16, top+17, 0xffed647a);
+            if (mx>=x && mx<x+16 && my>=top && my<top+16)
+                tooltip = StudyScreen.text(m.id).copy().append(" · ").append(m.aspect.label())
+                        .append(" " + m.power + "  " + (journal.remaining(m)+19)/20 + "s");
+        }
         if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
     }
 }

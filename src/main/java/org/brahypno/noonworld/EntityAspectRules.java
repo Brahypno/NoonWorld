@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 
 final class EntityAspectRules {
     private static final TagKey<EntityType<?>> CATS = tag("cats");
-    private static final TagKey<EntityType<?>> UNDEAD = tag("undead");
+    private static final TagKey<EntityType<?>> WINTER_VITALITY = tag("winter_vitality");
     private static final TagKey<EntityType<?>> AQUATIC = tag("aquatic");
 
     private static TagKey<EntityType<?>> tag(String name) {
@@ -36,7 +36,7 @@ final class EntityAspectRules {
         // Ignore temporary modifiers, equipment and wounds. A mob may have its own base health.
         double health = entity == null ? attributes.getBaseValue(Attributes.MAX_HEALTH)
                 : entity.getAttributeBaseValue(Attributes.MAX_HEALTH);
-        boolean undead = type.is(UNDEAD) || (entity != null && entity.getMobType() == MobType.UNDEAD);
+        boolean undead = type.is(WINTER_VITALITY) || (entity != null && entity.getMobType() == MobType.UNDEAD);
         boolean aquatic = type.is(AQUATIC) || entity instanceof WaterAnimal
                 || (entity != null && entity.getMobType() == MobType.WATER) || switch (type.getCategory()) {
             case WATER_CREATURE, WATER_AMBIENT, UNDERGROUND_WATER_CREATURE, AXOLOTLS -> true;

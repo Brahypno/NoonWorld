@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "#noonworld:undead",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:necromancer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:dead_king_corpse",
+      "required": false
+    }
+  ]
+}
