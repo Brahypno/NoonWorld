@@ -25,7 +25,8 @@ public final class WaystationTests {
         var level = h.getLevel().getServer().getLevel(Bounds.LEVEL);
         int x = 32;
         for (String name : new String[]{"lost_inn", "nameless_arch", "mountain_passage",
-                "broken_bridge", "unnamed_cemetery", "solitary_light", "crossroads_market"}) {
+                "broken_bridge", "unnamed_cemetery", "solitary_light", "fallen_arch", "bare_pillars",
+                "bounds_inn", "bounds_passage", "bounds_wharf", "grey_crypt", "crossroads_market"}) {
             var template = level.getStructureManager().get(ResourceLocation.fromNamespaceAndPath("noonworld", name))
                     .orElseThrow();
             var pos = new BlockPos(x, 210, 0);
@@ -44,12 +45,37 @@ public final class WaystationTests {
                     h.assertTrue(center.equals(pos.offset(BridgeRoad.PIVOT.rotate(rot))), "rotated bridge seam");
                     continue;
                 }
-                h.assertTrue(template.filterBlocks(pos, settings, Blocks.CHISELED_STONE_BRICKS)
-                        .stream().anyMatch(block -> block.pos().equals(center.above(5))), "lintel " + name + rot);
+                if (name.equals("crossroads_market")) continue;
+                var marker = switch (name) {
+                    case "lost_inn", "bounds_inn" -> Blocks.STRIPPED_SPRUCE_LOG;
+                    case "mountain_passage", "bounds_passage" -> Blocks.POLISHED_BASALT;
+                    case "solitary_light", "bounds_wharf" -> Blocks.DARK_OAK_LOG;
+                    case "unnamed_cemetery", "grey_crypt" -> Blocks.MOSSY_STONE_BRICKS;
+                    default -> Blocks.CHISELED_STONE_BRICKS;
+                };
+                for (int sign : new int[]{-2, 2}) {
+                    var post = center.above().relative(rot.rotate(net.minecraft.core.Direction.EAST), sign);
+                    h.assertTrue(template.filterBlocks(pos, settings, marker)
+                            .stream().anyMatch(block -> block.pos().equals(post)), "posts " + name + rot);
+                }
             }
             // Never place fixtures outside the dedicated test world in a developer save.
             if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) continue;
             h.assertTrue(template.placeInWorld(level, pos, pos, new StructurePlaceSettings(), level.random, 2), name);
+            if (!name.equals("broken_bridge") && !name.equals("crossroads_market")) {
+                var stone = template.filterBlocks(pos, new StructurePlaceSettings(), Blocks.LODESTONE).get(0).pos();
+                h.assertTrue(RoadPassage.clear(level, stone), "walkable " + name);
+                var kind = Way.at(level, stone);
+                h.assertTrue(kind.immersive == (kind != Way.PIER && kind != Way.CRYPT), "transport " + name);
+                h.assertTrue(!BoundsRoad.entrance(level, stone), "copies inactive " + name);
+                var post = stone.above().east(2);
+                var intact = level.getBlockState(post);
+                level.removeBlock(post, false);
+                h.assertTrue(Way.at(level, stone) == kind && RoadPassage.clear(level, stone)
+                        && RoadPassage.normal(level, stone) == net.minecraft.core.Direction.SOUTH,
+                        "single surviving post " + name);
+                level.setBlockAndUpdate(post, intact);
+            }
             if (name.equals("crossroads_market")) {
                 var area = new AABB(pos).expandTowards(40, 6, 40);
                 var guards = level.getEntitiesOfClass(MarketGuard.class, area);
@@ -84,6 +110,43 @@ public final class WaystationTests {
             x += 32;
         }
         h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void unsupportedRoadbeds(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(Bounds.LEVEL);
+        if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+            h.succeed();
+            return;
+        }
+        var floors = new java.util.ArrayList<BlockPos>();
+        int x = 64;
+        for (String name : new String[]{"bounds_inn", "bounds_passage", "bounds_wharf", "grey_crypt"}) {
+            var template = level.getStructureManager().get(BoundsData.id(name)).orElseThrow();
+            for (var rot : Rotation.values()) {
+                var pos = new BlockPos(x, 246, 48);
+                var settings = new StructurePlaceSettings().setRotation(rot);
+                var stone = template.filterBlocks(pos, settings, Blocks.LODESTONE).get(0).pos();
+                var outward = rot.rotate(net.minecraft.core.Direction.SOUTH);
+                h.assertTrue(template.placeInWorld(level, pos, pos, settings, level.random, 2), name);
+                h.assertTrue(RoadPassage.normal(level, stone) == outward, "facing " + name + rot);
+                for (int i = 0; i <= 8; i++) {
+                    var step = stone.relative(outward, i);
+                    floors.add(step);
+                    level.scheduleTick(step, level.getBlockState(step).getBlock(), 1);
+                }
+                x += 24;
+            }
+        }
+        h.runAfterDelay(12, () -> {
+            for (var cell : floors) {
+                var state = level.getBlockState(cell);
+                h.assertTrue(state.isFaceSturdy(level, cell, net.minecraft.core.Direction.UP)
+                        && !(state.getBlock() instanceof net.minecraft.world.level.block.FallingBlock)
+                        && level.isEmptyBlock(cell.above()) && level.isEmptyBlock(cell.above(2)), "gap at " + cell);
+            }
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty")

@@ -46,11 +46,33 @@ public record BoundsData(PackOutput output) implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput cache) {
         return CompletableFuture.allOf(
+                arches(cache),
                 tag(cache, "biome/bounds_land", List.of("grey_bounds", "dry_bounds", "elder_heights",
                         "boundary_thicket", "rift_waste")),
                 tag(cache, "structure/markets", List.of("crossroads_market")),
                 tag(cache, "structure/ways", List.of("lost_inn", "broken_bridge", "nameless_arch",
                         "mountain_passage", "solitary_light", "unnamed_cemetery")));
+    }
+
+    private CompletableFuture<?> arches(CachedOutput cache) {
+        var pool = new JsonObject();
+        pool.addProperty("name", "noonworld:nameless_arch");
+        pool.addProperty("fallback", "minecraft:empty");
+        var elements = new JsonArray();
+        for (String name : List.of("nameless_arch", "fallen_arch", "bare_pillars")) {
+            var entry = new JsonObject();
+            entry.addProperty("weight", 1);
+            var element = new JsonObject();
+            element.addProperty("element_type", "minecraft:single_pool_element");
+            element.addProperty("location", id(name).toString());
+            element.addProperty("processors", "minecraft:empty");
+            element.addProperty("projection", "rigid");
+            entry.add("element", element);
+            elements.add(entry);
+        }
+        pool.add("elements", elements);
+        var paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "worldgen/template_pool");
+        return DataProvider.saveStable(cache, pool, paths.json(id("nameless_arch")));
     }
 
     private CompletableFuture<?> tag(CachedOutput cache, String path, List<String> names) {

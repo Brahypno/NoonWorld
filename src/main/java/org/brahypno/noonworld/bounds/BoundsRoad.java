@@ -29,6 +29,8 @@ import org.brahypno.noonworld.Noonworld;
 
 @Mod.EventBusSubscriber(modid = Noonworld.MODID)
 public final class BoundsRoad {
+    // Prepare the far side before the traveler enters the inn or rounds the tunnel bend.
+    private static final int APPROACH = 18;
     private static final String HOME = "noonworld:road_home";
     private static final String MARKET = "noonworld:road_market";
     static final TagKey<Structure> WAYS = TagKey.create(Registries.STRUCTURE, BoundsData.id("ways"));
@@ -47,19 +49,6 @@ public final class BoundsRoad {
         if (borderDistance <= 4) return true;
         long key = seed ^ pos.getX() * 341873128712L ^ pos.getZ() * 132897987541L;
         return new Random(key).nextDouble() < chance(pos);
-    }
-
-    static boolean arch(Level level, BlockPos pos) {
-        if (!level.getBlockState(pos).is(Blocks.LODESTONE)) return false;
-        if (!level.getBlockState(pos.above(5)).is(Blocks.CHISELED_STONE_BRICKS)
-                && (!(level instanceof ServerLevel server) || server.dimension() != Bounds.LEVEL
-                || RoadExits.get(server).peer(pos) == null)) return false;
-        for (Direction axis : new Direction[]{Direction.NORTH, Direction.EAST}) {
-            if (level.getBlockState(pos.above().relative(axis, 2)).is(Blocks.CHISELED_STONE_BRICKS)
-                    && level.getBlockState(pos.above().relative(axis.getOpposite(), 2)).is(Blocks.CHISELED_STONE_BRICKS))
-                return true;
-        }
-        return false;
     }
 
     static BlockPos wildTarget(long seed, BlockPos origin) {
@@ -99,11 +88,20 @@ public final class BoundsRoad {
         if (!start.isValid() || !(start.getPieces().get(0) instanceof PoolElementStructurePiece piece)) return null;
         var key = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
         if (key == null) return null;
-        // Existing worlds keep their original arched bridge. New spans are handled by BridgeRoad.
-        if (key.equals(BridgeRoad.BRIDGE.location())) {
-            var legacy = piece.getPosition().offset(new BlockPos(4, 0, 10).rotate(piece.getRotation()));
-            return arch(level, legacy) ? legacy : null;
+        // Earlier versions put a free-standing arch beside each ruin.
+        var old = switch (key.getPath()) {
+            case "broken_bridge" -> new BlockPos(4, 0, 10);
+            case "lost_inn" -> new BlockPos(13, 0, 5);
+            case "mountain_passage" -> new BlockPos(5, 0, 6);
+            case "solitary_light" -> new BlockPos(12, 0, 5);
+            case "unnamed_cemetery" -> new BlockPos(6, 0, 10);
+            default -> null;
+        };
+        if (old != null) {
+            var legacy = piece.getPosition().offset(old.rotate(piece.getRotation()));
+            if (Way.at(level, legacy) == Way.ARCH) return legacy;
         }
+        if (key.equals(BridgeRoad.BRIDGE.location())) return null;
         var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
         return level.getStructureManager().get(key).stream()
                 .flatMap(template -> template.filterBlocks(piece.getPosition(), settings, Blocks.LODESTONE).stream())
@@ -128,8 +126,8 @@ public final class BoundsRoad {
                 STEPS.remove(player);
                 continue;
             }
-            if (immersive && !RoadPassage.nearby(player) && (player.tickCount + player.getId()) % 10 == 0
-                    && player.tickCount >= RETRY.getOrDefault(player, 0)) approach(player);
+            if (!RoadPassage.nearby(player) && (player.tickCount + player.getId()) % 10 == 0
+                    && player.tickCount >= RETRY.getOrDefault(player, 0)) approach(player, immersive);
             if (immersive && RoadPassage.nearby(player)) {
                 STEPS.remove(player);
             } else {
@@ -158,13 +156,30 @@ public final class BoundsRoad {
         return false;
     }
 
-    private static void approach(ServerPlayer player) {
+    private static void approach(ServerPlayer player, boolean immersive) {
         var level = player.serverLevel();
         var at = player.blockPosition();
-        if (!hasStone(level, at, 9, 1)) return;
+        if (!hasStone(level, at, APPROACH, 1)) return;
         // Search only loaded terrain near foot level. A view never counts as a trip.
-        for (var stone : BlockPos.withinManhattan(at.below(), 9, 2, 9)) {
-            if (!Bounds.loaded(level, stone, 0) || !arch(level, stone) || !RoadPassage.clear(level, stone)) continue;
+        for (var stone : BlockPos.withinManhattan(at.below(), APPROACH, 2, APPROACH)) {
+            if (!stone.closerToCenterThan(player.position(), APPROACH) || !Bounds.loaded(level, stone, 0)) continue;
+            var way = Way.at(level, stone);
+            if (way == null) continue;
+            if (!way.immersive || !immersive) {
+                if (way == Way.ARCH || !entrance(level, stone)) continue;
+                if (level.dimension() == Level.OVERWORLD) {
+                    double distance = level.getWorldBorder().getDistanceToBorder(stone.getX() + .5, stone.getZ() + .5);
+                    var bounds = level.getServer().getLevel(Bounds.LEVEL);
+                    if (bounds == null || !active(level.getSeed(), stone, distance)) continue;
+                    if (RoadExits.themed(bounds, stone.immutable(), way) == null) {
+                        RETRY.put(player, player.tickCount + 200);
+                        return;
+                    }
+                }
+                way.hint(level, stone);
+                return;
+            }
+            if (!RoadPassage.clear(level, stone)) continue;
             if (travel(player, stone.immutable(), true)) return;
             RETRY.put(player, player.tickCount + 60);
             return;
@@ -187,7 +202,7 @@ public final class BoundsRoad {
         var at = player.blockPosition();
         if (previous.distanceToSqr(player.position()) > 4 || !hasStone(level, at, 2, -1)) return;
         for (var stone : BlockPos.betweenClosed(at.offset(-2, -3, -2), at.offset(2, -1, 2))) {
-            if (Bounds.loaded(level, stone, 0) && arch(level, stone)
+            if (Bounds.loaded(level, stone, 0) && Way.at(level, stone) != null
                     && crosses(stone, RoadPassage.normal(level, stone), previous, player.position())
                     && travel(player, stone.immutable(), false)) return;
         }
@@ -198,6 +213,8 @@ public final class BoundsRoad {
         boolean returning = from.dimension() == Bounds.LEVEL;
         var to = from.getServer().getLevel(returning ? Level.OVERWORLD : Bounds.LEVEL);
         if (to == null || !entrance(from, pos)) return false;
+        var way = Way.at(from, pos);
+        if (way == null || immersive && !way.immersive) return false;
         var peer = RoadExits.get(from).peer(pos);
         BlockPos anchor;
         if (returning) {
@@ -210,17 +227,21 @@ public final class BoundsRoad {
         } else {
             double distance = from.getWorldBorder().getDistanceToBorder(pos.getX() + .5, pos.getZ() + .5);
             if (!active(from.getSeed(), pos, distance)) return false;
-            anchor = leadsToMarket(from.getSeed(), pos) ? market(to, pos) : null;
-            if (anchor == null) anchor = wildTarget(from.getSeed(), pos);
+            anchor = null;
+            if (way == Way.ARCH) {
+                if (leadsToMarket(from.getSeed(), pos)) anchor = market(to, pos);
+                if (anchor == null) anchor = wildTarget(from.getSeed(), pos);
+            }
         }
-        var target = RoadExits.resolve(to, anchor, pos, RoadPassage.normal(from, pos));
+        var target = anchor == null ? RoadExits.themed(to, pos, way)
+                : RoadExits.resolve(to, anchor, pos, RoadPassage.normal(from, pos));
         if (target == null) {
             if (!immersive) closed(player);
             return false;
         }
-        if (immersive) return RoadPassage.open(player, pos, to, target);
+        if (immersive) return Way.at(to, target).immersive && RoadPassage.open(player, pos, to, target);
         var exit = RoadPassage.normal(to, target);
-        float yaw = player.getYRot() + (exit.getAxis() == RoadPassage.normal(from, pos).getAxis() ? 0 : 90);
+        float yaw = exit.toYRot();
         return transfer(player, pos, to, target.above(), yaw);
     }
 

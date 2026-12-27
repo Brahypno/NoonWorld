@@ -54,6 +54,20 @@ final class RoadExits extends SavedData {
         return tag;
     }
 
+    static BlockPos themed(ServerLevel level, BlockPos source, Way way) {
+        var data = get(level);
+        for (var entry : data.peers.entrySet()) {
+            var pos = entry.getKey();
+            if (entry.getValue().equals(source) && level.getWorldBorder().isWithinBounds(pos)
+                    && Way.at(level, pos) == way && RoadPassage.clear(level, pos)) return pos;
+        }
+        var site = way.place(level, source);
+        if (site == null || !RoadPassage.clear(level, site)) return null;
+        data.peers.put(site, source.immutable());
+        data.setDirty();
+        return site;
+    }
+
     static BlockPos resolve(ServerLevel level, BlockPos original, BlockPos source, Direction normal) {
         if (!Bounds.allowsRoad(level.dimension())) return null;
         var border = level.getWorldBorder();
@@ -81,7 +95,7 @@ final class RoadExits extends SavedData {
     private BlockPos nearest(ServerLevel level, BlockPos center, BlockPos source) {
         var candidates = new HashSet<BlockPos>();
         peers.forEach((pos, peer) -> {
-            if (level.dimension() == Bounds.LEVEL || peer.equals(source)) candidates.add(pos);
+            if (peer.equals(source)) candidates.add(pos);
         });
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var tag = level.dimension() == Bounds.LEVEL ? BoundsRoad.MARKETS : BoundsRoad.WAYS;
@@ -102,7 +116,7 @@ final class RoadExits extends SavedData {
         }
         return candidates.stream().filter(pos -> Math.abs(pos.getX() - center.getX()) <= RADIUS
                         && Math.abs(pos.getZ() - center.getZ()) <= RADIUS)
-                .filter(pos -> level.getWorldBorder().isWithinBounds(pos) && RoadPassage.clear(level, pos))
+                .filter(pos -> level.getWorldBorder().isWithinBounds(pos) && Way.at(level, pos) == Way.ARCH && RoadPassage.clear(level, pos))
                 .min(Comparator.comparingDouble(center::distSqr)).orElse(null);
     }
 

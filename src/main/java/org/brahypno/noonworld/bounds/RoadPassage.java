@@ -30,7 +30,7 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
         var pair = ACTIVE.get(player.getUUID());
         if (pair == null) return false;
         var portal = pair.entrance.level() == player.level() ? pair.entrance : pair.exit;
-        return portal.level() == player.level() && player.distanceToSqr(portal) < 16 * 16;
+        return portal.level() == player.level() && player.distanceToSqr(portal) < 20 * 20;
     }
 
     static boolean open(ServerPlayer player, BlockPos a, ServerLevel to, BlockPos b) {
@@ -54,12 +54,12 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
     }
 
     static Direction normal(Level level, BlockPos stone) {
-        return level.getBlockState(stone.above().east(2)).is(Blocks.CHISELED_STONE_BRICKS)
-                ? Direction.SOUTH : Direction.EAST;
+        var way = Way.at(level, stone);
+        return way == null ? Direction.SOUTH : way.outward(level, stone);
     }
 
     static boolean clear(Level level, BlockPos stone) {
-        return BoundsRoad.arch(level, stone) && platform(level, stone);
+        return Way.at(level, stone) != null && platform(level, stone);
     }
 
     static boolean platform(Level level, BlockPos stone) {
