@@ -57,15 +57,7 @@ enum Way {
     void hint(ServerLevel level, BlockPos stone) {
         var out = outward(level, stone);
         var point = stone.relative(out, 1).getCenter();
-        if (this == PIER) {
-            level.sendParticles(ParticleTypes.CLOUD, point.x, point.y + 1.1, point.z, 14, 1, .45, 1, .015);
-            if (level.getGameTime() % 60 < 10) {
-                for (int i = 0; i <= 10; i++) {
-                    var beam = stone.relative(out.getOpposite(), i).getCenter();
-                    level.sendParticles(ParticleTypes.END_ROD, beam.x, beam.y + 2, beam.z, 2, .08, .08, .08, 0);
-                }
-            }
-        } else if (this == CRYPT) {
+        if (this == CRYPT) {
             level.sendParticles(ParticleTypes.SOUL, point.x, point.y + .7, point.z, 5, .55, .3, .55, .02);
         }
     }

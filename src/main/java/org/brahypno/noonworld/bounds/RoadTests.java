@@ -8,6 +8,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -17,6 +20,68 @@ import org.brahypno.noonworld.Noonworld;
 @GameTestHolder(Noonworld.MODID)
 @PrefixGameTestTemplate(false)
 public final class RoadTests {
+    @GameTest(template = "empty")
+    public static void seaChannel(GameTestHelper h) {
+        var pier = new BlockPos(36, 244, 210);
+        for (var out : Direction.Plane.HORIZONTAL) {
+            var gate = pier.relative(out, 14);
+            var path = new SeaRoad.Channel(pier, out, gate);
+            var step = Vec3.atLowerCornerOf(out.getNormal()).scale(.18);
+            var before = path.center().subtract(step);
+            var after = path.center().add(step);
+            h.assertTrue(path.crosses(before, after), "row into fog " + out);
+            h.assertTrue(!path.crosses(after, before), "no immediate return");
+            h.assertTrue(!path.crosses(before.add(0, 2, 0), after.add(0, 2, 0)), "above water");
+            var side = Vec3.atLowerCornerOf(out.getClockWise().getNormal()).scale(3);
+            h.assertTrue(!path.crosses(before.add(side), after.add(side)), "outside lane");
+            h.assertTrue(!path.crosses(before.subtract(step.scale(20)), after), "jumped into lane");
+        }
+        var level = h.getLevel();
+        if (level.getServer() instanceof GameTestServer) {
+            var gate = pier.north(14);
+            for (var cell : BlockPos.betweenClosed(gate.offset(-3, -2, -2), gate.offset(3, 2, 8)))
+                level.setBlock(cell, (cell.getY() < gate.getY() ? Blocks.WATER : Blocks.AIR).defaultBlockState(), 2);
+            var channel = new SeaRoad.Channel(pier, Direction.NORTH, gate);
+            h.assertTrue(channel.clear(level), "open water");
+            level.setBlock(gate.below(2), Blocks.STONE.defaultBlockState(), 2);
+            h.assertTrue(!channel.clear(level), "too shallow");
+            level.setBlock(gate.below(2), Blocks.WATER.defaultBlockState(), 2);
+            level.setBlock(gate.east(3).above(), Blocks.STONE.defaultBlockState(), 2);
+            h.assertTrue(!channel.clear(level), "obstruction");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void passengers(GameTestHelper h) {
+        var from = h.getLevel();
+        var to = from.getServer().getLevel(Bounds.LEVEL);
+        if (from.getServer() instanceof GameTestServer) {
+            var start = new Vec3(60, 260, 210);
+            var end = new Vec3(64, 265, 208);
+            var boat = new Boat(from, start.x, start.y, start.z);
+            boat.setVariant(Boat.Type.BIRCH);
+            from.addFreshEntity(boat);
+            for (var type : new EntityType<?>[]{EntityType.CHICKEN, EntityType.PIG}) {
+                var rider = type.create(from);
+                rider.moveTo(start.x, start.y, start.z);
+                from.addFreshEntity(rider);
+                h.assertTrue(rider.startRiding(boat, true), "board");
+            }
+            var seats = boat.getPassengers().stream().map(Entity::getUUID).toList();
+            var outbound = SeaRoad.transfer(from, to, boat, boat.getPassengers(), end, 90);
+            h.assertTrue(outbound != null && outbound.getUUID().equals(boat.getUUID())
+                    && outbound.getVariant() == Boat.Type.BIRCH && boat.isRemoved(), "same vessel");
+            h.assertTrue(outbound.getPassengers().stream().map(Entity::getUUID).toList().equals(seats), "seats");
+            var inbound = SeaRoad.transfer(to, from, outbound, outbound.getPassengers(), start, -90);
+            h.assertTrue(inbound != null && inbound.getPassengers().stream().map(Entity::getUUID).toList()
+                    .equals(seats) && outbound.isRemoved(), "passengers returned");
+            inbound.getPassengers().forEach(Entity::discard);
+            inbound.discard();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void roadDestinations(GameTestHelper h) {
         int markets = 0;
@@ -98,6 +163,7 @@ public final class RoadTests {
     public static void distance(GameTestHelper h) {
         var near = new BlockPos(100, 0, 100);
         var far = new BlockPos(-100000, 80, 20);
+        h.assertTrue(Math.abs(BoundsRoad.chance(new BlockPos(2000, 0, 2000)) - 5.0 / 104) < 1e-10, "two km");
         h.assertTrue(Math.abs(BoundsRoad.chance(near) - .01) < .001, "near origin");
         h.assertTrue(Math.abs(BoundsRoad.chance(far) - .99) < .001, "far from origin");
         h.assertTrue(BoundsRoad.chance(far) == BoundsRoad.chance(new BlockPos(0, 0, 100000)), "square");

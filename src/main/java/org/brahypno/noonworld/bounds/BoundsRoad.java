@@ -121,8 +121,16 @@ public final class BoundsRoad {
         if (event.phase != TickEvent.Phase.END) return;
         boolean immersive = ModList.get().isLoaded("immersive_portals");
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            SeaRoad.tick(player);
             if (!Bounds.allowsRoad(player.level().dimension()) || !player.isAlive() || player.isSpectator()
-                    || player.isPassenger() || player.isVehicle() || !player.canChangeDimensions()) {
+                    || player.isVehicle()) {
+                STEPS.remove(player);
+                continue;
+            }
+            if (player.isPassenger() || !player.canChangeDimensions()) {
+                if (player.getVehicle() instanceof net.minecraft.world.entity.vehicle.Boat
+                        && (player.tickCount + player.getId()) % 10 == 0
+                        && player.tickCount >= RETRY.getOrDefault(player, 0)) approach(player, false);
                 STEPS.remove(player);
                 continue;
             }
@@ -159,22 +167,27 @@ public final class BoundsRoad {
     private static void approach(ServerPlayer player, boolean immersive) {
         var level = player.serverLevel();
         var at = player.blockPosition();
-        if (!hasStone(level, at, APPROACH, 1)) return;
+        int radius = player.isPassenger() ? 26 : APPROACH;
+        if (!hasStone(level, at, radius, 2)) return;
         // Search only loaded terrain near foot level. A view never counts as a trip.
-        for (var stone : BlockPos.withinManhattan(at.below(), APPROACH, 2, APPROACH)) {
-            if (!stone.closerToCenterThan(player.position(), APPROACH) || !Bounds.loaded(level, stone, 0)) continue;
+        for (var stone : BlockPos.withinManhattan(at.below(), radius, 3, radius)) {
+            if (!stone.closerToCenterThan(player.position(), radius) || !Bounds.loaded(level, stone, 0)) continue;
             var way = Way.at(level, stone);
-            if (way == null) continue;
+            if (way == null || player.isPassenger() && way != Way.PIER) continue;
             if (!way.immersive || !immersive) {
                 if (way == Way.ARCH || !entrance(level, stone)) continue;
                 if (level.dimension() == Level.OVERWORLD) {
                     double distance = level.getWorldBorder().getDistanceToBorder(stone.getX() + .5, stone.getZ() + .5);
                     var bounds = level.getServer().getLevel(Bounds.LEVEL);
                     if (bounds == null || !active(level.getSeed(), stone, distance)) continue;
-                    if (RoadExits.themed(bounds, stone.immutable(), way) == null) {
+                    var exit = RoadExits.themed(bounds, stone.immutable(), way);
+                    if (exit == null) {
                         RETRY.put(player, player.tickCount + 200);
                         return;
                     }
+                    if (way == Way.PIER) SeaRoad.approach(player, stone.immutable(), bounds, exit);
+                } else if (way == Way.PIER) {
+                    SeaRoad.approach(player, stone.immutable(), level.getServer().overworld(), RoadExits.get(level).peer(stone));
                 }
                 way.hint(level, stone);
                 return;
