@@ -83,6 +83,34 @@ public final class WaystationTests {
     }
 
     @GameTest(template = "empty")
+    public static void relief(GameTestHelper h) {
+        var post = new BlockPos(25, 65, 31);
+        var guest = java.util.UUID.randomUUID();
+        var job = new net.minecraft.nbt.CompoundTag();
+        job.putLong("Post", post.asLong());
+        job.putLong("Due", 24000);
+        job.putBoolean("Escort", true);
+        job.putUUID("MarketGuest", guest);
+        job.putInt("NextVisit", 3210);
+        var entries = new net.minecraft.nbt.ListTag();
+        entries.add(job);
+        var root = new net.minecraft.nbt.CompoundTag();
+        root.put("Vacancies", entries);
+        var roster = MarketRoster.load(root);
+        roster.fill(h.getLevel(), 23999);
+        var saved = roster.save(new net.minecraft.nbt.CompoundTag());
+        h.assertTrue(saved.equals(root), "vacancy and visitor retained until shift change");
+        var relief = h.spawn(MarketGuard.TYPE.get(), 1, 1, 1);
+        relief.resumeDuty(job);
+        var duty = new net.minecraft.nbt.CompoundTag();
+        relief.saveDuty(duty);
+        h.assertTrue(guest.equals(duty.getUUID("MarketGuest")) && duty.getInt("NextVisit") == 3210,
+                "escort replacement keeps guest and remaining interval");
+        relief.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
     public static void watch(GameTestHelper h) {
         var guard = h.spawn(MarketGuard.TYPE.get(), 1, 1, 1);
         var trader = h.spawn(EntityType.WANDERING_TRADER, 1, 1, 2);

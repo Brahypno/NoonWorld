@@ -105,6 +105,8 @@ public final class WoodData {
         gen.addProvider(event.includeServer(), new ForestItems(out, event, blocks));
         gen.addProvider(event.includeServer(), new Recipes(out));
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
+                new LootTableProvider.SubProviderEntry(org.brahypno.noonworld.bounds.BoundsData::roadside,
+                        LootContextParamSets.CHEST),
                 new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(() -> output -> output.accept(EchoRoot.SCRAPING,
                         LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(

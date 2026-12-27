@@ -59,11 +59,16 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
     }
 
     static boolean clear(Level level, BlockPos stone) {
-        if (!BoundsRoad.arch(level, stone)) return false;
+        return BoundsRoad.arch(level, stone) && platform(level, stone);
+    }
+
+    static boolean platform(Level level, BlockPos stone) {
+        if (level.isOutsideBuildHeight(stone) || level.isOutsideBuildHeight(stone.above(3))) return false;
         for (var floor : BlockPos.betweenClosed(stone.offset(-1, 0, -1), stone.offset(1, 0, 1))) {
             var state = level.getBlockState(floor);
-            if (!level.getWorldBorder().isWithinBounds(floor) || !state.isFaceSturdy(level, floor, Direction.UP)
-                    || state.is(Blocks.MAGMA_BLOCK) || !state.getFluidState().isEmpty()) return false;
+            if (level.getWorldBorder().getDistanceToBorder(floor.getX() + .5, floor.getZ() + .5) < .5 || !state.isFaceSturdy(level, floor, Direction.UP)
+                    || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)
+                    || state.is(Blocks.CACTUS) || !state.getFluidState().isEmpty()) return false;
             for (int y = 1; y <= 3; y++) if (!level.isEmptyBlock(floor.above(y))) return false;
         }
         return true;
@@ -78,7 +83,8 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
         var arrival = forward ? pair.exit : pair.entrance;
         if (arrival.level() == player.serverLevel() && player.distanceToSqr(arrival) < 36) {
             boolean home = event.getTo() == Level.OVERWORLD;
-            BoundsRoad.arrived(player, home, forward ? pair.source : pair.destination);
+            BoundsRoad.arrived(player, home, forward ? pair.source : pair.destination,
+                    forward ? pair.destination : pair.source);
         } else remove(player.getUUID());
     }
 
@@ -96,7 +102,7 @@ public record RoadPassage(Entity entrance, Entity exit, BlockPos source, BlockPo
     }
 
     private static boolean valid(Entity entity, BlockPos at) {
-        return !entity.isRemoved() && entity.level().hasChunksAt(at.offset(-2, 0, -2), at.offset(2, 0, 2))
+        return !entity.isRemoved() && Bounds.loaded((ServerLevel) entity.level(), at, 2)
                 && clear(entity.level(), at);
     }
 

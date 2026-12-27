@@ -1,0 +1,70 @@
+package org.brahypno.noonworld.bounds;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.brahypno.noonworld.Noonworld;
+
+@Mod.EventBusSubscriber(modid = Noonworld.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public record BoundsData(PackOutput output) implements DataProvider {
+    @SubscribeEvent
+    public static void gather(GatherDataEvent event) {
+        var generator = event.getGenerator();
+        generator.addProvider(event.includeServer(), new BoundsData(generator.getPackOutput()));
+    }
+
+    public static LootTableSubProvider roadside() {
+        return sink -> sink.accept(id("chests/roadside"), LootTable.lootTable().withPool(
+                LootPool.lootPool().setRolls(ConstantValue.exactly(4))
+                        .add(LootItem.lootTableItem(Items.BREAD).setWeight(7))
+                        .add(LootItem.lootTableItem(Items.TORCH).setWeight(6))
+                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.MAP).setWeight(3))
+                        .add(LootItem.lootTableItem(Items.COMPASS))
+                        .add(LootItem.lootTableItem(Items.FEATHER).setWeight(3))
+                        .add(LootItem.lootTableItem(Items.TRIPWIRE_HOOK).setWeight(3))));
+    }
+
+    static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, path);
+    }
+
+    @Override
+    public CompletableFuture<?> run(CachedOutput cache) {
+        return CompletableFuture.allOf(
+                tag(cache, "biome/bounds_land", List.of("grey_bounds", "dry_bounds", "elder_heights",
+                        "boundary_thicket", "rift_waste")),
+                tag(cache, "structure/markets", List.of("crossroads_market")),
+                tag(cache, "structure/ways", List.of("lost_inn", "broken_bridge", "nameless_arch",
+                        "mountain_passage", "solitary_light", "unnamed_cemetery")));
+    }
+
+    private CompletableFuture<?> tag(CachedOutput cache, String path, List<String> names) {
+        var json = new JsonObject();
+        var values = new JsonArray();
+        names.forEach(name -> values.add(id(name).toString()));
+        json.addProperty("replace", false);
+        json.add("values", values);
+        var paths = output.createPathProvider(PackOutput.Target.DATA_PACK, "tags/worldgen");
+        return DataProvider.saveStable(cache, json, paths.json(id(path)));
+    }
+
+    @Override
+    public String getName() {
+        return "Bounds worldgen tags";
+    }
+}

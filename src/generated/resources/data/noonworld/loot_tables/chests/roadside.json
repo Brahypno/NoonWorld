@@ -2,7 +2,7 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "rolls": 4,
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
@@ -26,8 +26,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:compass",
-          "weight": 1
+          "name": "minecraft:compass"
         },
         {
           "type": "minecraft:item",
@@ -39,7 +38,9 @@
           "name": "minecraft:tripwire_hook",
           "weight": 3
         }
-      ]
+      ],
+      "rolls": 4.0
     }
-  ]
+  ],
+  "random_sequence": "noonworld:chests/roadside"
 }

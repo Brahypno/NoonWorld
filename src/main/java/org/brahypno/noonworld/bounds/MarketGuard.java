@@ -19,7 +19,6 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
@@ -55,7 +54,7 @@ public final class MarketGuard extends PathfinderMob {
             () -> EntityType.Builder.of(MarketGuard::new, MobCategory.CREATURE)
                     .sized(.62F, 1.98F).clientTrackingRange(10).build(ID.toString()));
     static final String ESCORT = "noonworld.escort";
-    private static final int POST_RADIUS = 24;
+    static final int POST_RADIUS = 24;
     private static final int STAY = 48000;
     private int nextVisit;
     private UUID guest;
@@ -83,7 +82,7 @@ public final class MarketGuard extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12, true));
         goalSelector.addGoal(2, new ReturnOrEscort());
-        goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, .68));
+        goalSelector.addGoal(3, new Patrol());
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7));
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
     }
@@ -155,7 +154,7 @@ public final class MarketGuard extends PathfinderMob {
         if (!level.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                 || !level.hasNearbyAlivePlayer(post.getX(), post.getY(), post.getZ(), 36)
-                || visitor() != null || !level.hasChunksAt(post.offset(-3, 0, -3), post.offset(3, 0, 3))) return;
+                || visitor() != null || !Bounds.loaded(level, post, 3)) return;
         var trader = EntityType.WANDERING_TRADER.create(level);
         if (trader == null) return;
         for (var feet : BlockPos.withinManhattan(post, 3, 0, 3)) {
@@ -173,6 +172,44 @@ public final class MarketGuard extends PathfinderMob {
                 nextVisit = STAY + 24000;
             }
             return;
+        }
+    }
+
+    // Walk alternating streets around the assigned post. Failed paths skip a waypoint.
+    private final class Patrol extends Goal {
+        private int next;
+        private int side;
+
+        Patrol() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return hasRestriction() && getTarget() == null && visitor() == null && tickCount >= next;
+        }
+
+        @Override
+        public void start() {
+            next = tickCount + 60;
+            var post = getRestrictCenter();
+            var direction = Direction.from2DDataValue(side++ & 3);
+            for (int distance = 8; distance >= 4; distance -= 2) {
+                var point = post.relative(direction, distance);
+                if (level().isEmptyBlock(point) && level().isEmptyBlock(point.above())
+                        && level().getBlockState(point.below()).isFaceSturdy(level(), point.below(), Direction.UP)
+                        && getNavigation().moveTo(point.getX() + .5, point.getY(), point.getZ() + .5, .75)) break;
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return getTarget() == null && visitor() == null && !getNavigation().isDone() && tickCount < next + 80;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
         }
     }
 
@@ -212,19 +249,27 @@ public final class MarketGuard extends PathfinderMob {
         }
     }
 
+    void saveDuty(CompoundTag tag) {
+        if (guest != null) tag.putUUID("MarketGuest", guest);
+        tag.putInt("NextVisit", nextVisit);
+    }
+
+    void resumeDuty(CompoundTag tag) {
+        guest = tag.hasUUID("MarketGuest") ? tag.getUUID("MarketGuest") : null;
+        nextVisit = Math.max(0, tag.getInt("NextVisit"));
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (hasRestriction()) tag.putLong("MarketPost", getRestrictCenter().asLong());
-        if (guest != null) tag.putUUID("MarketGuest", guest);
-        tag.putInt("NextVisit", nextVisit);
+        saveDuty(tag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("MarketPost")) restrictTo(BlockPos.of(tag.getLong("MarketPost")), POST_RADIUS);
-        guest = tag.hasUUID("MarketGuest") ? tag.getUUID("MarketGuest") : null;
-        nextVisit = Math.max(0, tag.getInt("NextVisit"));
+        resumeDuty(tag);
     }
 }

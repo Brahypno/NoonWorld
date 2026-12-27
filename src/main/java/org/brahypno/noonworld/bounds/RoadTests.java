@@ -77,6 +77,34 @@ public final class RoadTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void borderRefuge(GameTestHelper h) {
+        var level = h.getLevel();
+        if (level.getServer() instanceof GameTestServer) {
+            var border = level.getWorldBorder();
+            double oldSize = border.getSize();
+            double oldX = border.getCenterX();
+            double oldZ = border.getCenterZ();
+            var center = new BlockPos(80, 275, 80);
+            try {
+                border.setCenter(80, 80);
+                border.setSize(40);
+                var safe = center.east(12);
+                for (var floor : BlockPos.betweenClosed(safe.offset(-1, 0, -1), safe.offset(1, 0, 1)))
+                    level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+                h.assertTrue(safe.above().equals(BoundsRoad.refuge(level, center.east(400))), "outside old road");
+                level.removeBlock(safe.west(), false);
+                h.assertTrue(BoundsRoad.landing(level, safe) == null, "gap next to exit");
+                border.setSize(2);
+                h.assertTrue(BoundsRoad.refuge(level, center) == null, "never fit through a narrow border");
+            } finally {
+                border.setSize(oldSize);
+                border.setCenter(oldX, oldZ);
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void destination(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(Bounds.LEVEL);
@@ -88,6 +116,7 @@ public final class RoadTests {
                     ResourceKey.create(Registries.STRUCTURE,
                             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "crossroads_market")));
             h.assertTrue(market.isValid() && market.getPieces().size() == 9, "whole market generated");
+            h.assertTrue(BoundsRoad.entrance(level, stone), "generated threshold");
             h.assertTrue(RoadPassage.clear(level, stone), "portal aperture");
             for (var piece : market.getPieces()) {
                 var box = piece.getBoundingBox();
@@ -110,11 +139,20 @@ public final class RoadTests {
                 h.assertTrue(pair.entrance().isRemoved() && pair.exit().isRemoved(), "both portals discarded");
             }
             var pos = new BlockPos(15, 280, 15);
+            for (var cell : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 5, 2)))
+                level.removeBlock(cell, false);
             level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            h.assertTrue(BoundsRoad.landing(level, pos) == null, "isolated block");
+            for (var block : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1)))
+                level.setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
             h.assertTrue(pos.above().equals(BoundsRoad.landing(level, pos)), "walkable");
             level.setBlockAndUpdate(pos.above(2), Blocks.STONE.defaultBlockState());
             h.assertTrue(BoundsRoad.landing(level, pos) == null, "blocked head");
             level.removeBlock(pos.above(2), false);
+            level.setBlockAndUpdate(pos, Blocks.LODESTONE.defaultBlockState());
+            for (var point : new BlockPos[]{pos.above(5), pos.above().east(2), pos.above().west(2)})
+                level.setBlockAndUpdate(point, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+            h.assertTrue(RoadPassage.clear(level, pos) && !BoundsRoad.entrance(level, pos), "unregistered arch");
             level.setBlockAndUpdate(pos, Blocks.MAGMA_BLOCK.defaultBlockState());
             h.assertTrue(BoundsRoad.landing(level, pos) == null, "hazard");
         }
