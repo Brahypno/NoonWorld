@@ -191,11 +191,13 @@ def gate(z):
                        PersistenceRequired=Byte(1),Rotation=List[Float]([Float(0 if side>0 else 180), Float(0)]))))
 
 
-def soldier(x,z,musket=False):
+def soldier(x,z,musket=False,sentry=False):
     guard(x,z)
     data=people[-1][2]
     data["Legion"]=Byte(1)
     data["Musket"]=Byte(int(musket))
+    if sentry:
+        data["GateSentry"]=Byte(1)
 
 
 def fort():
@@ -250,8 +252,9 @@ def fort():
             put(x,5,z+side,"lantern",hanging="true")
         for dz in (-1,1):
             fill(-4,10,z+dz,4,10,z+dz,"sandstone_wall")
-        for x in (-5,5):
-            soldier(x,28 if z>0 else -28,musket=True)
+        # One sentry on each side of the closed iron gates.
+        soldier(-5,28 if z>0 else -28,musket=True)
+        soldier(3,41 if z>0 else -41,musket=True,sentry=True)
     for s in (-1,1):
         # Paired barracks with sleeping bays and workbenches.
         x=28*s

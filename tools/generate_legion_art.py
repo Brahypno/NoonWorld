@@ -112,26 +112,90 @@ def heraldry():
 
 
 def leopard():
-    random=Random(42)
-    img=Image.new("RGBA",(64,32),"#c78940")
-    d=ImageDraw.Draw(img)
-    for y in range(32):
-        for x in range(64):
-            if random.random()<.26:
-                d.point((x,y), random.choice(("#dfaa58","#b76a30","#965129")))
-    for y in range(1,32,4):
-        for x in range(1,62,5):
-            u=x+random.randrange(3)
-            v=y+random.randrange(2)
-            d.line((u,v,u+1,v,u+2,v+1,u+1,v+2),"#432419")
-            d.point((u,v+2),"#59301c")
-    d.rectangle((48,0,54,4),"#fff3cf")
-    for y,row in enumerate(["bgbgb","kwgwk","kagak","wgwgw"]):
-        for x,color in enumerate(row):
-            d.point((5+x,5+y),dict(b="#643715",g="#d28b32",k="#251712",w="#ffe5b8",a="#ffcd26")[color])
-    d.rectangle((2,26,4,27),"#ffe2ae")
-    d.point((3,26),"#371a15")
-    save(img,"entity/sabre_leopard")
+    # Box UV coordinates shared with SabreLeopardModel. All dimensions are in texels.
+    rng = Random(72)
+    img = Image.new("RGBA", (128, 128))
+    d = ImageDraw.Draw(img)
+    fur = "#c67b34"
+    cream = "#f9dc9c"
+    ink = "#301f1c"
+    red = "#801f22"
+    brass = "#d89432"
+    gold = "#ffda74"
+
+    def patch(x, y, w, h, color):
+        d.rectangle((x, y, x+w-1, y+h-1), color)
+
+    def pixels(x, y, rows, colors):
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c in colors:
+                    d.point((x+i, y+j), colors[c])
+
+    def coat(x, y, w, h):
+        patch(x, y, w, h, fur)
+        for i in range(x, x+w):
+            for j in range(y, y+h):
+                if rng.random() < .22:
+                    d.point((i, j), rng.choice(("#d9903e", "#ae6229", "#e09e4a")))
+        for j in range(y, y+h-3, 5):
+            for i in range(x, x+w-4, 6):
+                pixels(i+rng.randrange(2), j+rng.randrange(2), [" kk ", "kook", " k k"],
+                       {"k": "#503020", "o": "#925027"})
+
+    coat(0, 0, 76, 37)
+    coat(76, 0, 52, 24)
+    coat(0, 38, 50, 22)
+    coat(0, 62, 26, 19)
+    coat(50, 84, 20, 14)
+    coat(84, 62, 26, 13)
+    patch(0, 34, 76, 3, "#dda058")
+    patch(0, 36, 76, 1, cream)
+    patch(50, 95, 20, 3, "#e9b867")
+    coat(0, 103, 24, 12)
+    coat(24, 103, 24, 12)
+    for x in (24, 39):
+        for i in (1, 5):
+            patch(x+i, 112, 2, 3, ink)
+    patch(24, 112, 2, 3, ink)
+    patch(45, 112, 3, 3, ink)
+    patch(56, 62, 14, 7, ink)
+    patch(60, 66, 2, 3, "#cb8754")
+    face = ["ookookkkkookoo", "okokookkookoko", "koooggkkggoook",
+            "okkkoggggokkko", "gwwkkoggokkwwg",
+            "okyikggggkiyko", "ogkkggggggkkgo", "ggwkggggggkwgg",
+            "kwwwggggggwwwk", "wwkwggggggwkww", "wwwwwwwwwwwwww"]
+    assert all(len(row) == 14 for row in face)
+    pixels(11, 49, face, dict(k=ink, o=fur, g="#edae4c", w=cream, y="#ffd62e", i="#12100e"))
+    patch(94, 38, 24, 9, cream)
+    patch(98, 38, 8, 4, "#e4a454")
+    pixels(98, 42, ["ookkkkoo", "wwkrrkww", "wawkkwaw", "awawwawa", "wwwkkwww"],
+           dict(o=fur, k=ink, w=cream, a="#9f714c", r="#69382e"))
+    patch(74, 84, 20, 7, ink)
+    patch(78, 84, 6, 4, "#ab4440")
+    patch(74, 89, 20, 2, cream)
+    patch(70, 62, 8, 7, "#fffae3")
+    patch(70, 64, 8, 1, "#ddbf89")
+    patch(74, 65, 2, 4, "#eee3be")
+    patch(78, 62, 4, 3, "#fff8df")
+    patch(26, 62, 30, 13, "#a95b25")
+    patch(26, 71, 30, 3, "#d89343")
+    for x in (35, 37, 39):
+        patch(x, 73, 1, 2, ink)
+        patch(x, 73, 1, 1, cream)
+    for x, y, w, h in [(50,38,44,20), (0,84,22,11), (24,84,24,19)]:
+        patch(x, y, w, h, red)
+        patch(x, y, w, 1, brass)
+        patch(x, y+h-2, w, 1, brass)
+        patch(x, y+h-1, w, 1, "#421819")
+        for u in range(x+1, x+w-1, 4):
+            patch(u, y+2, 1, 1, gold)
+    # Lion mask on the gorget and both shoulder plates.
+    for x, y in [(2,86), (24,94), (36,94)]:
+        pixels(x, y, ["aaaaaaaaa", "rgagggagr", "rgggggggr", "rgkgggkgr",
+                      "ragkgkgar", "rrgwkwgrr", "rrragarrr", "aaagggaaa", "kkkkkkkkk"],
+               dict(a=brass, g=gold, w=cream, r=red, k="#44151b"))
+    save(img, "entity/sabre_leopard")
 
 
 if __name__=="__main__":

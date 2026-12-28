@@ -1,7 +1,6 @@
 package org.brahypno.noonworld.bounds;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.OcelotModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.LargeSmokeParticle;
@@ -12,7 +11,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.model.HumanoidModel;
@@ -76,26 +74,9 @@ public final class MarketGuardRenderer extends HumanoidMobRenderer<MarketGuard, 
         super.render(guard, yaw, partialTick, pose, buffers, light);
     }
 
-    private static final class LeopardRenderer extends MobRenderer<SabreLeopard, OcelotModel<SabreLeopard>> {
+    private static final class LeopardRenderer extends MobRenderer<SabreLeopard, SabreLeopardModel> {
         LeopardRenderer(EntityRendererProvider.Context context) {
-            super(context, model(), .8F);
-        }
-
-        private static OcelotModel<SabreLeopard> model() {
-            var mesh = OcelotModel.createBodyMesh(new CubeDeformation(.15F));
-            var head = mesh.getRoot().getChild("head");
-            for (int side : new int[]{-1, 1}) {
-                head.addOrReplaceChild("fang" + side, CubeListBuilder.create()
-                        .texOffs(48, 0).addBox(-.46F, 0, -.45F, .92F, 1.8F, .9F)
-                        .texOffs(48, 0).addBox(-.26F, 1.8F, -.24F, .52F, 1, .5F),
-                        PartPose.offset(side * 1.34F, 1.3F, -3.55F));
-            }
-            return new OcelotModel<>(LayerDefinition.create(mesh, 64, 32).bakeRoot());
-        }
-
-        @Override
-        protected void scale(SabreLeopard cat, PoseStack pose, float partialTick) {
-            pose.scale(2.12F, 1.95F, 1.96F);
+            super(context, new SabreLeopardModel(), .88F);
         }
 
         @Override

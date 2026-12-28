@@ -45,6 +45,21 @@ public final class MarketRoster extends SavedData {
             mob.getPersistentData().putLong(POST, mob.blockPosition().asLong());
         if (mob instanceof MarketGuard guard && !guard.hasRestriction())
             guard.restrictTo(guard.blockPosition(), MarketGuard.POST_RADIUS);
+        if (mob instanceof SabreLeopard cat && !cat.hasRestriction())
+            cat.restrictTo(cat.blockPosition(), SabreLeopard.RADIUS);
+        if ((mob instanceof SabreLeopard || mob instanceof MarketGuard guard && guard.isLegion())
+                && mob.getTeam() == null) {
+            var board = level.getScoreboard();
+            var team = board.getPlayerTeam("nw_gate_legion");
+            if (team == null) {
+                team = board.addPlayerTeam("nw_gate_legion");
+                team.setAllowFriendlyFire(false);
+            }
+            // Vanilla's PUSH_OWN_TEAM filters out collisions between allies.
+            if (team.getCollisionRule() != net.minecraft.world.scores.Team.CollisionRule.PUSH_OWN_TEAM)
+                team.setCollisionRule(net.minecraft.world.scores.Team.CollisionRule.PUSH_OWN_TEAM);
+            board.addPlayerToTeam(mob.getScoreboardName(), team);
+        }
     }
 
     // Keep stallholders close enough to find again, without interrupting a trade,
@@ -72,6 +87,10 @@ public final class MarketRoster extends SavedData {
             post = guard.getRestrictCenter();
             vacancy.putBoolean("Escort", guard.getTags().contains(MarketGuard.ESCORT));
             guard.saveDuty(vacancy);
+        } else if (mob instanceof SabreLeopard cat && cat.hasRestriction()) {
+            post = cat.getRestrictCenter();
+            if (!level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) return;
+            vacancy.putBoolean("Leopard", true);
         } else if (vendor(mob) && mob.getPersistentData().contains(POST)) {
             post = BlockPos.of(mob.getPersistentData().getLong(POST));
             // Carry only the stall's stock and profession. No inventory, equipment or UUID.
@@ -83,7 +102,7 @@ public final class MarketRoster extends SavedData {
         if (mob instanceof MarketGuard && level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) {
             vacancy.putBoolean("Legion", true);
             vacancy.remove("Escort");
-        } else if (!level.structureManager().getStructureWithPieceAt(post, BoundsRoad.MARKETS).isValid()) return;
+        } else if (!(mob instanceof SabreLeopard) && !level.structureManager().getStructureWithPieceAt(post, BoundsRoad.MARKETS).isValid()) return;
         vacancy.putLong("Post", post.asLong());
         vacancy.putLong("Due", level.getGameTime() + 24000);
         var roster = get(level);
@@ -111,7 +130,12 @@ public final class MarketRoster extends SavedData {
         var post = BlockPos.of(job.getLong("Post"));
         if (!Bounds.loaded(level, post, 4) || !level.isPositionEntityTicking(post)) return false;
         Mob mob;
-        if (job.contains("Guide")) {
+        if (job.getBoolean("Leopard")) {
+            var cat = SabreLeopard.TYPE.get().create(level);
+            if (cat == null) return false;
+            cat.restrictTo(post, SabreLeopard.RADIUS);
+            mob = cat;
+        } else if (job.contains("Guide")) {
             var villager = EntityType.VILLAGER.create(level);
             if (villager == null) return false;
             var data = villager.saveWithoutId(new CompoundTag()).merge(job);

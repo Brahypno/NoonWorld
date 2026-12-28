@@ -65,6 +65,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     private UUID guest;
     private int alarm;
     private boolean legion;
+    private boolean sentry;
     private long reloadUntil;
 
     @Mod.EventBusSubscriber(modid = Noonworld.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -106,6 +107,10 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
     }
 
+    boolean isLegion() {
+        return legion;
+    }
+
     boolean musketeer() {
         return getMainHandItem().is(Legion.MUSKET.get());
     }
@@ -124,7 +129,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             return true;
         if (!(other instanceof Mob mob)) return false;
         var victim = mob.getTarget();
-        return victim instanceof AbstractVillager || victim instanceof MarketGuard || victim instanceof Player;
+        return victim instanceof SabreLeopard || victim instanceof AbstractVillager || victim instanceof MarketGuard || victim instanceof Player;
     }
 
     private boolean inRange(LivingEntity other) {
@@ -141,7 +146,16 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
                 || attacker instanceof MarketGuard || attacker instanceof IronGolem || attacker instanceof AbstractVillager
                 || attacker instanceof Creeper || !(attacker instanceof Enemy || attacker instanceof Player)) return;
-        for (var guard : level.getEntitiesOfClass(MarketGuard.class, victim.getBoundingBox().inflate(20))) {
+        rally(level, victim, attacker);
+    }
+
+    static void rally(ServerLevel level, LivingEntity victim, LivingEntity attacker) {
+        var nearby = victim.getBoundingBox().inflate(20);
+        if (victim instanceof SabreLeopard || victim instanceof MarketGuard soldier && soldier.legion) {
+            for (var cat : level.getEntitiesOfClass(SabreLeopard.class, nearby))
+                if (cat.isAlliedTo(victim)) cat.assist(attacker);
+        }
+        for (var guard : level.getEntitiesOfClass(MarketGuard.class, nearby)) {
             if (guard.inRange(attacker) && guard.hasLineOfSight(attacker)) {
                 guard.setTarget(attacker);
                 guard.alarm = 400;
@@ -163,7 +177,10 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             var rule = TargetingConditions.forCombat().range(18).selector(this::danger);
             var threat = level().getNearestEntity(Mob.class, rule, this, getX(), getY(), getZ(),
                     getBoundingBox().inflate(18, 6, 18));
-            if (threat != null) setTarget(threat);
+            if (threat != null) {
+                setTarget(threat);
+                if (legion) rally((ServerLevel) level(), this, threat);
+            }
         }
         if (getTags().contains(ESCORT) && level().dimension() == Bounds.LEVEL) {
             if (nextVisit > 0) nextVisit--;
@@ -216,7 +233,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
 
         @Override
         public boolean canUse() {
-            return hasRestriction() && getTarget() == null && visitor() == null && tickCount >= next;
+            return !sentry && hasRestriction() && getTarget() == null && visitor() == null && tickCount >= next;
         }
 
         @Override
@@ -256,12 +273,12 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             var trader = visitor();
             boolean escort = trader != null && isWithinRestriction(trader.blockPosition());
             destination = escort ? trader.blockPosition() : getRestrictCenter();
-            return !destination.closerToCenterThan(position(), escort ? 4 : 9);
+            return !destination.closerToCenterThan(position(), escort ? 4 : sentry ? 1.5 : 9);
         }
 
         @Override
         public boolean canContinueToUse() {
-            if (getTarget() != null || getNavigation().isDone() || destination.closerToCenterThan(position(), 2.5))
+            if (getTarget() != null || getNavigation().isDone() || destination.closerToCenterThan(position(), sentry ? 1.2 : 2.5))
                 return false;
             var trader = visitor();
             return trader == null || !isWithinRestriction(trader.blockPosition())
@@ -283,6 +300,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         if (legion) {
             tag.putBoolean("Legion", true);
             tag.putBoolean("Musket", musketeer());
+            if (sentry) tag.putBoolean("GateSentry", true);
         }
         if (guest != null) tag.putUUID("MarketGuest", guest);
         tag.putInt("NextVisit", nextVisit);
@@ -299,6 +317,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
 
     void resumeDuty(CompoundTag tag) {
         legion = tag.getBoolean("Legion");
+        sentry = legion && tag.getBoolean("GateSentry");
         if (legion) {
             setItemSlot(EquipmentSlot.MAINHAND, tag.getBoolean("Musket")
                     ? new ItemStack(Legion.MUSKET.get()) : Legion.steelSword());
