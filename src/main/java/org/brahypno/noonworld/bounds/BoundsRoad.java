@@ -77,7 +77,11 @@ public final class BoundsRoad {
 
     // Player-built copies do not become roads.
     static boolean entrance(ServerLevel level, BlockPos pos) {
-        if (!Bounds.allowsRoad(level.dimension()) || !RoadPassage.clear(level, pos)) return false;
+        return RoadPassage.clear(level, pos) && registered(level, pos);
+    }
+
+    static boolean registered(ServerLevel level, BlockPos pos) {
+        if (!Bounds.allowsRoad(level.dimension())) return false;
         if (RoadExits.get(level).peer(pos) != null) return true;
         var tag = level.dimension() == Bounds.LEVEL ? MARKETS : WAYS;
         var start = level.structureManager().getStructureWithPieceAt(pos, tag);
@@ -175,12 +179,13 @@ public final class BoundsRoad {
             var way = Way.at(level, stone);
             if (way == null || player.isPassenger() && way != Way.PIER) continue;
             if (!way.immersive || !immersive) {
-                if (way == Way.ARCH || !entrance(level, stone)) continue;
+                if (way == Way.ARCH || !registered(level, stone)) continue;
+                if (way != Way.PIER && !RoadPassage.platform(level, stone)) continue;
                 if (level.dimension() == Level.OVERWORLD) {
                     double distance = level.getWorldBorder().getDistanceToBorder(stone.getX() + .5, stone.getZ() + .5);
                     var bounds = level.getServer().getLevel(Bounds.LEVEL);
                     if (bounds == null || !active(level.getSeed(), stone, distance)) continue;
-                    var exit = RoadExits.themed(bounds, stone.immutable(), way);
+                    var exit = RoadExits.themed(bounds, stone.immutable(), way, way == Way.PIER);
                     if (exit == null) {
                         RETRY.put(player, player.tickCount + 200);
                         return;

@@ -11,13 +11,14 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeHooks;
 
@@ -56,44 +57,50 @@ final class SeaRoad {
             return Math.abs(hit.y) < .8 && Math.abs(hit.dot(Vec3.atLowerCornerOf(out.getClockWise().getNormal()))) < 2.25;
         }
 
-        boolean clear(ServerLevel level) {
-            // Reserve the crossing and the runout back towards each pier.
-            for (int i = -8; i <= 2; i++) {
-                for (int j = -3; j <= 3; j++) {
-                    var water = gate.relative(out, i).relative(out.getClockWise(), j).below();
-                    if (!level.getWorldBorder().isWithinBounds(water)) return false;
-                    for (int depth = 0; depth < 2; depth++) {
-                        var pos = water.below(depth);
-                        var fluid = level.getFluidState(pos);
-                        if (!fluid.is(FluidTags.WATER) || !fluid.isSource()
-                                || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return false;
-                    }
-                    for (int h = 1; h <= 3; h++)
-                        if (!level.isEmptyBlock(water.above(h))) return false;
-                }
+        Vec3 arrival() {
+            return center().subtract(Vec3.atLowerCornerOf(out.getNormal()).scale(1.5));
+        }
+
+        void prepare(ServerLevel level) {
+            // A block lookup alone can miss a boat saved in an unloaded chunk.
+            var at = BlockPos.containing(arrival());
+            level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(at), 2, at);
+        }
+
+        boolean canLand(ServerLevel level, Boat boat, float rotation) {
+            var target = arrival();
+            if (!level.getFluidState(BlockPos.containing(target).below()).is(FluidTags.WATER)
+                    || !fits(level, boat, target)) return false;
+            for (var rider : boat.getPassengers()) {
+                var seat = rider.position().subtract(boat.position()).yRot((float) Math.toRadians(-rotation));
+                if (!fits(level, rider, target.add(seat))) return false;
             }
             return true;
+        }
+
+        private static boolean fits(ServerLevel level, Entity entity, Vec3 target) {
+            // Include the short drop as the hull settles into the surface water.
+            var box = entity.getBoundingBox().move(target.subtract(entity.position())).expandTowards(0, -.5, 0);
+            var border = level.getWorldBorder();
+            return box.minX >= border.getMinX() && box.maxX <= border.getMaxX()
+                    && box.minZ >= border.getMinZ() && box.maxZ <= border.getMaxZ()
+                    && ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(box.minX, box.minY, box.minZ)),
+                            new ChunkPos(BlockPos.containing(box.maxX, box.maxY, box.maxZ)))
+                            .allMatch(chunk -> level.areEntitiesLoaded(chunk.toLong()))
+                    && level.noCollision(box)
+                    && level.getEntities((Entity) null, box, other -> other.isAlive()
+                            && (other.isPickable() || other.blocksBuilding)).isEmpty();
         }
     }
 
     static Channel channel(ServerLevel level, BlockPos pier) {
         var outward = Way.PIER.outward(level, pier).getOpposite();
-        for (int lateral : new int[]{0, -4, 4, -8, 8, -12, 12}) {
-            var surface = pier.relative(outward, DISTANCE).relative(outward.getClockWise(), lateral);
-            for (int delta : new int[]{0, 1, -1, 2, -2}) {
-                var gate = surface.above(delta);
-                if (!level.getWorldBorder().isWithinBounds(gate)
-                        || !level.isEmptyBlock(gate) || !level.getFluidState(gate.below()).is(FluidTags.WATER)) continue;
-                var channel = new Channel(pier, outward, gate);
-                if (channel.clear(level)) return channel;
-            }
-        }
-        return null;
+        return new Channel(pier, outward, pier.relative(outward, DISTANCE).atY(level.getSeaLevel()));
     }
 
     private static boolean valid(ServerLevel level, BlockPos pier) {
         if (!level.getWorldBorder().isWithinBounds(pier) || Way.at(level, pier) != Way.PIER
-                || !BoundsRoad.entrance(level, pier)) return false;
+                || !BoundsRoad.registered(level, pier)) return false;
         double distance = level.getWorldBorder().getDistanceToBorder(pier.getX() + .5, pier.getZ() + .5);
         return level.dimension() == Bounds.LEVEL || BoundsRoad.active(level.getSeed(), pier, distance);
     }
@@ -103,17 +110,19 @@ final class SeaRoad {
         var now = from.getGameTime();
         var old = NEAR.get(player);
         if (old != null && old.here.pier.equals(pier) && old.there.pier.equals(target)
-                && now - old.checked < 40) return;
+                && now - old.checked < 40) {
+            if (player.getVehicle() instanceof Boat) old.there.prepare(to);
+            return;
+        }
         if (target != null && valid(to, target)) {
             var a = channel(from, pier);
-            var b = a == null ? null : channel(to, target);
-            if (b != null) {
-                if (old != null && old.here.equals(a) && old.there.equals(b)) old.checked = now;
-                else NEAR.put(player, new SeaRoad(a, b, now));
-                return;
-            }
+            var b = channel(to, target);
+            if (player.getVehicle() instanceof Boat) b.prepare(to);
+            if (old != null && old.here.equals(a) && old.there.equals(b)) old.checked = now;
+            else NEAR.put(player, new SeaRoad(a, b, now));
+        } else {
+            NEAR.remove(player);
         }
-        NEAR.remove(player);
     }
 
     static void tick(ServerPlayer player) {
@@ -167,18 +176,14 @@ final class SeaRoad {
     private void cross(ServerLevel from, Boat boat) {
         boolean returning = from.dimension() == Bounds.LEVEL;
         var to = from.getServer().getLevel(returning ? Level.OVERWORLD : Bounds.LEVEL);
-        if (to == null || !valid(from, here.pier) || !valid(to, there.pier)
-                || !here.clear(from) || !there.clear(to)) return;
+        if (to == null || !valid(from, here.pier) || !valid(to, there.pier)) return;
         var shore = returning ? here.pier : there.pier;
         var home = returning ? there.pier : here.pier;
         if (!home.equals(RoadExits.get(returning ? from : to).peer(shore))) return;
-        var direction = there.out.getOpposite();
-        var arrival = there.center().add(Vec3.atLowerCornerOf(direction.getNormal()).scale(1.5));
-        if (!to.getEntities((Entity) null, new AABB(arrival, arrival).inflate(1.6, 2, 1.6),
-                entity -> entity.isAlive() && (entity.isPickable() || entity.blocksBuilding)).isEmpty()) return;
+        float rotation = there.out.getOpposite().toYRot() - here.out.toYRot();
+        if (!there.canLand(to, boat, rotation)) return;
         var riders = List.copyOf(boat.getPassengers());
-        float rotation = direction.toYRot() - here.out.toYRot();
-        var moved = transfer(from, to, boat, riders, arrival, rotation);
+        var moved = transfer(from, to, boat, riders, there.arrival(), rotation);
         if (moved == null) return;
         for (var entity : riders) {
             if (!(entity instanceof ServerPlayer player)) continue;

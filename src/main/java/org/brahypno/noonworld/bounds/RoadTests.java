@@ -38,16 +38,33 @@ public final class RoadTests {
         }
         var level = h.getLevel();
         if (level.getServer() instanceof GameTestServer) {
-            var gate = pier.north(14);
-            for (var cell : BlockPos.betweenClosed(gate.offset(-3, -2, -2), gate.offset(3, 2, 8)))
-                level.setBlock(cell, (cell.getY() < gate.getY() ? Blocks.WATER : Blocks.AIR).defaultBlockState(), 2);
-            var channel = new SeaRoad.Channel(pier, Direction.NORTH, gate);
-            h.assertTrue(channel.clear(level), "open water");
-            level.setBlock(gate.below(2), Blocks.STONE.defaultBlockState(), 2);
-            h.assertTrue(!channel.clear(level), "too shallow");
-            level.setBlock(gate.below(2), Blocks.WATER.defaultBlockState(), 2);
-            level.setBlock(gate.east(3).above(), Blocks.STONE.defaultBlockState(), 2);
-            h.assertTrue(!channel.clear(level), "obstruction");
+            var gate = h.absolutePos(BlockPos.ZERO).atY(244);
+            var channel = new SeaRoad.Channel(gate.south(14), Direction.NORTH, gate);
+            var at = BlockPos.containing(channel.arrival());
+            for (var cell : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, -1, 1))) {
+                level.setBlock(cell.below(), Blocks.STONE.defaultBlockState(), 2);
+                level.setBlock(cell, Blocks.WATER.defaultBlockState(), 2);
+            }
+            level.setBlock(gate.east(2), Blocks.STONE.defaultBlockState(), 2);
+            var boat = new Boat(level, 0, 244, 0);
+            var rider = EntityType.ARMOR_STAND.create(level);
+            h.assertTrue(rider.startRiding(boat, true), "board");
+            boat.positionRider(rider);
+            h.assertTrue(channel.canLand(level, boat, 90), "shallow water and nearby debris");
+            level.setBlock(at.above(), Blocks.STONE.defaultBlockState(), 2);
+            h.assertTrue(!channel.canLand(level, boat, 90), "passenger head blocked");
+            level.removeBlock(at.above(), false);
+            level.setBlock(at.west(), Blocks.STONE.defaultBlockState(), 2);
+            h.assertTrue(!channel.canLand(level, boat, 90), "hull clipped");
+            level.removeBlock(at.west(), false);
+            var target = channel.arrival();
+            var other = new Boat(level, target.x, target.y, target.z);
+            h.assertTrue(level.addFreshEntity(other), "place other boat");
+            h.assertTrue(!channel.canLand(level, boat, 90), "occupied landing");
+            other.discard();
+            h.assertTrue(channel.canLand(level, boat, 90), "unblocked again");
+            level.setBlock(at.below(), Blocks.AIR.defaultBlockState(), 2);
+            h.assertTrue(!channel.canLand(level, boat, 90), "dry landing");
         }
         h.succeed();
     }

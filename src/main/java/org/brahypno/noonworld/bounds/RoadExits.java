@@ -55,14 +55,18 @@ final class RoadExits extends SavedData {
     }
 
     static BlockPos themed(ServerLevel level, BlockPos source, Way way) {
+        return themed(level, source, way, false);
+    }
+
+    static BlockPos themed(ServerLevel level, BlockPos source, Way way, boolean sailing) {
         var data = get(level);
         for (var entry : data.peers.entrySet()) {
             var pos = entry.getKey();
             if (entry.getValue().equals(source) && level.getWorldBorder().isWithinBounds(pos)
-                    && Way.at(level, pos) == way && RoadPassage.clear(level, pos)) return pos;
+                    && Way.at(level, pos) == way && (sailing || RoadPassage.platform(level, pos))) return pos;
         }
         var site = way.place(level, source);
-        if (site == null || !RoadPassage.clear(level, site)) return null;
+        if (site == null || !sailing && !RoadPassage.clear(level, site)) return null;
         data.peers.put(site, source.immutable());
         data.setDirty();
         return site;
