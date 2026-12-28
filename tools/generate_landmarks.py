@@ -1,5 +1,6 @@
 """Rebuild the thirteen Bounds landmarks with nbtlib. Run from the repository root."""
 from random import Random
+from nbtlib import Compound, String, List, Int
 from generate_market import (blocks, tiles, people, put, fill, post, deck, ring,
                              guard, villager, save_piece, AIR, STONE, WOOD, DARK, LIGHT)
 
@@ -17,8 +18,10 @@ def start():
 
 
 def save(name, floor=0):
+    for pos, data in tiles.items():
+        assert blocks[pos][0].endswith(str(data["id"]).split(":")[1]), pos
     x, _, z = zip(*blocks)
-    assert min(x) >= -23 and max(x) <= 23 and min(z) >= -23 and max(z) <= 23
+    assert min(x) >= -60 and max(x) <= 60 and min(z) >= -60 and max(z) <= 60
     save_piece(name, min(x), min(z), max(x)-min(x)+1, max(z)-min(z)+1, market=False, floor=floor)
 
 
@@ -104,6 +107,21 @@ def grey():
         for z in (-3,3):
             put(x,2,z,"soul_campfire")
     put(0,1,-9,"barrel")
+    for s in (-1,1):
+        for z in range(-10,11,5):
+            for dx in (7,12):
+                ring(dx*s,6,z,1,1,"quartz_slab")
+            put(9*s,6,z,"soul_lantern",hanging="true")
+            for dz in (1,3):
+                put(8*s,2,z+2,"white_candle",candles="3",lit="true")
+                put(10*s,1,z+dz,"polished_blackstone_slab")
+            post(13*s,z,1,5,"chiseled_quartz_block")
+        for z in range(-9,10,2):
+            put(4*s,0,z,"polished_blackstone")
+        for z in (-7,6):
+            post(3*s,z,1,2,"polished_diorite_wall")
+            put(3*s,3,z,"potted_wither_rose")
+    ring(0,0,0,4,5,B)
     save("funerary_court")
 
     yard(8, 19, ["calcite", "diorite", "smooth_stone"])
@@ -118,51 +136,138 @@ def grey():
             post(x,z,2,h,"polished_basalt")
             put(x,h+1,z,"soul_lantern")
             put(x,2,z+1,"skeleton_skull")
+    for s in (-1,1):
+        for z in range(-18,19):
+            put(3*s,0,z,"chiseled_stone_bricks" if z%3 else "polished_blackstone")
+            if z%4:
+                put(5*s,1,z,"stone_brick_slab")
+            if z%4==2:
+                put(5*s,2,z,"white_candle",lit="true",candles="2")
+            if z%8==0:
+                put(s,0,z,"polished_blackstone")
+        for z in (-13,-5,3,11):
+            post(7*s,z,1,2,"mossy_stone_bricks")
+            put(7*s,3,z,"chiseled_stone_bricks")
+            put(7*s,4,z,"stone_brick_slab")
     save("procession_road")
 
 
-def dry():
-    yard(19, 18, [S, S, "cut_sandstone", "terracotta", "sandstone"])
-    for y in range(1, 7):
-        ring(0, y, 0, 16, 15, O if y in (2, 6) else S)
-    for s in (-1, 1):
-        for x in range(-16, 17, 2):
-            put(x, 7, 15*s, R)
-        for z in range(-15, 16, 2):
-            put(16*s, 7, z, R)
-        for z in (-13, 13):
-            x = 14*s
-            for h in range(1, 12):
-                ring(x, h, z, 2, 2, R if h in (1, 7, 10) else "cut_sandstone")
-            deck(x, 11, z, 3, 3, O)
-            for a in (-2, 0, 2):
-                for b in (-2, 2):
-                    put(x+a, 12, z+b, S)
-                    put(x+b, 12, z+a, S)
-            post(x, z, 12, 16, "dark_oak_fence")
-            fill(x+1, 15, z, x+3, 16, z, "red_wool")
-            put(x, 9, z+2, LIGHT)
-            fill(x, 1, z-2*(1 if z>0 else -1), x, 3, z-2*(1 if z>0 else -1), AIR)
-        fill(4*s, 1, 14, 6*s, 10, 16, R)
-        post(5*s, 17, 1, 9, "chiseled_red_sandstone")
-        post(5*s, 18, 5, 8, "red_wool")
-        guard(4*s, 11)
-        hut(9*s, -8, "cut_sandstone", "red_nether_bricks")
-        awning(10*s, 4, "red_wool")
-    for z in (-15, 15):
-        fill(-3, 1, z, 3, 5, z, AIR)
-        fill(-4, 6, z, 4, 8, z, R)
-        put(0, 6, z, LIGHT)
-    fill(-2, 0, -18, 2, 0, 18, "polished_granite")
-    for z in (-6, 6):
-        for x in (-5, 5):
-            lamp(x, z)
-    fill(-11, 1, -9, -7, 1, -9, "smithing_table")
-    for x in range(7, 12):
-        post(x, -6, 1, 3, "iron_bars")
+def banner(x,y,z,color="red",rotation=0):
+    put(x,y,z,color+"_banner",rotation=str(rotation))
+    tiles[x,y,z] = Compound(id=String("minecraft:banner"), Patterns=List[Compound]([
+        Compound(Pattern=String("bo"), Color=Int(15)),
+        Compound(Pattern=String("mr"), Color=Int(4)),
+        Compound(Pattern=String("mc"), Color=Int(15))]))
+
+
+def fort():
+    yard(46,42,[S,S,"cut_sandstone","terracotta","sandstone"])
+    for axis in (0,1):
+        for side in (-1,1):
+            r = 40 if axis else 36
+            length = 36 if axis else 40
+            for u in range(-length,length+1):
+                if abs(u)<=4 and not axis:
+                    continue
+                x,z = (side*r,u) if axis else (u,side*r)
+                for d in range(-1,2):
+                    dx,dz=(side*d,0) if axis else (0,side*d)
+                    post(x+dx,z+dz,1,9,S)
+                    for y in (1,3,8,9):
+                        put(x+dx,y,z+dz,"cut_red_sandstone" if y in (3,9) else R)
+                    if d==1:
+                        put(x+dx,10,z+dz,"cut_sandstone")
+                        if u%2==0:
+                            put(x+dx,11,z+dz,S)
+                if u%6==0:
+                    dx,dz=(2*side,0) if axis else (0,2*side)
+                    post(x+dx,z+dz,1,7,"chiseled_sandstone")
+                    put(x+dx,8,z+dz,LIGHT)
+    for z in (-36,36):
+        for x in (-40,-8,8,40):
+            for y in range(1,17):
+                ring(x,y,z,4,4,R if y in (1,2,8,9,14,16) else "cut_sandstone")
+                if y in (6,12,13):
+                    for side in (-4,4):
+                        put(x+side,y,z,"iron_bars")
+                        put(x,y,z+side,"iron_bars")
+            for y in (9,16):
+                deck(x,y,z,4,4,S)
+            for h in (1,10):
+                fill(x-1,h,z-4,x+1,h+2,z+4,AIR)
+                fill(x-4,h,z-1,x+4,h+2,z+1,AIR)
+            post(x+2,z-3,1,16,"ladder",facing="south")
+            ring(x,16,z,5,5,R)
+            for a in range(-5,6):
+                for side in (-5,5):
+                    for dx,dz in ((a,side),(side,a)):
+                        post(x+dx,z+dz,17,17+a%2,"cut_sandstone")
+            banner(x,17,z)
+            for dx in (-3,3):
+                put(x+dx,17,z+3,"campfire")
+        fill(-4,7,z-1,4,9,z+1,R)
+        fill(-3,6,z-1,3,6,z+1,"chiseled_red_sandstone")
+        for x in (-2,0,2):
+            put(x,5,z,"lantern",hanging="true")
+        for dz in (-1,1):
+            fill(-4,10,z+dz,4,10,z+dz,"sandstone_wall")
+        for x in (-5,5):
+            guard(x,28 if z>0 else -28)
+    for s in (-1,1):
+        # Paired barracks with sleeping bays and workbenches.
+        x=28*s
+        for z in (-19,15):
+            deck(x,0,z,7,8,WOOD)
+            for h in range(1,7):
+                ring(x,h,z,7,8,"cut_sandstone" if h<6 else R)
+            for dx in (-7,7):
+                for dz in (-8,-4,0,4,8):
+                    post(x+dx,z+dz,1,7,"stripped_acacia_log")
+                for dz in (-6,-2,2,6):
+                    post(x+dx,z+dz,2,4,"iron_bars")
+            for h in range(5):
+                deck(x,7+h,z,8-2*h,9,R if h%2==0 else "red_terracotta")
+            fill(x-2,1,z+8,x+2,4,z+8,AIR)
+            for dx in (-5,5):
+                for dz in (-6,-3,0,3):
+                    put(x+dx,1,z+dz,"red_bed",part="head",facing="north")
+                    put(x+dx,1,z+dz+1,"red_bed",part="foot",facing="north")
+                put(x+dx,1,z+6,"barrel")
+            put(x,1,z-6,"smithing_table")
+            for dz in (-4,4):
+                put(x,6,z+dz,"lantern",hanging="true")
+            banner(x-3,1,z+9)
+            banner(x+3,1,z+9)
+            guard(x, z+11)
+        for z in range(-30,33,7):
+            lamp(6*s,z,4)
+        # Practice yard, targets and a covered armoury.
+        for x in (9,13,17):
+            post(s*x,-21,1,2,"hay_block")
+            put(s*x,3,-21,"target")
+            put(s*x,1,-19,"hay_block")
+            fill(s*x,0,-16,s*x,0,-6,"red_terracotta")
+        awning(13*s,12,"red_wool")
+        for z in (19,22,25):
+            deck(15*s,1,z,1,1,"hay_block")
+            put(15*s,2,z,"barrel")
+        guard(10*s,-4)
+        guard(18*s,18)
+    for z in range(-42,43):
+        fill(-3,0,z,3,0,z,"polished_granite")
+        for x in (-4,4):
+            put(x,0,z,"chiseled_sandstone")
+    for x in range(-36,37):
+        fill(x,0,0,x,0,4,"cut_sandstone")
+    for r,mat in ((5,R),(4,S),(3,"red_terracotta"),(2,LIGHT),(1,B)):
+        ring(0,0,2,r,r,mat)
     save("legion_fort")
 
-    yard(14, 12, ["terracotta", S, S, "sandstone"])
+
+def dry():
+    fort()
+
+    yard(21, 18, ["terracotta", S, S, "sandstone"])
     for s in (-1, 1):
         x = 8*s
         roof(x, -4, 1, 4, 5, "red_wool" if s > 0 else "orange_wool")
@@ -177,6 +282,34 @@ def dry():
     deck(0, 0, 5, 3, 2, "water")
     ring(0, 0, 5, 4, 3, "cut_sandstone")
     put(0, 1, 0, "campfire")
+    for pos,state in blocks.items():
+        if state[0]=="barrel":
+            loot = "caravan_supplies" if pos[2]<0 else "caravan_goods"
+            tiles[pos]=Compound(id=String("minecraft:barrel"), LootTable=String("noonworld:chests/"+loot))
+    for s in (-1,1):
+        x=16*s
+        for z in (-8,7):
+            deck(x,2,z,2,4,"spruce_planks")
+            for dx in (-2,2):
+                fill(x+dx,3,z-4,x+dx,3,z+4,"spruce_trapdoor",open="true",facing="east" if dx<0 else "west")
+                for dz in (-3,3):
+                    put(x+dx,1,z+dz,"dark_oak_log",axis="x")
+                    post(x+dx,z+dz,3,5,"oak_fence")
+                fill(x+dx,6,z-4,x+dx,6,z+4,"orange_wool")
+            fill(x-1,7,z-4,x+1,7,z+4,"white_wool")
+            fill(x-1,3,z-3,x+1,3,z-1,"hay_block")
+            put(x,6,z+2,"lantern",hanging="true")
+            banner(x,3,z+4,"yellow")
+        for z in (-7,-5):
+            put(8*s,1,z,"orange_carpet")
+        for dz in (-6,-2):
+            put(8*s-1,1,dz,"white_carpet")
+        for z in (10,14):
+            post(8*s,z,1,4,"acacia_fence")
+            put(8*s,5,z,"lantern")
+        fill(8*s,2,11,8*s,2,13,"acacia_fence")
+    for x in (-2,2):
+        put(x,1,0,"spruce_stairs",facing="west" if x<0 else "east")
     save("caravan_camp")
 
 
@@ -206,8 +339,22 @@ def heights():
     post(-2,-2,17,19,"hay_block")
     put(-2,20,-2,"campfire")
     post(-2,-5,1,16,"ladder",facing="south")
-    post(-2,-2,27,30,"dark_oak_fence")
-    fill(-1,29,-2,2,30,-2,"orange_wool")
+    banner(-2,27,-2,"orange")
+    for h in (6,12):
+        ring(-2,h,-2,5,5,"polished_deepslate_slab")
+        deck(-2,h,-2,3,3,WOOD)
+        put(-1,h+1,-4,"barrel")
+        put(-4,h+1,-4,"lantern")
+        put(-4,h+1,-3,"cartography_table")
+        put(-2,h,-5,"ladder",facing="south")
+    for x in (-6,2):
+        post(x,2,1,16,"stripped_spruce_log")
+        put(x,17,1,"lantern")
+    for dx in (-3,3):
+        put(-2+dx,17,-2,"lectern")
+    fill(-3,5,3,-1,5,3,"spruce_slab")
+    for x in (-4,0):
+        post(x,3,1,5,T)
     for z in range(3,12):
         fill(-3,0,z,-1,0,z,"polished_andesite")
     guard(-2,6)
@@ -229,6 +376,23 @@ def heights():
     hut(10,0,M,P)
     fill(2,1,3,6,3,4,AIR)
     villager(10,1,"guide")
+    for s in (-1,1):
+        for z in range(-11,12):
+            put(s,0,z,"cobblestone" if z%4 else "polished_basalt")
+        for z in (-10,10):
+            post(2*s,z,1,4,"stone_bricks")
+            put(2*s,5,z,"stone_brick_slab")
+            put(s,4,z,"spruce_stairs",half="top",facing="east" if s>0 else "west")
+        for z in (-7,-2,4):
+            post(-9,z,1,2,"mossy_cobblestone_wall")
+            put(-9,3,z,"lantern")
+    fill(7,0,4,12,0,8,WOOD)
+    post(12,7,1,3,T)
+    put(12,4,7,"lantern")
+    put(8,1,7,"campfire")
+    put(9,1,8,"spruce_stairs",facing="south")
+    put(10,1,-2,"bookshelf")
+    put(11,1,-2,"lectern")
     save("hermit_pass")
 
 
@@ -253,6 +417,18 @@ def forest():
             put(x,2,z+1,"bee_nest",facing="south")
     for i in (-2,2):
         put(i,1,9,"composter")
+    for s in (-1,1):
+        for dx in (-3,3):
+            fill(7*s+dx,1,4,7*s+dx,1,9,"spruce_fence")
+        for z in (-3,2):
+            put(4*s,1,z,"barrel")
+            put(4*s,2,z,"potted_red_mushroom")
+        put(6*s,1,-7,"loom")
+        put(7*s,1,-7,"smoker")
+        for dx in range(-2,3):
+            put(s*7+dx,1,9,"spruce_slab")
+        put(s*3,1,10,"mossy_cobblestone_wall")
+        put(s*3,2,10,"lantern")
     save("gatherer_camp")
 
     yard(13,11,["coarse_dirt","podzol",M,"grass_block"])
@@ -277,6 +453,20 @@ def forest():
     for x,z in [(4,6),(9,8),(7,3),(1,9),(10,5)]:
         put(x,1,z,"dark_oak_log")
         put(x+1,1,z,"brown_mushroom")
+    for x in (-8,-3,3,9):
+        put(x,5,-4,"chain")
+        put(x,4,-4,"lantern",hanging="true")
+        for z in (-6,-1):
+            put(x,1,z,"spruce_slab")
+    for z in range(-6,11):
+        for x in (1,3):
+            put(x,0,z,"dark_oak_planks")
+        put(2,1,z,"rail",shape="north_south")
+    fill(6,1,-6,9,2,-5,"stripped_spruce_log",axis="x")
+    put(-8,1,-6,"grindstone")
+    put(9,1,-4,"crafting_table")
+    for x,z in ((-5,2),(-7,-5),(8,-2),(9,1)):
+        put(x,5,z,"cobweb")
     save("abandoned_sawmill")
 
 
@@ -335,6 +525,23 @@ def sea():
     fill(-3,14,6,5,14,6,T,axis="x")
     post(5,6,10,13,"chain")
     put(5,9,6,"barrel")
+    for x in (-12,-3):
+        for z in (-10,-6,-2):
+            fill(x,8,z,x,10,z,"glass_pane")
+    for x in (-14,-7,0):
+        post(x,5,1,7,T)
+        put(x,8,5,"lantern")
+    for z in (10,14,18):
+        post(-8,z,1,8,T)
+        put(-8,9,z,"lantern")
+        put(-11,7,z,"barrel")
+    for x in (-1,2):
+        put(x,7,7,"barrel")
+    banner(-3,15,6,"cyan")
+    for y in (10,18,22):
+        for dx in (-1,1):
+            put(11+dx,y,-3,"glass")
+    ring(11,25,-5,3,3,"spruce_fence")
     save("lost_port",6)
 
     start()
@@ -359,6 +566,19 @@ def sea():
     for x,z in [(-6,-4),(6,2),(-5,9),(5,-9)]:
         for dx in range(-1,2):
             post(x+dx,z,0,7+rng.randrange(3)-abs(dx),"basalt")
+    post(0,-2,18,19,T)
+    banner(0,20,-2,"black")
+    for x in (-3,3):
+        for z in (-9,-7,-5,6,9):
+            put(x,7,z,"dark_oak_fence")
+        put(x,8,-7,"lantern")
+    for x,z in [(-4,-1),(3,-8),(1,4),(-2,2)]:
+        put(x,5,z,"magma_block")
+        put(x,6,z,"water")
+    fill(-2,7,-10,2,7,-10,"spruce_stairs",facing="north")
+    put(0,7,-9,"cartography_table")
+    put(1,7,-9,"lectern")
+    put(0,7,-8,"lantern")
     save("reef_wreck")
 
 
@@ -409,6 +629,19 @@ def rift():
     deck(0,0,0,3,3,"polished_blackstone")
     ring(0,0,0,4,4,L)
     entrance()
+    for x,z in [(-10,-11),(0,-11),(10,-11),(-11,-2),(11,-2),(-11,6),(11,6)]:
+        put(x+2,1,z,"barrel")
+        put(x+2,2,z,"potted_crimson_fungus")
+        put(x-2,2,z,"soul_lantern")
+        fill(x-2,1,z+3,x+2,1,z+3,"purple_carpet")
+    for x in (-15,15):
+        for z in range(-14,16,4):
+            post(x,z,1,6,"polished_blackstone_bricks")
+            put(x,3,z,L)
+    for x in (-5,5):
+        for z in (-5,5):
+            put(x,1,z,"chiseled_polished_blackstone")
+            put(x,2,z,"soul_lantern")
     save("sunken_market")
 
     pit()
@@ -431,12 +664,27 @@ def rift():
     for x in (-5,5):
         for z in (-5,5):
             put(x,1,z,"soul_campfire")
+    for r in (3,7,11,15):
+        for x in (-r,r):
+            for z in (-r,r):
+                post(x,z,1,7,"polished_basalt")
+                put(x,3,z,"gilded_blackstone")
+                for dx in (-1,1):
+                    put(x+dx,1,z+1,"cracked_deepslate_tiles")
+        for z in range(-r+1,r,3):
+            put(r-1,0,z,"chiseled_deepslate")
+            put(1-r,0,z,"polished_blackstone")
+    ring(0,0,0,2,2,"gilded_blackstone")
+    for x in (-2,2):
+        for z in (-2,2):
+            post(x,z,4,7,"chain")
+            put(x,3,z,"soul_lantern",hanging="true")
     save("ancient_maze")
 
 
 def white():
-    yard(17,20,["snow_block","snow_block","packed_ice"])
-    for z in range(-15,21):
+    yard(32,34,["snow_block","snow_block","packed_ice"])
+    for z in range(-15,35):
         fill(-3,0,z,3,0,z,"packed_ice")
         for x in (-3,3):
             put(x,0,z,W)
@@ -460,6 +708,43 @@ def white():
         fill(y-24,y,-15,24-y,y,-12,"snow_block")
     for x in (-4,4):
         post(x,-12,1,18,W)
+    for s in (-1,1):
+        for x in range(5,30):
+            z=-15-(x-5)//2
+            h=max(3,28-x+rng.randint(-3,3))
+            fill(x*s,1,z-3,x*s,h,z,"packed_ice")
+            post(x*s,z+1,1,h-2,"blue_ice" if x%3 else "snow_block")
+            post(x*s,z,h+1,h+2,"snow_block")
+        for x in (4,5):
+            post(x*s,-10,1,20,"quartz_pillar")
+            for y in (2,9,18,21):
+                deck(x*s,y,-10,1,1,"chiseled_quartz_block")
+        for z in range(-6,29,6):
+            x=15+z//4
+            deck(s*x,1,z,2,2,"quartz_bricks")
+            post(s*x,z,2,9,"quartz_pillar")
+            deck(s*x,10,z,1,1,"quartz_slab")
+            put(s*x,11,z,L)
+            for dx in (-1,1):
+                post(s*x+dx,z,2,6,"packed_ice")
+            for dz in (-2,2):
+                put(s*x,2,z+dz,"white_candle",candles="4",lit="true")
+        for z in range(-6,33):
+            put(4*s,0,z,"quartz_bricks")
+            if z%4==0:
+                put(4*s,0,z,L)
+                put(4*s,1,z,"white_stained_glass")
+            for x in range(6,31):
+                if (x-21)**2+(z-10)**2<65:
+                    put(s*x,0,z,"blue_ice")
+                elif rng.random()<.16 and blocks.get((x*s,1,z),(AIR,))[0]==AIR:
+                    put(x*s,1,z,"snow",layers=str(rng.randint(1,4)))
+    for h in range(6):
+        fill(-5+h,22+h,-12,5-h,22+h,-10,"quartz_bricks")
+        put(0,22+h,-10,L)
+    for y in range(2,18,3):
+        for x in (-3,3):
+            put(x,y,-12,"chiseled_quartz_block")
     save("white_forecourt")
 
 

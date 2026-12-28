@@ -501,7 +501,7 @@ def save_piece(name, x0, z0, w, depth, *, market=True, floor=0):
         entry = Compound(pos=List[Int]([x-x0, y, z-z0]), state=indices[state])
         if pos in tiles:
             entry["nbt"] = tiles[pos]
-        if state[0] == "barrel":
+        elif state[0] == "barrel":
             entry["nbt"] = Compound(id=String("minecraft:barrel"), LootTable=String("noonworld:chests/roadside"))
         entries.append(entry)
     for x, z, nbt in people:

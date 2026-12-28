@@ -33,7 +33,8 @@ public record BoundsData(PackOutput output) implements DataProvider {
     }
 
     public static LootTableSubProvider roadside() {
-        return sink -> sink.accept(id("chests/roadside"), LootTable.lootTable().withPool(
+        return sink -> {
+            sink.accept(id("chests/roadside"), LootTable.lootTable().withPool(
                 LootPool.lootPool().setRolls(ConstantValue.exactly(4))
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(7))
                         .add(LootItem.lootTableItem(Items.TORCH).setWeight(6))
@@ -42,6 +43,18 @@ public record BoundsData(PackOutput output) implements DataProvider {
                         .add(LootItem.lootTableItem(Items.COMPASS))
                         .add(LootItem.lootTableItem(Items.FEATHER).setWeight(3))
                         .add(LootItem.lootTableItem(Items.TRIPWIRE_HOOK).setWeight(3))));
+            sink.accept(id("chests/caravan_supplies"), cargo(Items.BREAD, Items.DRIED_KELP,
+                    Items.BAKED_POTATO, Items.COOKED_MUTTON, Items.HAY_BLOCK));
+            sink.accept(id("chests/caravan_goods"), cargo(Items.LEATHER, Items.STRING,
+                    Items.PAPER, Items.COPPER_INGOT, Items.EMERALD));
+        };
+    }
+
+    private static LootTable.Builder cargo(net.minecraft.world.item.Item staple, net.minecraft.world.item.Item... options) {
+        var stock = LootPool.lootPool().setRolls(ConstantValue.exactly(4));
+        for (var option : options) stock.add(LootItem.lootTableItem(option));
+        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(2))
+                .add(LootItem.lootTableItem(staple))).withPool(stock);
     }
 
     static ResourceLocation id(String path) {
@@ -51,6 +64,7 @@ public record BoundsData(PackOutput output) implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput cache) {
         return CompletableFuture.allOf(
+                mixins(cache),
                 arches(cache),
                 landmarks(cache),
                 snow(cache),
@@ -59,6 +73,13 @@ public record BoundsData(PackOutput output) implements DataProvider {
                 tag(cache, "structure/markets", List.of("crossroads_market")),
                 tag(cache, "structure/ways", List.of("lost_inn", "broken_bridge", "nameless_arch",
                         "mountain_passage", "solitary_light", "unnamed_cemetery")));
+    }
+
+    private CompletableFuture<?> mixins(CachedOutput cache) {
+        var config = template("templates/noonworld.mixins.json");
+        config.getAsJsonArray("mixins").add("WhiteFieldSun");
+        config.getAsJsonArray("client").add("WhiteFieldSky");
+        return DataProvider.saveStable(cache, config, output.getOutputFolder().resolve("noonworld.mixins.json"));
     }
 
     private static JsonObject template(String path) {
@@ -77,7 +98,7 @@ public record BoundsData(PackOutput output) implements DataProvider {
                 .filter(e -> e.get("biome").getAsString().equals("noonworld:grey_bounds")).findFirst().orElseThrow();
         var cold = grey.deepCopy();
         cold.addProperty("biome", "noonworld:white_field");
-        var split = new com.google.gson.JsonPrimitive(-0.32);
+        var split = new com.google.gson.JsonPrimitive(-0.20);
         grey.getAsJsonObject("parameters").getAsJsonArray("temperature").set(0, split);
         cold.getAsJsonObject("parameters").getAsJsonArray("temperature").set(1, split);
         biomes.add(cold);
@@ -97,9 +118,17 @@ public record BoundsData(PackOutput output) implements DataProvider {
         field.addProperty("temperature", -0.7);
         field.addProperty("downfall", 0.8);
         var effects = field.getAsJsonObject("effects");
-        effects.addProperty("sky_color", 0xa4c8ed);
-        effects.addProperty("fog_color", 0xe0f3ff);
+        effects.addProperty("sky_color", 0x939ba5);
+        effects.addProperty("fog_color", 0xb6bec6);
         effects.addProperty("water_color", 0x477bb3);
+        // Double the requested pack size, preserving vanilla darkness, space and cap checks.
+        for (var entry : field.getAsJsonObject("spawners").getAsJsonArray("monster")) {
+            var spawn = entry.getAsJsonObject();
+            if (List.of("minecraft:zombie", "minecraft:skeleton").contains(spawn.get("type").getAsString())) {
+                for (var key : List.of("minCount", "maxCount"))
+                    spawn.addProperty(key, 2 * spawn.get(key).getAsInt());
+            }
+        }
         var vegetation = new JsonArray();
         vegetation.add("minecraft:ice_spike");
         vegetation.add("minecraft:ice_patch");
@@ -141,7 +170,7 @@ public record BoundsData(PackOutput output) implements DataProvider {
                 structure.add("spawn_overrides", new JsonObject());
                 structure.addProperty("start_pool", key);
                 structure.addProperty("size", 1);
-                structure.addProperty("max_distance_from_center", 48);
+                structure.addProperty("max_distance_from_center", name.equals("legion_fort") ? 96 : 64);
                 var height = new JsonObject();
                 height.addProperty("absolute", buried ? -8 : sea ? -5 : 0);
                 structure.add("start_height", height);

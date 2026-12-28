@@ -12,6 +12,13 @@ public final class Bounds {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION,
             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "bounds"));
 
+    private static final ResourceKey<net.minecraft.world.level.biome.Biome> WHITE_FIELD =
+            ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "white_field"));
+
+    public static boolean whiteField(Level level, BlockPos pos) {
+        return level.dimension() == LEVEL && level.getBiome(pos).is(WHITE_FIELD);
+    }
+
     private Bounds() {}
 
     static boolean loaded(ServerLevel level, BlockPos p, int r) {

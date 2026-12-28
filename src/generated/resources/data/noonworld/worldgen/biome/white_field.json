@@ -7,10 +7,10 @@
   },
   "downfall": 0.8,
   "effects": {
-    "fog_color": 14742527,
+    "fog_color": 11976390,
     "foliage_color": 8420720,
     "grass_color": 9605762,
-    "sky_color": 10799341,
+    "sky_color": 9673637,
     "water_color": 4684723,
     "water_fog_color": 2307654
   },
@@ -74,14 +74,14 @@
     "monster": [
       {
         "type": "minecraft:zombie",
-        "maxCount": 3,
-        "minCount": 1,
+        "maxCount": 6,
+        "minCount": 2,
         "weight": 75
       },
       {
         "type": "minecraft:skeleton",
-        "maxCount": 3,
-        "minCount": 1,
+        "maxCount": 6,
+        "minCount": 2,
         "weight": 60
       },
       {
