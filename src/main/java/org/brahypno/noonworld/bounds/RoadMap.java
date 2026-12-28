@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraftforge.event.village.VillagerTradesEvent;
+import net.minecraftforge.event.village.WandererTradesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.noonworld.Noonworld;
@@ -30,17 +32,23 @@ public final class RoadMap {
     // Same number of placement rings as vanilla TreasureMapForEmeralds.
     private static final int SEARCH_RINGS = 100;
 
+    private static final VillagerTrades.ItemListing MAP = (seller, random) -> {
+        if (!(seller.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+                || level.getServer().getLevel(Bounds.LEVEL) == null) return null;
+        var target = find(level, seller.blockPosition());
+        return target == null ? null : offer(level, target);
+    };
+
     private RoadMap() {}
 
     @SubscribeEvent
     public static void trades(VillagerTradesEvent event) {
-        if (event.getType() != VillagerProfession.CARTOGRAPHER) return;
-        event.getTrades().get(5).add((seller, random) -> {
-            if (!(seller.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
-                    || level.getServer().getLevel(Bounds.LEVEL) == null) return null;
-            var target = find(level, seller.blockPosition());
-            return target == null ? null : offer(level, target);
-        });
+        if (event.getType() == VillagerProfession.CARTOGRAPHER) event.getTrades().get(3).add(MAP);
+    }
+
+    @SubscribeEvent
+    public static void wanderingTrades(WandererTradesEvent event) {
+        event.getRareTrades().add(MAP);
     }
 
     static MerchantOffer offer(ServerLevel level, BlockPos target) {
@@ -48,7 +56,7 @@ public final class RoadMap {
         MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, target, "+", MapDecoration.Type.RED_X);
         map.setHoverName(Component.translatable("filled_map.noonworld.road"));
-        return new MerchantOffer(new ItemStack(Items.EMERALD, 14), new ItemStack(Items.COMPASS), map, 12, 30, .2f);
+        return new MerchantOffer(new ItemStack(Items.EMERALD, 14), new ItemStack(Items.COMPASS), map, 12, 10, .2f);
     }
 
     // A vanilla locate returns the first ruin, even if its road never opens.
