@@ -43,11 +43,11 @@ public record BoundsData(PackOutput output) implements DataProvider {
                         .add(LootItem.lootTableItem(Items.COMPASS))
                         .add(LootItem.lootTableItem(Items.FEATHER).setWeight(3))
                         .add(LootItem.lootTableItem(Items.TRIPWIRE_HOOK).setWeight(3))));
-            sink.accept(id("chests/legion_armory"), cargo(Legion.IRON.get(), Legion.COPPER.get(),
-                    Items.GUNPOWDER, Items.IRON_INGOT, Legion.GOLD.get()));
+            sink.accept(id("chests/legion_armory"), cargo(Legion.Round.IRON.item.get(), Legion.Round.COPPER.item.get(),
+                    Items.GUNPOWDER, Items.IRON_INGOT, Legion.Round.GOLD.item.get()));
             sink.accept(id("chests/legion_rack"), LootTable.lootTable().withPool(LootPool.lootPool()
                     .add(LootItem.lootTableItem(Legion.MUSKET.get()))).withPool(LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(4)).add(LootItem.lootTableItem(Legion.IRON.get()))));
+                    .setRolls(ConstantValue.exactly(4)).add(LootItem.lootTableItem(Legion.Round.IRON.item.get()))));
             sink.accept(id("chests/legion_rations"), cargo(Items.BREAD, Items.COOKED_BEEF,
                     Items.BAKED_POTATO, Items.DRIED_KELP, Items.CARROT));
             sink.accept(id("chests/caravan_supplies"), cargo(Items.BREAD, Items.DRIED_KELP,
@@ -72,6 +72,9 @@ public record BoundsData(PackOutput output) implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cache) {
         return CompletableFuture.allOf(
                 mixins(cache),
+                particle(cache, "musket_flash", List.of("flame")),
+                particle(cache, "musket_smoke", List.of("generic_7", "generic_6", "generic_5", "generic_4",
+                        "generic_3", "generic_2", "generic_1", "generic_0")),
                 arches(cache),
                 landmarks(cache),
                 snow(cache),
@@ -80,6 +83,15 @@ public record BoundsData(PackOutput output) implements DataProvider {
                 tag(cache, "structure/markets", List.of("crossroads_market")),
                 tag(cache, "structure/ways", List.of("lost_inn", "broken_bridge", "nameless_arch",
                         "mountain_passage", "solitary_light", "unnamed_cemetery")));
+    }
+
+    private CompletableFuture<?> particle(CachedOutput cache, String name, List<String> sprites) {
+        var textures = new JsonArray();
+        sprites.forEach(sprite -> textures.add("minecraft:" + sprite));
+        var json = new JsonObject();
+        json.add("textures", textures);
+        var path = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "particles");
+        return DataProvider.saveStable(cache, json, path.json(id(name)));
     }
 
     private CompletableFuture<?> mixins(CachedOutput cache) {

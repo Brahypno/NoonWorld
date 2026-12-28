@@ -21,6 +21,9 @@ def sprite(rows, palette, name):
         for x, c in enumerate(row):
             if c != ".":
                 pen.point((x, y), "#"+palette[c])
+    # Keep the 24-pixel design while allowing all four atlas mip levels.
+    if size == 24:
+        image = image.resize((48, 48), Image.Resampling.NEAREST)
     save(image, "item/"+name)
 
 
@@ -58,30 +61,31 @@ def musket():
     ], palette, "legion_musket")
 
     # Loose ammunition, drawn at the same pixel density as vanilla items.
+    shape = [
+        "...dddd",
+        "..dhhhgd",
+        ".dhyyhgad",
+        "dhyyhgggad",
+        "dyhhgggaad",
+        "dhggggaaad",
+        "dggggaaagd",
+        ".daggaagd",
+        "..daggad",
+        "...dddd",
+    ]
+    rows = [""]*3 + ["..."+row for row in shape] + [""]*3
     for metal, colors in {
         "iron": ("383944","666d7b","858d9c","b3c5d0","f1f9ff"),
         "copper": ("763521","ab4729","cf6838","f59d58","fff4c1"),
         "gold": ("94501b","bf781d","edae27","ffe567","fffadb"),
+        "amethyst": ("44245e","6d44a1","9866d8","c09bff","fff2ff"),
+        "diamond": ("12565f","168d93","27c9c2","77f5e9","edffff"),
+        "netherite": ("241e26","383039","51444a","806f74","d5c2bb"),
+        "flint_potion": ("22222b","383944","515763","89939b","e4ecf1"),
     }.items():
-        sprite([
-            "",
-            "",
-            "",
-            "..........ss",
-            ".........sHMs",
-            ".......ssmHMs",
-            "......yhhamms",
-            ".....yyhggas",
-            "....ayhhgaad",
-            "...dhyhggad",
-            "...dhgggad",
-            "....dagad",
-            ".....ddd",
-            "",
-            "",
-            "",
-        ], dict(zip("daghy", colors),s="3f464f",H="ecf6ff",
-                M="93a1ad",m="636f78"), metal+"_shot")
+        sprite(rows, dict(zip("daghy", colors)), metal+"_shot")
+    sprite([""]*8 + ["..........w", ".........ww", "........ww", ".......ww"] + [""]*4,
+           {"w":"ffffff"}, "flint_potion_glint")
 
 
 def heraldry():

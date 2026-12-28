@@ -2,6 +2,11 @@ package org.brahypno.noonworld.bounds;
 
 import java.util.UUID;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -10,7 +15,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -26,12 +30,43 @@ public final class Legion {
             DeferredRegister.create(Registries.BANNER_PATTERN, Noonworld.MODID);
     static final RegistryObject<Item> MUSKET = ITEMS.register("legion_musket",
             LegionMusket::new);
-    public static final RegistryObject<Item> IRON = shot("iron");
-    public static final RegistryObject<Item> COPPER = shot("copper");
-    public static final RegistryObject<Item> GOLD = shot("gold");
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, Noonworld.MODID);
+    static final RegistryObject<SimpleParticleType> FLASH = PARTICLES.register("musket_flash", () -> new SimpleParticleType(false));
+    static final RegistryObject<SimpleParticleType> SMOKE = PARTICLES.register("musket_smoke", () -> new SimpleParticleType(false));
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPES =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, Noonworld.MODID);
+    public static final RegistryObject<SimpleCraftingRecipeSerializer<PotionShotRecipe>> POTION_RECIPE =
+            RECIPES.register("flint_potion_shot", () -> new SimpleCraftingRecipeSerializer<>(PotionShotRecipe::new));
 
-    private static RegistryObject<Item> shot(String metal) {
-        return ITEMS.register(metal + "_shot", () -> new Item(new Item.Properties()));
+    public enum Round {
+        IRON("iron", Items.IRON_INGOT, 10, 40),
+        COPPER("copper", Items.COPPER_INGOT, 8, 56),
+        GOLD("gold", Items.GOLD_INGOT, 14, 24),
+        AMETHYST("amethyst", Items.AMETHYST_SHARD, 11, 52),
+        DIAMOND("diamond", Items.DIAMOND, 16, 56),
+        NETHERITE("netherite", Items.NETHERITE_INGOT, 22, 48),
+        FLINT("flint_potion", Items.FLINT, 5, 32);
+
+        public final String id;
+        public final Item material;
+        final int damage;
+        final int range;
+        public final RegistryObject<Item> item;
+
+        Round(String id, Item material, int damage, int range) {
+            this.id = id;
+            this.material = material;
+            this.damage = damage;
+            this.range = range;
+            item = ITEMS.register(id + "_shot", () -> id.equals("flint_potion")
+                    ? new PotionShotRecipe.Shot() : new Item(new Item.Properties()));
+        }
+
+        static Round find(ItemStack stack) {
+            for (var round : values()) if (stack.is(round.item.get())) return round;
+            return null;
+        }
     }
 
     private static final UUID STEEL = UUID.fromString("05a01780-53db-4b24-a71a-23042574570e");
@@ -41,7 +76,10 @@ public final class Legion {
     public static void register(IEventBus bus) {
         FLAGS.register("lionsmith", () -> new BannerPattern("noonworld:lion"));
         FLAGS.register(bus);
+        Round.values(); // Populate the deferred item register before registry events fire.
         ITEMS.register(bus);
+        PARTICLES.register(bus);
+        RECIPES.register(bus);
     }
 
     static ItemStack steelSword() {

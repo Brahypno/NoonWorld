@@ -16,9 +16,12 @@ final class WoodModels extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         DeskModels.generate(this);
-        for (var metal : java.util.List.of("iron", "copper", "gold"))
-            itemModels().withExistingParent(metal + "_shot", mcLoc("item/generated"))
-                    .texture("layer0", modLoc("item/" + metal + "_shot"));
+        for (var round : org.brahypno.noonworld.bounds.Legion.Round.values()) {
+            var model = itemModels().withExistingParent(round.id + "_shot", mcLoc("item/generated"))
+                    .texture("layer0", modLoc("item/" + round.id + "_shot"));
+            if (round == org.brahypno.noonworld.bounds.Legion.Round.FLINT)
+                model.texture("layer1", modLoc("item/flint_potion_glint"));
+        }
         itemModels().withExistingParent("legion_musket", mcLoc("item/handheld"))
                 .texture("layer0", modLoc("item/legion_musket"))
                 .transforms().transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)

@@ -29,6 +29,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.crafting.Ingredient;
+import org.brahypno.noonworld.bounds.Legion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.common.data.BlockTagsProvider;
@@ -304,14 +305,14 @@ public final class WoodData {
 
         @Override
         protected void buildRecipes(Consumer<FinishedRecipe> output) {
-            var metals = java.util.Map.of(
-                    net.minecraft.world.item.Items.COPPER_INGOT, org.brahypno.noonworld.bounds.Legion.COPPER.get(),
-                    net.minecraft.world.item.Items.IRON_INGOT, org.brahypno.noonworld.bounds.Legion.IRON.get(),
-                    net.minecraft.world.item.Items.GOLD_INGOT, org.brahypno.noonworld.bounds.Legion.GOLD.get());
-            metals.forEach((ingot, shot) -> net.minecraft.data.recipes.ShapelessRecipeBuilder
-                    .shapeless(RecipeCategory.COMBAT, shot, 8).requires(ingot)
-                    .requires(net.minecraft.world.item.Items.GUNPOWDER)
-                    .unlockedBy("has_ingot", has(ingot)).save(output));
+            for (var round : Legion.Round.values()) {
+                if (round == Legion.Round.FLINT) continue;
+                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, round.item.get(), 8)
+                        .requires(round.material).requires(net.minecraft.world.item.Items.GUNPOWDER)
+                        .unlockedBy("has_material", has(round.material)).save(output);
+            }
+            net.minecraft.data.recipes.SpecialRecipeBuilder.special(Legion.POTION_RECIPE.get())
+                    .save(output, "noonworld:flint_potion_shot");
             var book = net.minecraft.world.item.Items.BOOK;
             net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, WoodBlocks.DESK.get())
                     .pattern("IBF").pattern("PPP").pattern("P P")

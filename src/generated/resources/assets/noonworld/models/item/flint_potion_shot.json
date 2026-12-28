@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "noonworld:item/flint_potion_shot",
+    "layer1": "noonworld:item/flint_potion_glint"
+  }
+}

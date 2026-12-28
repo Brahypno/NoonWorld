@@ -34,6 +34,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
@@ -112,7 +114,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     public void performRangedAttack(LivingEntity enemy, float distanceFactor) {
         if (!musketeer() || !(level() instanceof ServerLevel server) || !inRange(enemy)
                 || server.getGameTime() < reloadUntil) return;
-        if (LegionMusket.fire(server, this, enemy, "iron", .12)) reloadUntil = server.getGameTime() + 50;
+        if (LegionMusket.fire(server, this, enemy, Legion.Round.IRON, ItemStack.EMPTY, .12)) reloadUntil = server.getGameTime() + 50;
     }
 
     private boolean danger(LivingEntity other) {
@@ -286,12 +288,26 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         tag.putInt("NextVisit", nextVisit);
     }
 
+    private void armor(EquipmentSlot slot, Item iron, Item diamond) {
+        if (getItemBySlot(slot).isEmpty()) {
+            ItemStack piece = new ItemStack(musketeer() ? diamond : iron);
+            piece.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 2);
+            setItemSlot(slot, piece);
+        }
+        setDropChance(slot, 0);
+    }
+
     void resumeDuty(CompoundTag tag) {
         legion = tag.getBoolean("Legion");
         if (legion) {
             setItemSlot(EquipmentSlot.MAINHAND, tag.getBoolean("Musket")
                     ? new ItemStack(Legion.MUSKET.get()) : Legion.steelSword());
             setDropChance(EquipmentSlot.MAINHAND, 0);
+            getAttribute(Attributes.ARMOR).setBaseValue(0);
+            armor(EquipmentSlot.HEAD, Items.IRON_HELMET, Items.DIAMOND_HELMET);
+            armor(EquipmentSlot.CHEST, Items.IRON_CHESTPLATE, Items.DIAMOND_CHESTPLATE);
+            armor(EquipmentSlot.LEGS, Items.IRON_LEGGINGS, Items.DIAMOND_LEGGINGS);
+            armor(EquipmentSlot.FEET, Items.IRON_BOOTS, Items.DIAMOND_BOOTS);
         }
         guest = tag.hasUUID("MarketGuest") ? tag.getUUID("MarketGuest") : null;
         nextVisit = Math.max(0, tag.getInt("NextVisit"));

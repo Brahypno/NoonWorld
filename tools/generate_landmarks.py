@@ -176,9 +176,11 @@ def gate(z):
         post(x,z,1,5,"stripped_dark_oak_log")
         for h in (1,4):
             put(x,h,z,"polished_blackstone_bricks")
+        for dz in (-1,1):
+            put(x,2,z+dz,"stone_button",face="wall",facing="south" if dz>0 else "north",powered="false")
     for x in (-2,-1,1,2):
         for y,half in ((1,"lower"),(2,"upper")):
-            put(x,y,z,"dark_oak_door",half=half,facing="south" if side>0 else "north",
+            put(x,y,z,"iron_door",half=half,facing="south" if side>0 else "north",
                 hinge="left" if (x in (-2,1))==(side>0) else "right",open="false",powered="false")
         put(x,3,z,"dark_oak_log",axis="x")
         post(x,z,4,5,"iron_bars")
