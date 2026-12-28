@@ -54,6 +54,12 @@ public record BoundsData(PackOutput output) implements DataProvider {
                     Items.BAKED_POTATO, Items.COOKED_MUTTON, Items.HAY_BLOCK));
             sink.accept(id("chests/caravan_goods"), cargo(Items.LEATHER, Items.STRING,
                     Items.PAPER, Items.COPPER_INGOT, Items.EMERALD));
+            sink.accept(id("chests/pack_provisions"), cargo(Items.WHEAT, Items.HAY_BLOCK,
+                    Items.BREAD, Items.DRIED_KELP, Items.HONEY_BOTTLE));
+            sink.accept(id("chests/pack_materials"), cargo(Items.LEATHER, Items.STRING,
+                    Items.WHITE_WOOL, Items.COPPER_INGOT, Items.ORANGE_DYE));
+            sink.accept(id("chests/pack_valuables"), cargo(Items.IRON_INGOT, Items.GOLD_INGOT,
+                    Items.EMERALD, Items.GUNPOWDER, Items.COCOA_BEANS));
         };
     }
 
@@ -97,6 +103,8 @@ public record BoundsData(PackOutput output) implements DataProvider {
     private CompletableFuture<?> mixins(CachedOutput cache) {
         var config = template("templates/noonworld.mixins.json");
         config.getAsJsonArray("mixins").add("WhiteFieldSun");
+        config.getAsJsonArray("mixins").add("PackInventory");
+        config.getAsJsonArray("mixins").add("PackClicks");
         config.getAsJsonArray("client").add("WhiteFieldSky");
         return DataProvider.saveStable(cache, config, output.getOutputFolder().resolve("noonworld.mixins.json"));
     }

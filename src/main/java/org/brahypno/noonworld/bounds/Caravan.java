@@ -142,7 +142,10 @@ public final class Caravan {
         }
         if (entity instanceof AbstractHorse horse) {
             job.putString("Pack", horse.getType() == EntityType.CAMEL ? "camel" : horse instanceof Llama ? "llama" : "mule");
-            if (horse instanceof Llama llama) job.putInt("Variant", llama.getVariant().getId());
+            if (horse instanceof Llama llama) {
+                job.putInt("Variant", llama.getVariant().getId());
+                job.putBoolean("Orange", llama.getSwag() == net.minecraft.world.item.DyeColor.ORANGE);
+            }
         }
     }
 
@@ -171,12 +174,14 @@ public final class Caravan {
                 int variant = job.getInt("Variant");
                 data.putInt("Strength", 3);
                 data.putInt("Variant", variant);
-                var carpet = variant < 2 ? Items.ORANGE_CARPET : Items.YELLOW_CARPET;
+                boolean orange = job.contains("Orange") ? job.getBoolean("Orange") : variant < 2;
+                var carpet = orange ? Items.ORANGE_CARPET : Items.YELLOW_CARPET;
                 data.put("DecorItem", new ItemStack(carpet).save(new CompoundTag()));
             }
         }
         animal.load(data);
         animal.setPersistenceRequired();
+        animal.getPersistentData().putBoolean(PackAnimals.LOADED, true);
         animal.addTag(MEMBER);
         return animal;
     }

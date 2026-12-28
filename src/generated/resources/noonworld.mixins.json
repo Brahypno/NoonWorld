@@ -16,7 +16,9 @@
     "VillagerPrices",
     "EnchantMenu",
     "ApotheosisMenu",
-    "WhiteFieldSun"
+    "WhiteFieldSun",
+    "PackInventory",
+    "PackClicks"
   ],
   "overwrites": {
     "requireAnnotations": true

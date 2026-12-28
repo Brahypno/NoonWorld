@@ -2,6 +2,7 @@ package org.brahypno.noonworld.bounds;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.GameRules;
@@ -26,10 +28,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.noonworld.Noonworld;
 
-/** Record deaths, never absences. An unloaded guard or merchant still holds their post. */
+/** Track deaths, sales and confirmed departures. Chunk unload alone never vacates a post. */
 @Mod.EventBusSubscriber(modid = Noonworld.MODID)
 public final class MarketRoster extends SavedData {
-    private static final String POST = "noonworld:stall";
+    static final String POST = "noonworld:stall";
     private final List<CompoundTag> vacancies = new ArrayList<>();
 
     private static boolean vendor(Mob mob) {
@@ -43,6 +45,7 @@ public final class MarketRoster extends SavedData {
                 || !(event.getEntity() instanceof Mob mob)) return;
         if ((vendor(mob) || Caravan.packAnimal(mob)) && !mob.getPersistentData().contains(POST))
             mob.getPersistentData().putLong(POST, mob.blockPosition().asLong());
+        if (mob instanceof AbstractHorse horse && Caravan.packAnimal(horse)) PackAnimals.loadCargo(level, horse);
         if (mob instanceof Villager trader && mob.getTags().contains(Caravan.MEMBER))
             Caravan.init(trader, level, BlockPos.of(mob.getPersistentData().getLong(POST)));
         if (mob instanceof MarketGuard guard && !guard.hasRestriction())
@@ -83,8 +86,19 @@ public final class MarketRoster extends SavedData {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void death(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)
-                || level.dimension() != Bounds.LEVEL) return;
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level)) return;
+        if (mob instanceof AbstractHorse horse && Caravan.packAnimal(horse)) {
+            var bounds = level.getServer().getLevel(Bounds.LEVEL);
+            if (bounds == null || !horse.getPersistentData().contains(POST)) return;
+            var roster = get(bounds);
+            if (PackAnimals.missing(horse)) {
+                if (!roster.missing(horse.getUUID())) return;
+                roster.returned(horse.getUUID());
+            }
+            roster.packJob(horse, bounds.getGameTime());
+            return;
+        }
+        if (level.dimension() != Bounds.LEVEL) return;
         var vacancy = new CompoundTag();
         BlockPos post;
         if (mob instanceof MarketGuard guard) {
@@ -96,8 +110,6 @@ public final class MarketRoster extends SavedData {
             if (!level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) return;
             vacancy.putBoolean("Leopard", true);
             cat.savePost(vacancy);
-        } else if (Caravan.packAnimal(mob) && mob.getPersistentData().contains(POST)) {
-            post = BlockPos.of(mob.getPersistentData().getLong(POST));
         } else if (vendor(mob) && mob.getPersistentData().contains(POST)) {
             post = BlockPos.of(mob.getPersistentData().getLong(POST));
             // Carry only the stall's stock and profession. No inventory, equipment or UUID.
@@ -150,8 +162,56 @@ public final class MarketRoster extends SavedData {
         return false;
     }
 
+    boolean missing(UUID animal) {
+        return vacancies.stream().anyMatch(job -> job.hasUUID("Away") && animal.equals(job.getUUID("Away")));
+    }
+
+    void returned(UUID animal) {
+        if (vacancies.removeIf(job -> job.hasUUID("Away") && animal.equals(job.getUUID("Away")))) setDirty();
+    }
+
+    private CompoundTag packJob(AbstractHorse animal, long now) {
+        var job = new CompoundTag();
+        Caravan.saveRole(animal, job);
+        job.putLong("Post", animal.getPersistentData().getLong(POST));
+        job.putLong("Due", now + 24000);
+        vacancies.add(job);
+        setDirty();
+        return job;
+    }
+
+    void sold(AbstractHorse animal, long now) {
+        packJob(animal, now);
+    }
+
+    void missing(AbstractHorse animal, BlockPos home, long now) {
+        var job = packJob(animal, now);
+        job.putUUID("Away", animal.getUUID());
+        job.putLong("Home", home.asLong());
+    }
+
+    // An unloaded departure retains its deadline. The old animal also checks the
+    // UUID on its next tick, so it cannot claim a filled post or cause a second death job.
+    private boolean confirmLoss(ServerLevel level, CompoundTag job) {
+        if (!job.hasUUID("Away")) return true;
+        for (var world : level.getServer().getAllLevels()) {
+            if (world.getEntity(job.getUUID("Away")) instanceof AbstractHorse horse) {
+                if (!PackAnimals.outside(world, horse, BlockPos.of(job.getLong("Home")))) {
+                    PackAnimals.cancelDeparture(horse);
+                    return false;
+                }
+                PackAnimals.release(horse);
+                break;
+            }
+        }
+        job.remove("Away");
+        setDirty();
+        return true;
+    }
+
     void fill(ServerLevel level, long time) {
-        if (vacancies.removeIf(job -> !needsReserve(job) && time >= job.getLong("Due") && replace(level, job))) setDirty();
+        if (vacancies.removeIf(job -> !needsReserve(job) && time >= job.getLong("Due")
+                && (!confirmLoss(level, job) || replace(level, job)))) setDirty();
     }
 
     private static boolean replace(ServerLevel level, CompoundTag job) {
@@ -164,6 +224,7 @@ public final class MarketRoster extends SavedData {
             cat.restrictTo(post, SabreLeopard.RADIUS);
             return cat.emerge(level, job);
         } else if (job.contains("Pack")) {
+            if (!level.structureManager().getStructureWithPieceAt(post, Caravan.CAMP).isValid()) return false;
             mob = Caravan.replacement(level, job);
             if (mob == null) return false;
             mob.getPersistentData().putLong(POST, post.asLong());

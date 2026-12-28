@@ -67,6 +67,29 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     private int nextVisit;
     private UUID guest;
     private int alarm;
+    private BlockPos pursuit;
+    private Player handler;
+    private int inspectUntil;
+
+    @Override
+    public boolean isWithinRestriction(BlockPos pos) {
+        return pursuit == null ? super.isWithinRestriction(pos) : pursuit.closerThan(pos, 64);
+    }
+
+    void inspect(Player player) {
+        if (getTarget() != null || distanceToSqr(player) > 32 * 32) return;
+        handler = player;
+        inspectUntil = tickCount + 45;
+    }
+
+    void pursue(Player player, BlockPos home) {
+        if (!canAttack(player) || isAlliedTo(player)) return;
+        if (pursuit == null) playSound(SoundEvents.VILLAGER_NO, 1, .8F);
+        handler = null;
+        pursuit = home;
+        setTarget(player);
+        alarm = 400;
+    }
     private boolean legion;
     private boolean sentry;
     private long reloadUntil;
@@ -104,6 +127,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
                 return !ranged() && super.canUse();
             }
         });
+        goalSelector.addGoal(1, new InspectHandler());
         goalSelector.addGoal(2, new ReturnOrEscort());
         goalSelector.addGoal(3, new Patrol());
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7));
@@ -195,11 +219,16 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!hasRestriction()) restrictTo(blockPosition(), POST_RADIUS);
+        if (handler != null && (tickCount >= inspectUntil || handler.isRemoved())) handler = null;
         if (alarm > 0) alarm--;
         var target = getTarget();
         if (target != null && (!inRange(target) || !isWithinRestriction() || (alarm == 0 && !danger(target)))) {
             setTarget(null);
             alarm = 0;
+        }
+        if (pursuit != null && !(getTarget() instanceof Player)) {
+            pursuit = null;
+            getNavigation().stop();
         }
         if (getTarget() == null && isWithinRestriction() && (tickCount + getId()) % 10 == 0) {
             var rule = TargetingConditions.forCombat().range(18).selector(this::danger);
@@ -295,6 +324,31 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         public boolean canContinueToUse() {
             return getTarget() == null && (getTags().contains(Caravan.MEMBER) || visitor() == null)
                     && !getNavigation().isDone() && tickCount < next + 80;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+    }
+
+    private final class InspectHandler extends Goal {
+        InspectHandler() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return handler != null && getTarget() == null && handler.isAlive() && handler.level() == level()
+                    && !handler.isSpectator() && distanceToSqr(handler) < 32 * 32;
+        }
+
+        @Override
+        public void tick() {
+            if (handler == null) return;
+            getLookControl().setLookAt(handler);
+            if (distanceToSqr(handler) <= 9) getNavigation().stop();
+            else if (tickCount % 10 == 0 || getNavigation().isDone()) getNavigation().moveTo(handler, 1.0);
         }
 
         @Override
