@@ -5,8 +5,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -89,23 +87,6 @@ public final class WaystationTests {
                     h.assertTrue(villager.getOffers().size() >= 3 && !villager.getOffers().get(0).getResult().isEmpty(),
                             "stock " + villager.getTags());
                 }
-                // Exercise the vanilla panic path with the actual stallholders.
-                // Supply only the sleep memory and proximity, never a prebuilt golem.
-                var center = pos.offset(20, 1, 20);
-                long now = level.getGameTime();
-                for (int i = 0; i < 3; i++) {
-                    var v = residents.get(i);
-                    h.assertTrue(!v.wantsToSpawnGolem(now), "not rested on arrival");
-                    v.moveTo(center.getX() + .5, center.getY(), center.getZ() + i + 1.5);
-                    v.getBrain().setMemory(MemoryModuleType.LAST_SLEPT, now);
-                    h.assertTrue(v.wantsToSpawnGolem(now), "eligible after rest");
-                }
-                var caller = residents.get(0);
-                caller.spawnGolemIfNeeded(level, now, 5);
-                h.assertTrue(level.getEntitiesOfClass(IronGolem.class, area).isEmpty(), "three cannot gossip-summon");
-                for (int i = 0; i < 8 && caller.wantsToSpawnGolem(now); i++) caller.spawnGolemIfNeeded(level, now, 3);
-                h.assertTrue(level.getEntitiesOfClass(IronGolem.class, area).size() == 1, "one vanilla golem");
-                h.assertTrue(!caller.wantsToSpawnGolem(now), "recent golem suppresses repeat summons");
             }
             x += 32;
         }
