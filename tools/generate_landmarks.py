@@ -389,9 +389,11 @@ def paddock(s):
             if abs(dx)==5 or z in (11,19):
                 props={key:"true" for key,a,b in (("west",-1,0),("east",1,0),("north",0,-1),("south",0,1))
                        if abs(dx+a)<=5 and 11<=z+b<=19 and (abs(dx+a)==5 or z+b in (11,19))}
-                put(x+dx,1,z,"acacia_fence",**props)
+                # Camels can step over a single fence, even on level ground.
+                height=3 if z>=17 else 2
+                fill(x+dx,1,z,x+dx,height,z,"acacia_fence",**props)
     for dx in (-1,0,1):
-        put(x+dx,1,11,"acacia_fence_gate",facing="north")
+        fill(x+dx,1,11,x+dx,2,11,"acacia_fence_gate",facing="north")
     for dx in (-5,5):
         for z in (11,19):
             post(x+dx,z,1,3,"stripped_acacia_log")
@@ -400,10 +402,6 @@ def paddock(s):
         put(x+dx,1,18,"water_cauldron",level="3")
     for dx in (-4,3):
         fill(x+dx,1,18,x+dx+1,1,18,"hay_block")
-    # Keep animals on top of the fodder and troughs inside the pen.
-    fill(x-4,2,19,x+4,2,19,"acacia_fence",east="true",west="true")
-    for side in (-5,5):
-        fill(x+side,2,17,x+side,2,18,"acacia_fence",north="true",south="true")
     for dx,z,kind in [(-3,13,"camel"),(3,13,"mule"),(-2,16,"llama"),(2,16,"llama")]:
         animal=Compound(id=String("minecraft:"+kind),PersistenceRequired=Byte(1),
                         Tags=List[String]([String("noonworld.camp")]), Tame=Byte(1),
