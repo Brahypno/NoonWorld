@@ -1,5 +1,8 @@
 package org.brahypno.noonworld.bounds;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
@@ -157,32 +160,53 @@ public final class BoundsRoad {
         }
     }
 
-    // Skip whole chunk sections whose palette cannot contain a threshold.
-    // getChunkNow never brings an unloaded neighbour into memory.
-    private static boolean hasStone(ServerLevel level, BlockPos at, int radius, int upper) {
-        int low = Math.max(at.getY() - 3, level.getMinBuildHeight());
-        int high = Math.min(at.getY() + upper, level.getMaxBuildHeight() - 1);
-        for (int x = (at.getX() - radius) >> 4; x <= (at.getX() + radius) >> 4; x++) {
-            for (int z = (at.getZ() - radius) >> 4; z <= (at.getZ() + radius) >> 4; z++) {
-                var chunk = level.getChunkSource().getChunkNow(x, z);
+    // Only inspect intersecting slices of loaded sections whose palette contains
+    // lodestone. Read the live palette, so edits and chunk reloads need no invalidation.
+    private static List<BlockPos> stones(ServerLevel level, BlockPos center, int radius, int low, int high) {
+        low = Math.max(center.getY() + low, level.getMinBuildHeight());
+        high = Math.min(center.getY() + high, level.getMaxBuildHeight() - 1);
+        int west = center.getX() - radius, east = center.getX() + radius;
+        int north = center.getZ() - radius, south = center.getZ() + radius;
+        List<BlockPos> found = null;
+        for (int cx = west >> 4; cx <= east >> 4; cx++) {
+            for (int cz = north >> 4; cz <= south >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(cx, cz);
                 if (chunk == null) continue;
-                for (int y = low >> 4; y <= high >> 4; y++) {
-                    var section = chunk.getSection(level.getSectionIndexFromSectionY(y));
-                    if (section.maybeHas(s -> s.is(Blocks.LODESTONE))) return true;
+                for (int cy = low >> 4; cy <= high >> 4; cy++) {
+                    var section = chunk.getSection(level.getSectionIndexFromSectionY(cy));
+                    if (!section.maybeHas(state -> state.is(Blocks.LODESTONE))) continue;
+                    int endX = Math.min(east, cx * 16 + 15);
+                    int endY = Math.min(high, cy * 16 + 15);
+                    int endZ = Math.min(south, cz * 16 + 15);
+                    for (int y = Math.max(low, cy * 16); y <= endY; y++)
+                        for (int z = Math.max(north, cz * 16); z <= endZ; z++)
+                            for (int x = Math.max(west, cx * 16); x <= endX; x++) {
+                                if (!section.getBlockState(x & 15, y & 15, z & 15).is(Blocks.LODESTONE)) continue;
+                                if (found == null) found = new ArrayList<>();
+                                found.add(new BlockPos(x, y, z));
+                            }
                 }
             }
         }
-        return false;
+        if (found == null) return List.of();
+        if (found.size() > 1) {
+            // Preserve withinManhattan order for approach and betweenClosed order for crossing.
+            if (radius > 2) found.sort(Comparator.comparingInt((BlockPos p) -> center.distManhattan(p))
+                    .thenComparingInt(BlockPos::getX).thenComparingInt(BlockPos::getY)
+                    .thenComparing(Comparator.<BlockPos>comparingInt(BlockPos::getZ).reversed()));
+            else found.sort(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getY)
+                    .thenComparingInt(BlockPos::getX));
+        }
+        return found;
     }
 
     private static void approach(ServerPlayer player, boolean immersive) {
         var level = player.serverLevel();
         var at = player.blockPosition();
         int radius = player.isPassenger() ? 26 : APPROACH;
-        if (!hasStone(level, at, radius, 2)) return;
         // Search only loaded terrain near foot level. A view never counts as a trip.
-        for (var stone : BlockPos.withinManhattan(at.below(), radius, 3, radius)) {
-            if (!stone.closerToCenterThan(player.position(), radius) || !Bounds.loaded(level, stone, 0)) continue;
+        for (var stone : stones(level, at.below(), radius, -3, 3)) {
+            if (!stone.closerToCenterThan(player.position(), radius) || !Bounds.loaded(level, stone, 2)) continue;
             var way = Way.at(level, stone);
             if (way == null || player.isPassenger() && way != Way.PIER) continue;
             if (!way.immersive || !immersive) {
@@ -225,9 +249,9 @@ public final class BoundsRoad {
     private static void walk(ServerPlayer player, Vec3 previous) {
         var level = player.serverLevel();
         var at = player.blockPosition();
-        if (previous.distanceToSqr(player.position()) > 4 || !hasStone(level, at, 2, -1)) return;
-        for (var stone : BlockPos.betweenClosed(at.offset(-2, -3, -2), at.offset(2, -1, 2))) {
-            if (Bounds.loaded(level, stone, 0) && Way.at(level, stone) != null
+        if (previous.distanceToSqr(player.position()) > 4) return;
+        for (var stone : stones(level, at, 2, -3, -1)) {
+            if (Bounds.loaded(level, stone, 2) && Way.at(level, stone) != null
                     && crosses(stone, RoadPassage.normal(level, stone), previous, player.position())
                     && travel(player, stone.immutable(), false)) return;
         }

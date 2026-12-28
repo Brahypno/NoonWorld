@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +25,18 @@ final class RoadExits extends SavedData {
     private static final int RADIUS = 16;
     private final Map<BlockPos, BlockPos> peers = new HashMap<>();
 
+    private final Map<BlockPos, Set<BlockPos>> bySource = new HashMap<>();
+
+    private void link(BlockPos pos, BlockPos source) {
+        var old = peers.put(pos, source);
+        if (old != null) {
+            var sites = bySource.get(old);
+            sites.remove(pos);
+            if (sites.isEmpty()) bySource.remove(old);
+        }
+        bySource.computeIfAbsent(source, key -> new HashSet<>()).add(pos);
+    }
+
     static RoadExits get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(RoadExits::load, RoadExits::new, "noonworld_road_exits");
     }
@@ -36,7 +49,7 @@ final class RoadExits extends SavedData {
         var data = new RoadExits();
         for (var entry : tag.getList("Arches", Tag.TAG_COMPOUND)) {
             var arch = (CompoundTag) entry;
-            data.peers.put(BlockPos.of(arch.getLong("At")), BlockPos.of(arch.getLong("Peer")));
+            data.link(BlockPos.of(arch.getLong("At")), BlockPos.of(arch.getLong("Peer")));
         }
         return data;
     }
@@ -60,14 +73,13 @@ final class RoadExits extends SavedData {
 
     static BlockPos themed(ServerLevel level, BlockPos source, Way way, boolean sailing) {
         var data = get(level);
-        for (var entry : data.peers.entrySet()) {
-            var pos = entry.getKey();
-            if (entry.getValue().equals(source) && level.getWorldBorder().isWithinBounds(pos)
+        for (var pos : data.bySource.getOrDefault(source, Set.of())) {
+            if (level.getWorldBorder().isWithinBounds(pos)
                     && Way.at(level, pos) == way && (sailing || RoadPassage.platform(level, pos))) return pos;
         }
         var site = way.place(level, source);
         if (site == null || !sailing && !RoadPassage.clear(level, site)) return null;
-        data.peers.put(site, source.immutable());
+        data.link(site, source.immutable());
         data.setDirty();
         return site;
     }
@@ -87,20 +99,14 @@ final class RoadExits extends SavedData {
         var site = site(level, center);
         if (site == null) return null;
         build(level, site, normal);
-        data.peers.put(site, source.immutable());
-        if (!RoadPassage.clear(level, site)) {
-            data.peers.remove(site);
-            return null;
-        }
+        if (!RoadPassage.clear(level, site)) return null;
+        data.link(site, source.immutable());
         data.setDirty();
         return site;
     }
 
     private BlockPos nearest(ServerLevel level, BlockPos center, BlockPos source) {
-        var candidates = new HashSet<BlockPos>();
-        peers.forEach((pos, peer) -> {
-            if (peer.equals(source)) candidates.add(pos);
-        });
+        var candidates = new HashSet<>(bySource.getOrDefault(source, Set.of()));
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         var tag = level.dimension() == Bounds.LEVEL ? BoundsRoad.MARKETS : BoundsRoad.WAYS;
         var chunk = new ChunkPos(center);

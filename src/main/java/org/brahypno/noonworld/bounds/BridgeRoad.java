@@ -320,10 +320,11 @@ public final class BridgeRoad extends SavedData {
             }
             long time = world.getDayTime() % 24000;
             boolean closing = time >= 23000;
-            boolean occupied = world.players().stream().anyMatch(p -> onDeck(p, home, facing))
-                    || bounds.players().stream().anyMatch(p -> onDeck(p, away, facing.getOpposite()));
-            boolean ready = !closing || open && occupied;
-            if (ready) ready = intact(world, home, facing)
+            boolean ready = !closing || open && (world.players().stream().anyMatch(p -> onDeck(p, home, facing))
+                    || bounds.players().stream().anyMatch(p -> onDeck(p, away, facing.getOpposite())));
+            // A physical crossing rechecks both decks at the seam. Without a
+            // live portal, only the five-tick signal update needs a full scan.
+            if (ready && (pair != null || now % 5 == 0 || !open)) ready = intact(world, home, facing)
                     && intact(bounds, away, facing.getOpposite());
             if (pair != null && (pair.entrance().isRemoved() || pair.exit().isRemoved())) close();
             if (ready && !open && ModList.get().isLoaded("immersive_portals")) {
@@ -368,6 +369,7 @@ public final class BridgeRoad extends SavedData {
                 if (Math.abs(delta.dot(Vec3.atLowerCornerOf(direction.getClockWise().getNormal()))) > 2.5
                         || previous.subtract(a.getCenter()).dot(axis) >= 0 || delta.dot(axis) < 0
                         || Math.abs(delta.y - .5) > 1.5) continue;
+                if (!intact(from, a, direction) || !intact(to, b, direction.getOpposite())) return;
                 var target = b.getCenter().add(delta);
                 p.teleportTo(to, target.x, target.y, target.z, p.getYRot(), p.getXRot());
             }

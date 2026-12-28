@@ -1,7 +1,9 @@
 package org.brahypno.noonworld.bounds;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -31,6 +34,60 @@ public final class EmberGate extends SavedData {
     private final Map<BlockPos, BlockPos> outbound = new HashMap<>();
     private final Map<BlockPos, BlockPos> inbound = new HashMap<>();
 
+    private final Nearby boundsGates = new Nearby();
+    private final Nearby netherGates = new Nearby();
+
+    // A 24-block particle query overlaps at most four 64-block cells.
+    private static final class Nearby {
+        private final Map<Long, Set<BlockPos>> cells = new HashMap<>();
+
+        void add(BlockPos base) {
+            cells.computeIfAbsent(ChunkPos.asLong(base.getX() >> 6, base.getZ() >> 6),
+                    key -> new HashSet<>()).add(base);
+        }
+
+        void remove(BlockPos base) {
+            long key = ChunkPos.asLong(base.getX() >> 6, base.getZ() >> 6);
+            var cell = cells.get(key);
+            if (cell != null && cell.remove(base) && cell.isEmpty()) cells.remove(key);
+        }
+
+        void signal(ServerPlayer player, ServerLevel level) {
+            if (cells.isEmpty()) return;
+            int px = player.getBlockX(), pz = player.getBlockZ();
+            for (int x = (px - 24) >> 6; x <= (px + 24) >> 6; x++) {
+                for (int z = (pz - 24) >> 6; z <= (pz + 24) >> 6; z++) {
+                    var cell = cells.get(ChunkPos.asLong(x, z));
+                    if (cell == null) continue;
+                    for (var base : cell) {
+                        if (!base.closerToCenterThan(player.position(), 24)
+                                || !Bounds.loaded(level, base, 1) || axis(level, base) == null) continue;
+                        var c = base.getCenter().add(0, 1.5, 0);
+                        level.sendParticles(player, ParticleTypes.REVERSE_PORTAL, true,
+                                c.x, c.y, c.z, 26, .23, .61, .23, .015);
+                        level.sendParticles(player, ParticleTypes.SOUL_FIRE_FLAME, true,
+                                c.x, c.y-.8, c.z, 3, .25, .12, .25, .01);
+                    }
+                }
+            }
+        }
+    }
+
+    private void pair(BlockPos bounds, BlockPos nether) {
+        var old = outbound.put(bounds, nether);
+        if (old != null) {
+            inbound.remove(old);
+            netherGates.remove(old);
+        }
+        var previous = inbound.put(nether, bounds);
+        if (previous != null) {
+            outbound.remove(previous);
+            boundsGates.remove(previous);
+        }
+        boundsGates.add(bounds);
+        netherGates.add(nether);
+    }
+
     private static EmberGate get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage()
                 .computeIfAbsent(EmberGate::load, EmberGate::new, "noonworld_ember_gates");
@@ -42,8 +99,7 @@ public final class EmberGate extends SavedData {
             var pair = (CompoundTag) entry;
             var bounds = BlockPos.of(pair.getLong("Bounds"));
             var nether = BlockPos.of(pair.getLong("Nether"));
-            data.outbound.put(bounds, nether);
-            data.inbound.put(nether, bounds);
+            data.pair(bounds, nether);
         }
         return data;
     }
@@ -116,9 +172,7 @@ public final class EmberGate extends SavedData {
                 nether.setBlockAndUpdate(site.relative(across, x).above(y), Blocks.CRYING_OBSIDIAN.defaultBlockState());
             }
         }
-        if (old != null) data.inbound.remove(old);
-        data.outbound.put(base, site);
-        data.inbound.put(site, base);
+        data.pair(base, site);
         data.setDirty();
         stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(event.getHand()));
         level.playSound(null, base, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1, .7f);
@@ -162,14 +216,7 @@ public final class EmberGate extends SavedData {
         if (!server.isNetherEnabled()) return;
         var data = get(level);
         var pairs = returning ? data.inbound : data.outbound;
-        if (player.tickCount % 4 == 0) {
-            for (var base : pairs.keySet()) {
-                if (!base.closerToCenterThan(player.position(), 24) || axis(level, base) == null) continue;
-                var c = base.getCenter().add(0, 1.5, 0);
-                level.sendParticles(player, ParticleTypes.REVERSE_PORTAL, true, c.x, c.y, c.z, 26, .23, .61, .23, .015);
-                level.sendParticles(player, ParticleTypes.SOUL_FIRE_FLAME, true, c.x, c.y-.8, c.z, 3, .25, .12, .25, .01);
-            }
-        }
+        if (player.tickCount % 4 == 0) (returning ? data.netherGates : data.boundsGates).signal(player, level);
         var base = player.blockPosition().below();
         var target = pairs.get(base);
         if (target == null || axis(level, base) == null) return;
