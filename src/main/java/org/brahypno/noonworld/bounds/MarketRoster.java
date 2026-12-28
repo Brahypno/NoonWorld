@@ -123,8 +123,26 @@ public final class MarketRoster extends SavedData {
         get(level).fill(level, level.getGameTime());
     }
 
+    private static boolean needsReserve(CompoundTag job) {
+        return job.getBoolean("Leopard") && job.getByte("GateWing") != 0
+                && !job.getBoolean("OuterPost") && !job.getBoolean("OldTower");
+    }
+
+    // Move the existing vacancy to the reserve position without changing its due date.
+    // Match by the assigned post, never by proximity or by the absence of an unloaded mob.
+    boolean coverGate(SabreLeopard reserve, BlockPos gatePost) {
+        for (var job : vacancies) {
+            if (!needsReserve(job) || job.getLong("Post") != gatePost.asLong()) continue;
+            reserve.savePost(job);
+            job.putLong("Post", reserve.getRestrictCenter().asLong());
+            setDirty();
+            return true;
+        }
+        return false;
+    }
+
     void fill(ServerLevel level, long time) {
-        if (vacancies.removeIf(job -> time >= job.getLong("Due") && replace(level, job))) setDirty();
+        if (vacancies.removeIf(job -> !needsReserve(job) && time >= job.getLong("Due") && replace(level, job))) setDirty();
     }
 
     private static boolean replace(ServerLevel level, CompoundTag job) {

@@ -159,6 +159,18 @@ public final class SabreLeopard extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!hasRestriction()) restrictTo(blockPosition(), RADIUS);
+        // A surviving reserve can take over even when spawning is disabled. A recruit
+        // must first finish walking from the chamber to the reserve post.
+        if (outerPost && departure == 0 && outward != null && (tickCount + getId()) % 5 == 0) {
+            var gatePost = getRestrictCenter().relative(outward, -3).relative(flank(), -8);
+            if (MarketRoster.get((ServerLevel) level()).coverGate(this, gatePost)) {
+                outerPost = false;
+                restrictTo(gatePost, RADIUS);
+                entityData.set(REST, false);
+                getNavigation().stop();
+                departure = 3;
+            }
+        }
         if (alert > 0) alert--;
         var target = getTarget();
         if (target != null && (!inReach(target) || !isWithinRestriction() || alert == 0)) setTarget(null);
