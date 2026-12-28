@@ -70,7 +70,7 @@ public final class MarketGuardRenderer extends HumanoidMobRenderer<MarketGuard, 
     @Override
     public void render(MarketGuard guard, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         model.hat.visible = guard.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
-        model.rightArmPose = guard.musketeer() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.ITEM;
+        model.rightArmPose = guard.ranged() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.ITEM;
         super.render(guard, yaw, partialTick, pose, buffers, light);
     }
 

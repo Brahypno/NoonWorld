@@ -13,6 +13,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -92,13 +95,13 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         goalSelector.addGoal(1, new RangedAttackGoal(this, 1.1, 18, 18, 17) {
             @Override
             public boolean canUse() {
-                return musketeer() && super.canUse();
+                return ranged() && super.canUse();
             }
         });
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12, true) {
             @Override
             public boolean canUse() {
-                return !musketeer() && super.canUse();
+                return !ranged() && super.canUse();
             }
         });
         goalSelector.addGoal(2, new ReturnOrEscort());
@@ -111,14 +114,34 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         return legion;
     }
 
+    boolean ranged() {
+        return musketeer() || getMainHandItem().is(Items.CROSSBOW);
+    }
+
     boolean musketeer() {
         return getMainHandItem().is(Legion.MUSKET.get());
     }
 
     @Override
     public void performRangedAttack(LivingEntity enemy, float distanceFactor) {
-        if (!musketeer() || !(level() instanceof ServerLevel server) || !inRange(enemy)
+        if (!ranged() || !(level() instanceof ServerLevel server) || !inRange(enemy)
                 || server.getGameTime() < reloadUntil) return;
+        if (getMainHandItem().is(Items.CROSSBOW)) {
+            var from = getEyePosition();
+            var to = enemy.getBoundingBox().getCenter();
+            var blocker = ProjectileUtil.getEntityHitResult(server, this, from, to,
+                    getBoundingBox().expandTowards(to.subtract(from)).inflate(1),
+                    e -> e.isAlive() && e.isPickable() && !e.isSpectator(), .2F);
+            if (blocker == null || blocker.getEntity() != enemy || !hasLineOfSight(enemy)) return;
+            var bolt = new Arrow(server, this);
+            bolt.setShotFromCrossbow(true);
+            var aim = to.subtract(bolt.position());
+            bolt.shoot(aim.x, aim.y + aim.horizontalDistance() * .06, aim.z, 3.15F, .5F);
+            server.addFreshEntity(bolt);
+            playSound(SoundEvents.CROSSBOW_SHOOT, 1, 1);
+            reloadUntil = server.getGameTime() + 36;
+            return;
+        }
         if (LegionMusket.fire(server, this, enemy, Legion.Round.IRON, ItemStack.EMPTY, .12)) reloadUntil = server.getGameTime() + 50;
     }
 
@@ -129,20 +152,22 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             return true;
         if (!(other instanceof Mob mob)) return false;
         var victim = mob.getTarget();
-        return victim instanceof SabreLeopard || victim instanceof AbstractVillager || victim instanceof MarketGuard || victim instanceof Player;
+        return Caravan.packAnimal(victim) || victim instanceof SabreLeopard || victim instanceof AbstractVillager || victim instanceof MarketGuard || victim instanceof Player;
     }
 
     private boolean inRange(LivingEntity other) {
         if (other instanceof Player player && (player.isCreative() || player.isSpectator())) return false;
         return other.isAlive() && other.level() == level() && isWithinRestriction(other.blockPosition())
-                && distanceToSqr(other) <= POST_RADIUS * POST_RADIUS && canAttack(other) && !isAlliedTo(other);
+                && (getTags().contains(Caravan.MEMBER) || distanceToSqr(other) <= POST_RADIUS * POST_RADIUS)
+                && canAttack(other) && !isAlliedTo(other);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void defend(LivingDamageEvent event) {
         var victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level) || event.getAmount() <= 0
-                || !(victim instanceof MarketGuard || victim instanceof SabreLeopard || victim instanceof AbstractVillager)) return;
+                || !(victim instanceof MarketGuard || victim instanceof SabreLeopard || victim instanceof AbstractVillager
+                || Caravan.packAnimal(victim))) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
                 || attacker instanceof MarketGuard || attacker instanceof IronGolem || attacker instanceof AbstractVillager
                 || attacker instanceof Creeper || !(attacker instanceof Enemy || attacker instanceof Player)) return;
@@ -150,13 +175,16 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     }
 
     static void rally(ServerLevel level, LivingEntity victim, LivingEntity attacker) {
-        var nearby = victim.getBoundingBox().inflate(20);
+        boolean camp = victim.getTags().contains(Caravan.MEMBER);
+        var nearby = victim.getBoundingBox().inflate(camp ? 40 : 20);
         if (victim instanceof SabreLeopard || victim instanceof MarketGuard soldier && soldier.legion) {
             for (var cat : level.getEntitiesOfClass(SabreLeopard.class, nearby))
                 if (cat.isAlliedTo(victim)) cat.assist(attacker);
         }
         for (var guard : level.getEntitiesOfClass(MarketGuard.class, nearby)) {
-            if (guard.inRange(attacker) && guard.hasLineOfSight(attacker)) {
+            // Caravan members can call their own patrol through tents and wagon walls.
+            boolean called = camp && guard.getTags().contains(Caravan.MEMBER);
+            if (guard.inRange(attacker) && (called || (!camp || guard.distanceToSqr(victim) <= 400) && guard.hasLineOfSight(attacker))) {
                 guard.setTarget(attacker);
                 guard.alarm = 400;
             }
@@ -215,6 +243,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             trader.restrictTo(post, 12);
             trader.addTag("noonworld.caravan");
             if (level.addFreshEntity(trader)) {
+                if (getTags().contains(Caravan.MEMBER)) Caravan.bringLlamas(level, trader, STAY);
                 guest = trader.getUUID();
                 nextVisit = STAY + 24000;
             }
@@ -226,6 +255,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     private final class Patrol extends Goal {
         private int next;
         private int side;
+        private Direction perimeter;
 
         Patrol() {
             setFlags(EnumSet.of(Flag.MOVE));
@@ -233,7 +263,8 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
 
         @Override
         public boolean canUse() {
-            return !sentry && hasRestriction() && getTarget() == null && visitor() == null && tickCount >= next;
+            return !sentry && hasRestriction() && getTarget() == null
+                    && (getTags().contains(Caravan.MEMBER) || visitor() == null) && tickCount >= next;
         }
 
         @Override
@@ -241,6 +272,17 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             next = tickCount + 60;
             var post = getRestrictCenter();
             var direction = Direction.from2DDataValue(side++ & 3);
+            if (getTags().contains(Caravan.MEMBER) && level() instanceof ServerLevel server) {
+                if (perimeter == null) {
+                    var camp = server.structureManager().getStructureWithPieceAt(post, Caravan.CAMP);
+                    if (!camp.isValid()) return;
+                    var center = camp.getBoundingBox().getCenter();
+                    perimeter = post.getX() == center.getX() ? Direction.EAST : Direction.SOUTH;
+                }
+                var point = post.relative(perimeter, side % 2 == 0 ? -15 : 15);
+                getNavigation().moveTo(point.getX() + .5, point.getY(), point.getZ() + .5, .85);
+                return;
+            }
             for (int distance = 8; distance >= 4; distance -= 2) {
                 var point = post.relative(direction, distance);
                 if (level().isEmptyBlock(point) && level().isEmptyBlock(point.above())
@@ -251,7 +293,8 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
 
         @Override
         public boolean canContinueToUse() {
-            return getTarget() == null && visitor() == null && !getNavigation().isDone() && tickCount < next + 80;
+            return getTarget() == null && (getTags().contains(Caravan.MEMBER) || visitor() == null)
+                    && !getNavigation().isDone() && tickCount < next + 80;
         }
 
         @Override
@@ -271,7 +314,7 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
         public boolean canUse() {
             if (!hasRestriction() || getTarget() != null) return false;
             var trader = visitor();
-            boolean escort = trader != null && isWithinRestriction(trader.blockPosition());
+            boolean escort = trader != null && !getTags().contains(Caravan.MEMBER) && isWithinRestriction(trader.blockPosition());
             destination = escort ? trader.blockPosition() : getRestrictCenter();
             return !destination.closerToCenterThan(position(), escort ? 4 : sentry ? 1.5 : 9);
         }
@@ -302,6 +345,10 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
             tag.putBoolean("Musket", musketeer());
             if (sentry) tag.putBoolean("GateSentry", true);
         }
+        if (getTags().contains(Caravan.MEMBER)) {
+            tag.putBoolean("Camp", true);
+            tag.putBoolean("CaravanBow", getMainHandItem().is(Items.CROSSBOW));
+        }
         if (guest != null) tag.putUUID("MarketGuest", guest);
         tag.putInt("NextVisit", nextVisit);
     }
@@ -318,7 +365,17 @@ public final class MarketGuard extends PathfinderMob implements RangedAttackMob 
     void resumeDuty(CompoundTag tag) {
         legion = tag.getBoolean("Legion");
         sentry = legion && tag.getBoolean("GateSentry");
-        if (legion) {
+        if (tag.getBoolean("Camp") || getTags().contains(Caravan.MEMBER)) {
+            addTag(Caravan.MEMBER);
+            setCustomName(net.minecraft.network.chat.Component.translatable("entity.noonworld.caravan_guard"));
+            boolean bow = tag.getBoolean("CaravanBow");
+            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(bow ? Items.CROSSBOW : Items.IRON_SWORD));
+            getAttribute(Attributes.ARMOR).setBaseValue(0);
+            setItemSlot(EquipmentSlot.CHEST, new ItemStack(bow ? Items.LEATHER_CHESTPLATE : Items.CHAINMAIL_CHESTPLATE));
+            setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.CHAINMAIL_LEGGINGS));
+            setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+            for (var slot : EquipmentSlot.values()) setDropChance(slot, 0);
+        } else if (legion) {
             setItemSlot(EquipmentSlot.MAINHAND, tag.getBoolean("Musket")
                     ? new ItemStack(Legion.MUSKET.get()) : Legion.steelSword());
             setDropChance(EquipmentSlot.MAINHAND, 0);

@@ -41,8 +41,10 @@ public final class MarketRoster extends SavedData {
     public static void join(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Bounds.LEVEL
                 || !(event.getEntity() instanceof Mob mob)) return;
-        if (vendor(mob) && !mob.getPersistentData().contains(POST))
+        if ((vendor(mob) || Caravan.packAnimal(mob)) && !mob.getPersistentData().contains(POST))
             mob.getPersistentData().putLong(POST, mob.blockPosition().asLong());
+        if (mob instanceof Villager trader && mob.getTags().contains(Caravan.MEMBER))
+            Caravan.init(trader, level, BlockPos.of(mob.getPersistentData().getLong(POST)));
         if (mob instanceof MarketGuard guard && !guard.hasRestriction())
             guard.restrictTo(guard.blockPosition(), MarketGuard.POST_RADIUS);
         if (mob instanceof SabreLeopard cat && !cat.hasRestriction())
@@ -70,11 +72,13 @@ public final class MarketRoster extends SavedData {
                 || level.dimension() != Bounds.LEVEL || (villager.tickCount + villager.getId()) % 60 != 0
                 || villager.isTrading() || villager.isSleeping() || villager.isPassenger()
                 || !vendor(villager) || !villager.getPersistentData().contains(POST)) return;
+        boolean camp = villager.getTags().contains(Caravan.MEMBER);
+        if (camp) Caravan.restock(villager, level.getGameTime());
         Brain<Villager> brain = villager.getBrain();
         if (!brain.isActive(Activity.IDLE) && !brain.isActive(Activity.WORK) && !brain.isActive(Activity.MEET)) return;
         BlockPos post = BlockPos.of(villager.getPersistentData().getLong(POST));
-        if (!post.closerToCenterThan(villager.position(), 8) && Bounds.loaded(level, post, 0))
-            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(post, .6F, 2));
+        if (!post.closerToCenterThan(villager.position(), camp ? 3 : 8) && Bounds.loaded(level, post, 0))
+            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(post, .6F, camp ? 1 : 2));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -92,6 +96,8 @@ public final class MarketRoster extends SavedData {
             if (!level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) return;
             vacancy.putBoolean("Leopard", true);
             cat.savePost(vacancy);
+        } else if (Caravan.packAnimal(mob) && mob.getPersistentData().contains(POST)) {
+            post = BlockPos.of(mob.getPersistentData().getLong(POST));
         } else if (vendor(mob) && mob.getPersistentData().contains(POST)) {
             post = BlockPos.of(mob.getPersistentData().getLong(POST));
             // Carry only the stall's stock and profession. No inventory, equipment or UUID.
@@ -100,7 +106,10 @@ public final class MarketRoster extends SavedData {
                 if (data.contains(key)) vacancy.put(key, data.get(key));
             vacancy.putBoolean("Guide", mob.getTags().contains("noonworld.guide"));
         } else return;
-        if (mob instanceof MarketGuard && level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) {
+        if (mob.getTags().contains(Caravan.MEMBER)) {
+            if (!level.structureManager().getStructureWithPieceAt(post, Caravan.CAMP).isValid()) return;
+            Caravan.saveRole(mob, vacancy);
+        } else if (mob instanceof MarketGuard && level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) {
             vacancy.putBoolean("Legion", true);
             vacancy.remove("Escort");
         } else if (!(mob instanceof SabreLeopard) && !level.structureManager().getStructureWithPieceAt(post, BoundsRoad.MARKETS).isValid()) return;
@@ -154,6 +163,10 @@ public final class MarketRoster extends SavedData {
             if (cat == null) return false;
             cat.restrictTo(post, SabreLeopard.RADIUS);
             return cat.emerge(level, job);
+        } else if (job.contains("Pack")) {
+            mob = Caravan.replacement(level, job);
+            if (mob == null) return false;
+            mob.getPersistentData().putLong(POST, post.asLong());
         } else if (job.contains("Guide")) {
             var villager = EntityType.VILLAGER.create(level);
             if (villager == null) return false;
@@ -162,6 +175,7 @@ public final class MarketRoster extends SavedData {
                 ((CompoundTag) trade).putInt("uses", 0);
             villager.load(data);
             villager.addTag(job.getBoolean("Guide") ? "noonworld.guide" : "noonworld.trader");
+            if (job.getBoolean("Camp")) Caravan.restoreRole(villager, job);
             villager.getPersistentData().putLong(POST, post.asLong());
             villager.setPersistenceRequired();
             mob = villager;

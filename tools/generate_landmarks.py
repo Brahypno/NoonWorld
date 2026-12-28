@@ -359,10 +359,78 @@ def fort():
     save("legion_fort")
 
 
+def caravan_stall(x, z, color, role, profession, display):
+    awning(x,z,color+"_wool")
+    data=people[-1][2]
+    data["Tags"].extend([String("noonworld.camp"),String("noonworld.camp."+role)])
+    data["VillagerData"]["profession"]=String("minecraft:"+profession)
+    data["CustomName"]=String('{"translate":"entity.noonworld.caravan_'+role+'"}')
+    data["Rotation"][0]=Float(0)
+    del data["Offers"]
+    if role!="provisions":
+        put(x-2,1,z,display)
+    # A separate trading counter, a rug and a pennant in the stall colour.
+    # Leave an open serving window but no headroom to jump over the counter.
+    fill(x-2,3,z+1,x+2,3,z+1,"spruce_slab",type="top")
+    fill(x-2,1,z-2,x+2,1,z-2,"spruce_fence",east="true",west="true")
+    put(x,1,z-2,"spruce_fence_gate",facing="north")
+    for side in (-2,2):
+        put(x+side,1,z-1,"spruce_fence",north="true",south="true")
+    put(x+2,1,z,"spruce_fence",north="true",south="true")
+    put(x-2,2,z,"lantern")
+    fill(x-2,1,z+2,x+2,1,z+2,color+"_carpet")
+    banner(x,6,z,color)
+
+
+def paddock(s):
+    x=10*s
+    for dx in range(-5,6):
+        for z in range(11,20):
+            if abs(dx)==5 or z in (11,19):
+                props={key:"true" for key,a,b in (("west",-1,0),("east",1,0),("north",0,-1),("south",0,1))
+                       if abs(dx+a)<=5 and 11<=z+b<=19 and (abs(dx+a)==5 or z+b in (11,19))}
+                put(x+dx,1,z,"acacia_fence",**props)
+    for dx in (-1,0,1):
+        put(x+dx,1,11,"acacia_fence_gate",facing="north")
+    for dx in (-5,5):
+        for z in (11,19):
+            post(x+dx,z,1,3,"stripped_acacia_log")
+            put(x+dx,4,z,"lantern",hanging="false")
+    for dx in (-1,0,1):
+        put(x+dx,1,18,"water_cauldron",level="3")
+    for dx in (-4,3):
+        fill(x+dx,1,18,x+dx+1,1,18,"hay_block")
+    # Keep animals on top of the fodder and troughs inside the pen.
+    fill(x-4,2,19,x+4,2,19,"acacia_fence",east="true",west="true")
+    for side in (-5,5):
+        fill(x+side,2,17,x+side,2,18,"acacia_fence",north="true",south="true")
+    for dx,z,kind in [(-3,13,"camel"),(3,13,"mule"),(-2,16,"llama"),(2,16,"llama")]:
+        animal=Compound(id=String("minecraft:"+kind),PersistenceRequired=Byte(1),
+                        Tags=List[String]([String("noonworld.camp")]), Tame=Byte(1),
+                        Rotation=List[Float]([Float(180), Float(0)]))
+        if kind=="llama":
+            animal.update(Strength=Int(3),Variant=Int((s+1)+(dx>0)),ChestedHorse=Byte(1),
+                          DecorItem=Compound(id=String("minecraft:"+("orange" if s<0 else "yellow")+"_carpet"),
+                                             Count=Byte(1)))
+        elif kind=="mule":
+            animal["ChestedHorse"]=Byte(1)
+        else:
+            animal["SaddleItem"]=Compound(id=String("minecraft:saddle"),Count=Byte(1))
+        people.append((x+dx,z,animal))
+
+
 def dry():
     fort()
 
     yard(21, 18, ["terracotta", S, S, "sandstone"])
+    # Keep the original yard's random stream independent of the expanded perimeter.
+    for x in range(-27,28):
+        for z in range(-23,24):
+            if (x,0,z) not in blocks:
+                put(x,0,z,S if (x+z)%5 else "cut_sandstone")
+                post(x,z,1,8,AIR)
+            if abs(x)==24 or abs(z)==21:
+                put(x,0,z,"coarse_dirt")
     for s in (-1, 1):
         x = 8*s
         roof(x, -4, 1, 4, 5, "red_wool" if s > 0 else "orange_wool")
@@ -373,7 +441,16 @@ def dry():
         lamp(x-3*s, 2)
         fill(x, 1, 6, x+2*s, 1, 7, "hay_block")
         post(x, 6, 2, 3, "barrel")
-    awning(0, -6, "yellow_wool")
+    caravan_stall(0,-6,"yellow","provisions","farmer","hay_block")
+    caravan_stall(-10,-14,"orange","materials","leatherworker","loom")
+    caravan_stall(0,-14,"red","leader","cartographer","cartography_table")
+    caravan_stall(10,-14,"cyan","imports","cleric","bookshelf")
+    for i,(x,z) in enumerate(((0,-21),(0,21),(-24,0),(24,0))):
+        guard(x,z,escort=i==0)
+        data=people[-1][2]
+        data.setdefault("Tags",List[String]()).append(String("noonworld.camp"))
+        data["CaravanBow"]=Byte(int(i>=2))
+        data["CustomName"]=String('{"translate":"entity.noonworld.caravan_guard"}')
     deck(0, 0, 5, 3, 2, "water")
     ring(0, 0, 5, 4, 3, "cut_sandstone")
     put(0, 1, 0, "campfire")
@@ -382,7 +459,14 @@ def dry():
             loot = "caravan_supplies" if pos[2]<0 else "caravan_goods"
             tiles[pos]=Compound(id=String("minecraft:barrel"), LootTable=String("noonworld:chests/"+loot))
     for s in (-1,1):
-        x=16*s
+        paddock(s)
+        x=19*s
+        for t in (-1,1):
+            post(x-3*s,t*6,1,2,"acacia_fence")
+            post(x-3*s,t*10,1,2,"acacia_fence")
+            fill(x-4*s,1,t*7,x-3*s,1,t*8,"hay_block")
+            put(x-4*s,2,t*7,"hay_block")
+            put(x-3*s,1,t*9,"composter",level="3")
         for z in (-8,7):
             deck(x,2,z,2,4,"spruce_planks")
             for dx in (-2,2):
@@ -399,10 +483,6 @@ def dry():
             put(8*s,1,z,"orange_carpet")
         for dz in (-6,-2):
             put(8*s-1,1,dz,"white_carpet")
-        for z in (10,14):
-            post(8*s,z,1,4,"acacia_fence")
-            put(8*s,5,z,"lantern")
-        fill(8*s,2,11,8*s,2,13,"acacia_fence")
     for x in (-2,2):
         put(x,1,0,"spruce_stairs",facing="west" if x<0 else "east")
     save("caravan_camp")
