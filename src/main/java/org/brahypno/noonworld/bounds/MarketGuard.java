@@ -2,6 +2,8 @@ package org.brahypno.noonworld.bounds;
 
 import java.util.EnumSet;
 import java.util.UUID;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -44,26 +46,30 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.brahypno.noonworld.Noonworld;
 
-/** A civilian melee fighter. It has no villager brain, profession or claim on a bed. */
+/** Civilian watchmen and legion soldiers share patrol and alarm behaviour. */
 @Mod.EventBusSubscriber(modid = Noonworld.MODID)
-public final class MarketGuard extends PathfinderMob {
+public final class MarketGuard extends PathfinderMob implements RangedAttackMob {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "market_guard");
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(
             ForgeRegistries.ENTITY_TYPES, Noonworld.MODID);
     public static final RegistryObject<EntityType<MarketGuard>> TYPE = ENTITIES.register(ID.getPath(),
             () -> EntityType.Builder.of(MarketGuard::new, MobCategory.CREATURE)
                     .sized(.62F, 1.98F).clientTrackingRange(10).build(ID.toString()));
+    static final RegistryObject<EntityType<SabreLeopard>> LEOPARD = SabreLeopard.TYPE;
     static final String ESCORT = "noonworld.escort";
     static final int POST_RADIUS = 24;
     private static final int STAY = 48000;
     private int nextVisit;
     private UUID guest;
     private int alarm;
+    private boolean legion;
+    private long reloadUntil;
 
     @Mod.EventBusSubscriber(modid = Noonworld.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registration {
         @SubscribeEvent
         public static void attributes(EntityAttributeCreationEvent event) {
+            event.put(LEOPARD.get(), SabreLeopard.attributes());
             event.put(TYPE.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 32)
                     .add(Attributes.MOVEMENT_SPEED, .30).add(Attributes.FOLLOW_RANGE, 20)
                     .add(Attributes.ARMOR, 6).add(Attributes.ATTACK_DAMAGE, 2).build());
@@ -80,11 +86,33 @@ public final class MarketGuard extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12, true));
+        goalSelector.addGoal(1, new RangedAttackGoal(this, 1.1, 18, 18, 17) {
+            @Override
+            public boolean canUse() {
+                return musketeer() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.12, true) {
+            @Override
+            public boolean canUse() {
+                return !musketeer() && super.canUse();
+            }
+        });
         goalSelector.addGoal(2, new ReturnOrEscort());
         goalSelector.addGoal(3, new Patrol());
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7));
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+    }
+
+    boolean musketeer() {
+        return getMainHandItem().is(Legion.MUSKET.get());
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity enemy, float distanceFactor) {
+        if (!musketeer() || !(level() instanceof ServerLevel server) || !inRange(enemy)
+                || server.getGameTime() < reloadUntil) return;
+        if (LegionMusket.fire(server, this, enemy, "iron", .12)) reloadUntil = server.getGameTime() + 50;
     }
 
     private boolean danger(LivingEntity other) {
@@ -107,7 +135,7 @@ public final class MarketGuard extends PathfinderMob {
     public static void defend(LivingDamageEvent event) {
         var victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level) || event.getAmount() <= 0
-                || !(victim instanceof MarketGuard || victim instanceof AbstractVillager)) return;
+                || !(victim instanceof MarketGuard || victim instanceof SabreLeopard || victim instanceof AbstractVillager)) return;
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker)
                 || attacker instanceof MarketGuard || attacker instanceof IronGolem || attacker instanceof AbstractVillager
                 || attacker instanceof Creeper || !(attacker instanceof Enemy || attacker instanceof Player)) return;
@@ -250,11 +278,21 @@ public final class MarketGuard extends PathfinderMob {
     }
 
     void saveDuty(CompoundTag tag) {
+        if (legion) {
+            tag.putBoolean("Legion", true);
+            tag.putBoolean("Musket", musketeer());
+        }
         if (guest != null) tag.putUUID("MarketGuest", guest);
         tag.putInt("NextVisit", nextVisit);
     }
 
     void resumeDuty(CompoundTag tag) {
+        legion = tag.getBoolean("Legion");
+        if (legion) {
+            setItemSlot(EquipmentSlot.MAINHAND, tag.getBoolean("Musket")
+                    ? new ItemStack(Legion.MUSKET.get()) : Legion.steelSword());
+            setDropChance(EquipmentSlot.MAINHAND, 0);
+        }
         guest = tag.hasUUID("MarketGuest") ? tag.getUUID("MarketGuest") : null;
         nextVisit = Math.max(0, tag.getInt("NextVisit"));
     }

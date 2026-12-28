@@ -80,7 +80,10 @@ public final class MarketRoster extends SavedData {
                 if (data.contains(key)) vacancy.put(key, data.get(key));
             vacancy.putBoolean("Guide", mob.getTags().contains("noonworld.guide"));
         } else return;
-        if (!level.structureManager().getStructureWithPieceAt(post, BoundsRoad.MARKETS).isValid()) return;
+        if (mob instanceof MarketGuard && level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) {
+            vacancy.putBoolean("Legion", true);
+            vacancy.remove("Escort");
+        } else if (!level.structureManager().getStructureWithPieceAt(post, BoundsRoad.MARKETS).isValid()) return;
         vacancy.putLong("Post", post.asLong());
         vacancy.putLong("Due", level.getGameTime() + 24000);
         var roster = get(level);

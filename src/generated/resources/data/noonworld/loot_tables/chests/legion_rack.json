@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noonworld:legion_musket"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noonworld:iron_shot"
+        }
+      ],
+      "rolls": 4.0
+    }
+  ],
+  "random_sequence": "noonworld:chests/legion_rack"
+}

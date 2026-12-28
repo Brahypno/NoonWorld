@@ -1,6 +1,6 @@
 """Rebuild the thirteen Bounds landmarks with nbtlib. Run from the repository root."""
 from random import Random
-from nbtlib import Compound, String, List, Int
+from nbtlib import Byte, Compound, Float, String, List, Int
 from generate_market import (blocks, tiles, people, put, fill, post, deck, ring,
                              guard, villager, save_piece, AIR, STONE, WOOD, DARK, LIGHT)
 
@@ -160,6 +160,42 @@ def banner(x,y,z,color="red",rotation=0):
         Compound(Pattern=String("mc"), Color=Int(15))]))
 
 
+def standard(x,y,z,side=0):
+    if side:
+        put(x,y,z,"red_wall_banner",facing="south" if side>0 else "north")
+    else:
+        put(x,y,z,"red_banner",rotation="0")
+    tiles[x,y,z] = Compound(id=String("minecraft:banner"), Patterns=List[Compound]([
+        Compound(Pattern=String("bo"), Color=Int(15)),
+        Compound(Pattern=String("noonworld:lion"), Color=Int(4))]))
+
+
+def gate(z):
+    side=1 if z>0 else -1
+    for x in (-3,0,3):
+        post(x,z,1,5,"stripped_dark_oak_log")
+        for h in (1,4):
+            put(x,h,z,"polished_blackstone_bricks")
+    for x in (-2,-1,1,2):
+        for y,half in ((1,"lower"),(2,"upper")):
+            put(x,y,z,"dark_oak_door",half=half,facing="south" if side>0 else "north",
+                hinge="left" if (x in (-2,1))==(side>0) else "right",open="false",powered="false")
+        put(x,3,z,"dark_oak_log",axis="x")
+        post(x,z,4,5,"iron_bars")
+    for x in (-6,6):
+        standard(x,8,z+5*side,side)
+    for x in (-2,2):
+        people.append((x,z+3*side,Compound(id=String("noonworld:sabre_leopard"),
+                       PersistenceRequired=Byte(1),Rotation=List[Float]([Float(0 if side>0 else 180), Float(0)]))))
+
+
+def soldier(x,z,musket=False):
+    guard(x,z)
+    data=people[-1][2]
+    data["Legion"]=Byte(1)
+    data["Musket"]=Byte(int(musket))
+
+
 def fort():
     yard(46,42,[S,S,"cut_sandstone","terracotta","sandstone"])
     for axis in (0,1):
@@ -202,17 +238,18 @@ def fort():
                 for side in (-5,5):
                     for dx,dz in ((a,side),(side,a)):
                         post(x+dx,z+dz,17,17+a%2,"cut_sandstone")
-            banner(x,17,z)
+            standard(x,17,z)
             for dx in (-3,3):
                 put(x+dx,17,z+3,"campfire")
+        gate(z)
         fill(-4,7,z-1,4,9,z+1,R)
         fill(-3,6,z-1,3,6,z+1,"chiseled_red_sandstone")
         for x in (-2,0,2):
-            put(x,5,z,"lantern",hanging="true")
+            put(x,5,z+side,"lantern",hanging="true")
         for dz in (-1,1):
             fill(-4,10,z+dz,4,10,z+dz,"sandstone_wall")
         for x in (-5,5):
-            guard(x,28 if z>0 else -28)
+            soldier(x,28 if z>0 else -28,musket=True)
     for s in (-1,1):
         # Paired barracks with sleeping bays and workbenches.
         x=28*s
@@ -236,9 +273,9 @@ def fort():
             put(x,1,z-6,"smithing_table")
             for dz in (-4,4):
                 put(x,6,z+dz,"lantern",hanging="true")
-            banner(x-3,1,z+9)
-            banner(x+3,1,z+9)
-            guard(x, z+11)
+            standard(x-3,1,z+9)
+            standard(x+3,1,z+9)
+            soldier(x, z+11)
         for z in range(-30,33,7):
             lamp(6*s,z,4)
         # Practice yard, targets and a covered armoury.
@@ -270,8 +307,8 @@ def fort():
         for z in (19,22,25):
             deck(15*s,1,z,1,1,"hay_block")
             put(15*s,2,z,"barrel")
-        guard(10*s,-4)
-        guard(18*s,18)
+        soldier(10*s,-4)
+        soldier(18*s,18)
     for z in range(-42,43):
         fill(-3,0,z,3,0,z,"polished_granite")
         for x in (-4,4):
@@ -280,6 +317,14 @@ def fort():
         fill(x,0,0,x,0,4,"cut_sandstone")
     for r,mat in ((5,R),(4,S),(3,"red_terracotta"),(2,LIGHT),(1,B)):
         ring(0,0,2,r,r,mat)
+    for pos,state in blocks.items():
+        if state[0]!="barrel":
+            continue
+        x,y,z=pos
+        loot="legion_rations"
+        if abs(x) in (11,15) and 10<=z<=12:
+            loot="legion_rack" if abs(x)==11 and z==12 else "legion_armory"
+        tiles[pos]=Compound(id=String("minecraft:barrel"),LootTable=String("noonworld:chests/"+loot))
     save("legion_fort")
 
 

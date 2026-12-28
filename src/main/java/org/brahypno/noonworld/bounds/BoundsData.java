@@ -43,6 +43,13 @@ public record BoundsData(PackOutput output) implements DataProvider {
                         .add(LootItem.lootTableItem(Items.COMPASS))
                         .add(LootItem.lootTableItem(Items.FEATHER).setWeight(3))
                         .add(LootItem.lootTableItem(Items.TRIPWIRE_HOOK).setWeight(3))));
+            sink.accept(id("chests/legion_armory"), cargo(Legion.IRON.get(), Legion.COPPER.get(),
+                    Items.GUNPOWDER, Items.IRON_INGOT, Legion.GOLD.get()));
+            sink.accept(id("chests/legion_rack"), LootTable.lootTable().withPool(LootPool.lootPool()
+                    .add(LootItem.lootTableItem(Legion.MUSKET.get()))).withPool(LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(4)).add(LootItem.lootTableItem(Legion.IRON.get()))));
+            sink.accept(id("chests/legion_rations"), cargo(Items.BREAD, Items.COOKED_BEEF,
+                    Items.BAKED_POTATO, Items.DRIED_KELP, Items.CARROT));
             sink.accept(id("chests/caravan_supplies"), cargo(Items.BREAD, Items.DRIED_KELP,
                     Items.BAKED_POTATO, Items.COOKED_MUTTON, Items.HAY_BLOCK));
             sink.accept(id("chests/caravan_goods"), cargo(Items.LEATHER, Items.STRING,

@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/handheld",
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        92,
+        -29
+      ],
+      "scale": [
+        1.15,
+        1.15,
+        1.15
+      ],
+      "translation": [
+        -2,
+        3,
+        -6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        92,
+        -29
+      ],
+      "scale": [
+        1.15,
+        1.15,
+        1.15
+      ],
+      "translation": [
+        -2,
+        3,
+        -6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "scale": [
+        1.55,
+        1.55,
+        1.55
+      ],
+      "translation": [
+        0,
+        0,
+        -4
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "scale": [
+        1.55,
+        1.55,
+        1.55
+      ],
+      "translation": [
+        0,
+        0,
+        -4
+      ]
+    }
+  },
+  "textures": {
+    "layer0": "noonworld:item/legion_musket"
+  }
+}

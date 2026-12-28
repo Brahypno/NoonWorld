@@ -16,6 +16,19 @@ final class WoodModels extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         DeskModels.generate(this);
+        for (var metal : java.util.List.of("iron", "copper", "gold"))
+            itemModels().withExistingParent(metal + "_shot", mcLoc("item/generated"))
+                    .texture("layer0", modLoc("item/" + metal + "_shot"));
+        itemModels().withExistingParent("legion_musket", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/legion_musket"))
+                .transforms().transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .rotation(0, 90, -45).translation(0, 0, -4).scale(1.55F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                .rotation(0, 90, -45).translation(0, 0, -4).scale(1.55F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0, 92, -29).translation(-2, 3, -6).scale(1.15F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0, 92, -29).translation(-2, 3, -6).scale(1.15F).end();
         for (var name : WoodData.SPECIES) {
             String p = name + "_";
             var planks = block(p + "planks");

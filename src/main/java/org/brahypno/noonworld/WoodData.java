@@ -304,6 +304,14 @@ public final class WoodData {
 
         @Override
         protected void buildRecipes(Consumer<FinishedRecipe> output) {
+            var metals = java.util.Map.of(
+                    net.minecraft.world.item.Items.COPPER_INGOT, org.brahypno.noonworld.bounds.Legion.COPPER.get(),
+                    net.minecraft.world.item.Items.IRON_INGOT, org.brahypno.noonworld.bounds.Legion.IRON.get(),
+                    net.minecraft.world.item.Items.GOLD_INGOT, org.brahypno.noonworld.bounds.Legion.GOLD.get());
+            metals.forEach((ingot, shot) -> net.minecraft.data.recipes.ShapelessRecipeBuilder
+                    .shapeless(RecipeCategory.COMBAT, shot, 8).requires(ingot)
+                    .requires(net.minecraft.world.item.Items.GUNPOWDER)
+                    .unlockedBy("has_ingot", has(ingot)).save(output));
             var book = net.minecraft.world.item.Items.BOOK;
             net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, WoodBlocks.DESK.get())
                     .pattern("IBF").pattern("PPP").pattern("P P")

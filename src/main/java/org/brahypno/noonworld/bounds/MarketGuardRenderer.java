@@ -1,5 +1,10 @@
 package org.brahypno.noonworld.bounds;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.OcelotModel;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -22,11 +27,46 @@ public final class MarketGuardRenderer extends HumanoidMobRenderer<MarketGuard, 
     @SubscribeEvent
     public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(MarketGuard.TYPE.get(), MarketGuardRenderer::new);
+        event.registerEntityRenderer(MarketGuard.LEOPARD.get(), LeopardRenderer::new);
     }
 
     private MarketGuardRenderer(EntityRendererProvider.Context context) {
         super(context, new HumanoidModel<>(uniform().bakeRoot()), .5F);
         model.rightArmPose = HumanoidModel.ArmPose.ITEM;
+    }
+
+    @Override
+    public void render(MarketGuard guard, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        model.rightArmPose = guard.musketeer() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.ITEM;
+        super.render(guard, yaw, partialTick, pose, buffers, light);
+    }
+
+    private static final class LeopardRenderer extends MobRenderer<SabreLeopard, OcelotModel<SabreLeopard>> {
+        LeopardRenderer(EntityRendererProvider.Context context) {
+            super(context, model(), .8F);
+        }
+
+        private static OcelotModel<SabreLeopard> model() {
+            var mesh = OcelotModel.createBodyMesh(new CubeDeformation(.15F));
+            var head = mesh.getRoot().getChild("head");
+            for (int side : new int[]{-1, 1}) {
+                head.addOrReplaceChild("fang" + side, CubeListBuilder.create()
+                        .texOffs(48, 0).addBox(-.46F, 0, -.45F, .92F, 1.8F, .9F)
+                        .texOffs(48, 0).addBox(-.26F, 1.8F, -.24F, .52F, 1, .5F),
+                        PartPose.offset(side * 1.34F, 1.3F, -3.55F));
+            }
+            return new OcelotModel<>(LayerDefinition.create(mesh, 64, 32).bakeRoot());
+        }
+
+        @Override
+        protected void scale(SabreLeopard cat, PoseStack pose, float partialTick) {
+            pose.scale(2.12F, 1.95F, 1.96F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(SabreLeopard cat) {
+            return ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "textures/entity/sabre_leopard.png");
+        }
     }
 
     private static LayerDefinition uniform() {
