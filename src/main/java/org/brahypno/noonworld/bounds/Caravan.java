@@ -8,8 +8,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -122,6 +125,7 @@ public final class Caravan {
                 || !(leader.level() instanceof ServerLevel level) || level.dimension() != Bounds.LEVEL
                 || leader.isTrading() || !leader.isAlive() || event.getEntity().isSpectator()) return;
         var offers = leader.getOffers();
+        sales(offers);
         if (offers.stream().anyMatch(o -> o.getResult().is(Items.FILLED_MAP))) return;
         var pool = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(LANDMARKS);
         if (pool.isEmpty()) return;
@@ -184,5 +188,44 @@ public final class Caravan {
         animal.getPersistentData().putBoolean(PackAnimals.LOADED, true);
         animal.addTag(MEMBER);
         return animal;
+    }
+
+    private static final String DEED = "noonworld:deed";
+
+    private static void sales(MerchantOffers offers) {
+        sell(offers, "llama", 12);
+        sell(offers, "mule", 20);
+        sell(offers, "camel", 24);
+    }
+
+    private static void sell(MerchantOffers offers, String kind, int price) {
+        for (var o : offers) {
+            var tag = o.getResult().getTag();
+            if (tag != null && kind.equals(tag.getString(DEED))) return;
+        }
+        var deed = new ItemStack(Items.PAPER);
+        deed.getOrCreateTag().putString(DEED, kind);
+        deed.setHoverName(Component.translatable("item.noonworld.deed_" + kind));
+        offers.add(new MerchantOffer(new ItemStack(Items.EMERALD, price), deed, 2, 3, .05F));
+    }
+
+    @SubscribeEvent
+    public static void claim(PlayerInteractEvent.EntityInteract event) {
+        var stack = event.getItemStack();
+        if (!(event.getTarget() instanceof AbstractHorse horse) || !stack.is(Items.PAPER)
+                || stack.getTag() == null || !stack.getTag().contains(DEED)) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(horse.level().isClientSide));
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
+                || !packAnimal(horse) || !horse.isAlive() || PackAnimals.missing(horse)
+                || !(horse.level() instanceof ServerLevel level) || level.dimension() != Bounds.LEVEL) return;
+        String kind = horse instanceof Llama ? "llama" : horse.getType() == EntityType.CAMEL ? "camel" : "mule";
+        if (!kind.equals(stack.getTag().getString(DEED)) || PackAnimals.home(horse, level) == null) return;
+        MarketRoster.get(level).sold(horse, level.getGameTime());
+        PackAnimals.release(horse);
+        horse.setOwnerUUID(player.getUUID());
+        stack.shrink(1);
+        level.broadcastEntityEvent(horse, (byte) 7);
+        horse.playSound(SoundEvents.VILLAGER_YES, 1, 1);
     }
 }
