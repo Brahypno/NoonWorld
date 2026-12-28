@@ -91,6 +91,7 @@ public final class MarketRoster extends SavedData {
             post = cat.getRestrictCenter();
             if (!level.structureManager().getStructureWithPieceAt(post, Legion.FORT).isValid()) return;
             vacancy.putBoolean("Leopard", true);
+            cat.savePost(vacancy);
         } else if (vendor(mob) && mob.getPersistentData().contains(POST)) {
             post = BlockPos.of(mob.getPersistentData().getLong(POST));
             // Carry only the stall's stock and profession. No inventory, equipment or UUID.
@@ -134,7 +135,7 @@ public final class MarketRoster extends SavedData {
             var cat = SabreLeopard.TYPE.get().create(level);
             if (cat == null) return false;
             cat.restrictTo(post, SabreLeopard.RADIUS);
-            mob = cat;
+            return cat.emerge(level, job);
         } else if (job.contains("Guide")) {
             var villager = EntityType.VILLAGER.create(level);
             if (villager == null) return false;

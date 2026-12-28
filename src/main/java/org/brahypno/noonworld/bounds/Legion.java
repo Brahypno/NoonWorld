@@ -15,6 +15,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -25,6 +28,10 @@ import org.brahypno.noonworld.Noonworld;
 public final class Legion {
     static final ResourceKey<Structure> FORT = ResourceKey.create(Registries.STRUCTURE,
             ResourceLocation.fromNamespaceAndPath(Noonworld.MODID, "legion_fort"));
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, Noonworld.MODID);
+    public static final RegistryObject<Block> DEN_VEIL = BLOCKS.register("legion_den_veil",
+            () -> new Block(BlockBehaviour.Properties.of().noCollission().noOcclusion().noLootTable()
+                    .lightLevel(state -> 10).strength(.5F).sound(SoundType.AMETHYST)));
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Noonworld.MODID);
     private static final DeferredRegister<BannerPattern> FLAGS =
             DeferredRegister.create(Registries.BANNER_PATTERN, Noonworld.MODID);
@@ -74,6 +81,7 @@ public final class Legion {
     private Legion() {}
 
     public static void register(IEventBus bus) {
+        BLOCKS.register(bus);
         FLAGS.register("lionsmith", () -> new BannerPattern("noonworld:lion"));
         FLAGS.register(bus);
         Round.values(); // Populate the deferred item register before registry events fire.

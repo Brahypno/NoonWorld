@@ -186,9 +186,35 @@ def gate(z):
         post(x,z,4,5,"iron_bars")
     for x in (-6,6):
         standard(x,8,z+5*side,side)
-    for x in (-2,2):
-        people.append((x,z+3*side,Compound(id=String("noonworld:sabre_leopard"),
-                       PersistenceRequired=Byte(1),Rotation=List[Float]([Float(0 if side>0 else 180), Float(0)]))))
+    for wing in (-1,1):
+        # The curtain faces across the tower. A solid return wall screens the street.
+        x=8*wing
+        face=z+4*side
+        portal=x-wing
+        fill(x-4*wing,1,z-3*side,portal,4,z+side,"cut_sandstone")
+        fill(x-3*wing,1,z-2*side,portal,3,z,AIR)
+        fill(portal,1,z-2*side,portal,3,z,"noonworld:legion_den_veil")
+        for v in (-3,1):
+            post(portal,z+side*v,1,4,"polished_blackstone_bricks")
+            put(portal,2,z+side*v,"gilded_blackstone")
+        fill(portal,4,z-2*side,portal,4,z,"gilded_blackstone")
+        put(portal,4,z-side,"shroomlight")
+        fill(x-3*wing,0,z-2*side,x+wing,0,z,"polished_blackstone_bricks")
+        fill(x,0,z+side,x+wing,0,face,"polished_granite")
+        fill(x-3*wing,1,z+2*side,portal,3,z+2*side,"cut_sandstone")
+        for a in (-2,2):
+            post(x+a,face,1,3,"cut_sandstone")
+            put(x+a,4,face,"chiseled_red_sandstone")
+            put(x+a,4,face+side,"cut_red_sandstone")
+            put(x+a,3,face+side,"lantern",hanging="true")
+        fill(x-1,4,face,x+1,4,face,"cut_red_sandstone")
+        put(x,4,face,"chiseled_sandstone")
+        fill(wing,0,face+2*side,12*wing,0,face+2*side,"polished_granite")
+        fill(wing,1,face+2*side,12*wing,3,face+2*side,AIR)
+        for offset,depth in ((2,3),(10,6)):
+            people.append((wing*offset,z+side*depth,Compound(id=String("noonworld:sabre_leopard"),
+                           GateWing=Byte(wing*side),OuterPost=Byte(int(offset==10)),
+                           PersistenceRequired=Byte(1),Rotation=List[Float]([Float(0 if side>0 else 180), Float(0)]))))
 
 
 def soldier(x,z,musket=False,sentry=False):

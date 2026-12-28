@@ -494,7 +494,7 @@ def save_piece(name, x0, z0, w, depth, *, market=True, floor=0):
         if state not in indices:
             indices[state] = Int(len(palette))
             block, props = state
-            data = Compound(Name=String("minecraft:"+block))
+            data = Compound(Name=String(block if ":" in block else "minecraft:"+block))
             if props:
                 data["Properties"] = Compound({k: String(v) for k, v in props})
             palette.append(data)

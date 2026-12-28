@@ -12,6 +12,8 @@ import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -172,8 +174,90 @@ public final class SabreLeopard extends PathfinderMob {
         }
     }
 
+    // Signed offset from the gate centre, relative to the outward direction after template rotation.
+    private int wing;
+    private boolean outerPost;
+    private boolean oldTower;
+    private Direction outward;
+    private int departure;
+
+    void savePost(CompoundTag data) {
+        data.putByte("GateWing", (byte) wing);
+        data.putBoolean("OuterPost", outerPost);
+        data.putBoolean("OldTower", oldTower);
+        if (outward != null) data.putInt("GateFacing", outward.get2DDataValue());
+    }
+
+    private void loadPost(CompoundTag data) {
+        wing = data.getByte("GateWing");
+        outerPost = data.getBoolean("OuterPost");
+        oldTower = data.getBoolean("OldTower");
+        outward = data.contains("GateFacing") ? Direction.from2DDataValue(data.getInt("GateFacing")) : null;
+    }
+
+    private Direction flank() {
+        return wing > 0 ? outward.getCounterClockWise() : outward.getClockWise();
+    }
+
+    private void orient() {
+        if (outward != null) return;
+        var post = getRestrictCenter();
+        for (var dir : Direction.Plane.HORIZONTAL) {
+            var side = wing > 0 ? dir.getCounterClockWise() : dir.getClockWise();
+            var behind = outerPost ? post.relative(dir, -7).relative(side, -3) : post.relative(dir, -3);
+            var state = level().getBlockState(behind);
+            if (outerPost ? state.is(Legion.DEN_VEIL.get()) : state.getBlock() instanceof DoorBlock) {
+                outward = dir;
+                return;
+            }
+        }
+    }
+
+    private BlockPos threshold() {
+        var post = getRestrictCenter();
+        return outerPost ? post.relative(outward, -2).relative(flank(), -2)
+                : post.relative(outward).relative(flank(), 6);
+    }
+
+    private BlockPos curtain() {
+        return threshold().relative(outward, -5).relative(flank(), -1);
+    }
+
+    boolean emerge(ServerLevel level, CompoundTag job) {
+        loadPost(job);
+        if (!Bounds.loaded(level, getRestrictCenter(), 9)) return false;
+        orient();
+        if (outward == null) return false;
+        // Old forts have open towers instead of curtains. Start out of sight in the side aisle.
+        if (wing == 0) {
+            oldTower = true;
+            var door = getRestrictCenter().relative(outward, -3);
+            wing = level.getBlockState(door.relative(outward.getClockWise())).getBlock() instanceof DoorBlock ? 1 : -1;
+        }
+        var gate = oldTower ? threshold() : curtain();
+        if (!oldTower && !level.getBlockState(gate).is(Legion.DEN_VEIL.get())) return false;
+        var origin = oldTower ? Vec3.atBottomCenterOf(gate.relative(outward, -4).relative(flank(), 2))
+                : Vec3.atBottomCenterOf(gate).relative(flank(), -1.5);
+        var feet = BlockPos.containing(origin);
+        if (!level.isPositionEntityTicking(feet) || !level.getWorldBorder().isWithinBounds(feet)
+                || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) return false;
+        float yaw = (oldTower ? outward : flank()).toYRot();
+        moveTo(origin.x, origin.y, origin.z, yaw, 0);
+        setYHeadRot(yaw);
+        setYBodyRot(yaw);
+        var lane = oldTower ? getBoundingBox() : getBoundingBox()
+                .expandTowards(Vec3.atBottomCenterOf(gate.relative(flank(), 2)).subtract(origin));
+        if (!level.noCollision(this, lane)
+                || !level.getEntities(this, lane, entity -> entity.isAlive() && entity.isPushable()).isEmpty()) return false;
+        departure = oldTower ? 2 : 1;
+        if (!level.addFreshEntity(this)) return false;
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, gate.getX()+.5, gate.getY()+1.4, gate.getZ()+.5,
+                64, .55, .8, .55, .025);
+        level.playSound(null, gate, SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.BLOCKS, 1, .6F);
+        return true;
+    }
+
     private final class GateWatch extends Goal {
-        private Direction forward;
         private boolean returning;
         private int watchUntil;
 
@@ -193,15 +277,8 @@ public final class SabreLeopard extends PathfinderMob {
 
         @Override
         public void start() {
-            if (forward == null) {
-                forward = getDirection();
-                for (var direction : Direction.Plane.HORIZONTAL) {
-                    if (level().getBlockState(getRestrictCenter().relative(direction, 3)).getBlock() instanceof DoorBlock) {
-                        forward = direction.getOpposite();
-                        break;
-                    }
-                }
-            }
+            orient();
+            if (outward == null) outward = getDirection();
             returning = true;
             watchUntil = 0;
         }
@@ -209,10 +286,32 @@ public final class SabreLeopard extends PathfinderMob {
         @Override
         public void tick() {
             var home = getRestrictCenter();
-            // Gate posts are four blocks apart, including in rotated templates.
+            // Step out of the side alcove, turn through the tower, then follow the wall to the post.
+            if (departure != 0) {
+                var point = switch (departure) {
+                    case 1 -> curtain().relative(flank(), 2);
+                    case 2 -> threshold().relative(outward, 2);
+                    case 3 -> home.relative(outward, 3);
+                    default -> home;
+                };
+                // The two-block-wide aisle runs half a block off the centre of the doorway.
+                var waypoint = Vec3.atBottomCenterOf(point);
+                if (departure == 2 && !oldTower) waypoint = waypoint.relative(flank(), .5);
+                if (position().distanceToSqr(waypoint) > .36) {
+                    walkTo(waypoint);
+                    return;
+                }
+                departure++;
+                if (departure == 3 && outerPost) departure++;
+                if (departure > 4) departure = 0;
+                return;
+            }
+            // Paired posts on each flank alternate, even in rotated templates.
             boolean offDuty = ((level().getGameTime() / 160 + ((home.getX() + home.getZ()) >> 2)) & 1) == 0;
-            var outer = home.relative(forward, 3);
-            boolean near = home.closerToCenterThan(position(), 1);
+            if (wing != 0) offDuty = ((level().getGameTime() / 160 & 1) == 0) ^ (wing < 0) ^ outerPost;
+            var outer = outerPost ? home.relative(flank(), -4) : home.relative(outward, 3);
+            // Leave a full body width clear in front of the curtain during the resting shift.
+            boolean near = home.closerToCenterThan(position(), outerPost ? .65 : 1);
             if (!returning && outer.closerToCenterThan(position(), .8)) {
                 returning = true;
                 watchUntil = tickCount + 28;
@@ -226,20 +325,23 @@ public final class SabreLeopard extends PathfinderMob {
             if (offDuty && near) {
                 getNavigation().stop();
                 entityData.set(REST, onGround());
-                var watch = home.relative(forward, 6);
+                var watch = home.relative(outward, 6);
                 getLookControl().setLookAt(watch.getX() + .5, getEyeY(), watch.getZ() + .5);
                 return;
             }
             entityData.set(REST, false);
-            var point = returning ? home : outer;
-            var end = net.minecraft.world.phys.Vec3.atBottomCenterOf(point);
+            walkTo(Vec3.atBottomCenterOf(returning ? home : outer));
+        }
+
+        private void walkTo(Vec3 end) {
+            var point = BlockPos.containing(end);
             var delta = end.subtract(position());
             // Wide mobs finish a path at a node corner. Walk the clear, flat last stretch precisely.
-            if (delta.lengthSqr() <= 16 && Math.abs(delta.y) < .25
+            if (delta.lengthSqr() <= 49 && Math.abs(delta.y) < .25
                     && level().noCollision(SabreLeopard.this, getBoundingBox().expandTowards(delta))
                     && level().getBlockState(point.below()).isFaceSturdy(level(), point.below(), Direction.UP)) {
                 getNavigation().stop();
-                getMoveControl().setWantedPosition(end.x, end.y, end.z, .4);
+                getMoveControl().setWantedPosition(end.x, end.y, end.z, departure == 0 ? .4 : .75);
             } else if (getNavigation().isDone() && tickCount % 10 == 0) {
                 getNavigation().moveTo(end.x, end.y, end.z, .65);
             }
@@ -260,12 +362,16 @@ public final class SabreLeopard extends PathfinderMob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        savePost(tag);
+        tag.putInt("DenDeparture", departure);
         if (hasRestriction()) tag.putLong("Gate", getRestrictCenter().asLong());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        loadPost(tag);
+        departure = tag.getInt("DenDeparture");
         if (tag.contains("Gate")) restrictTo(BlockPos.of(tag.getLong("Gate")), RADIUS);
     }
 }
