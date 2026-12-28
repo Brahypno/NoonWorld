@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:savanna",
+    "minecraft:desert",
+    "minecraft:meadow",
+    "minecraft:sunflower_plains",
+    "minecraft:badlands",
+    "minecraft:snowy_plains"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "start_pool": "noonworld:nameless_arch",
+  "size": 1,
+  "max_distance_from_center": 48,
+  "start_height": {
+    "absolute": 0
+  },
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "terrain_adaptation": "beard_thin",
+  "use_expansion_hack": false
+}

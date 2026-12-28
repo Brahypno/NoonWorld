@@ -29,6 +29,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.crafting.Ingredient;
+import org.brahypno.noonworld.bounds.Legion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.common.data.BlockTagsProvider;
@@ -105,6 +106,8 @@ public final class WoodData {
         gen.addProvider(event.includeServer(), new ForestItems(out, event, blocks));
         gen.addProvider(event.includeServer(), new Recipes(out));
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
+                new LootTableProvider.SubProviderEntry(org.brahypno.noonworld.bounds.BoundsData::roadside,
+                        LootContextParamSets.CHEST),
                 new LootTableProvider.SubProviderEntry(Drops::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(() -> output -> output.accept(EchoRoot.SCRAPING,
                         LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(
@@ -302,6 +305,14 @@ public final class WoodData {
 
         @Override
         protected void buildRecipes(Consumer<FinishedRecipe> output) {
+            for (var round : Legion.Round.values()) {
+                if (round == Legion.Round.FLINT) continue;
+                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.COMBAT, round.item.get(), 8)
+                        .requires(round.material).requires(net.minecraft.world.item.Items.GUNPOWDER)
+                        .unlockedBy("has_material", has(round.material)).save(output);
+            }
+            net.minecraft.data.recipes.SpecialRecipeBuilder.special(Legion.POTION_RECIPE.get())
+                    .save(output, "noonworld:flint_potion_shot");
             var book = net.minecraft.world.item.Items.BOOK;
             net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, WoodBlocks.DESK.get())
                     .pattern("IBF").pattern("PPP").pattern("P P")

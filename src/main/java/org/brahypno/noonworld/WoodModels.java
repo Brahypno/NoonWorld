@@ -16,6 +16,24 @@ final class WoodModels extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         DeskModels.generate(this);
+        simpleBlock(org.brahypno.noonworld.bounds.Legion.DEN_VEIL.get(),
+                models().cubeAll("legion_den_veil", mcLoc("block/nether_portal")));
+        for (var round : org.brahypno.noonworld.bounds.Legion.Round.values()) {
+            var model = itemModels().withExistingParent(round.id + "_shot", mcLoc("item/generated"))
+                    .texture("layer0", modLoc("item/" + round.id + "_shot"));
+            if (round == org.brahypno.noonworld.bounds.Legion.Round.FLINT)
+                model.texture("layer1", modLoc("item/flint_potion_glint"));
+        }
+        itemModels().withExistingParent("legion_musket", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/legion_musket"))
+                .transforms().transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .rotation(0, 90, -45).translation(0, 0, -4).scale(1.55F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                .rotation(0, 90, -45).translation(0, 0, -4).scale(1.55F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                .rotation(0, 92, -29).translation(-2, 3, -6).scale(1.15F).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
+                .rotation(0, 92, -29).translation(-2, 3, -6).scale(1.15F).end();
         for (var name : WoodData.SPECIES) {
             String p = name + "_";
             var planks = block(p + "planks");

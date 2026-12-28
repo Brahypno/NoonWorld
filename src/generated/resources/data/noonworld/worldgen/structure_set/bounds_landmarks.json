@@ -1,0 +1,66 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "noonworld:markets"
+    },
+    "salt": 711813,
+    "separation": 8,
+    "spacing": 16
+  },
+  "structures": [
+    {
+      "structure": "noonworld:white_forecourt",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:funerary_court",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:procession_road",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:legion_fort",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:caravan_camp",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:high_watch",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:hermit_pass",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:gatherer_camp",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:abandoned_sawmill",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:lost_port",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:reef_wreck",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:sunken_market",
+      "weight": 1
+    },
+    {
+      "structure": "noonworld:ancient_maze",
+      "weight": 1
+    }
+  ]
+}
