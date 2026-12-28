@@ -27,7 +27,7 @@ public final class BoundsTests {
                 names.add(key.getPath());
             }
         }
-        h.assertTrue(names.equals(Set.of("grey_bounds", "dry_bounds", "boundary_thicket",
+        h.assertTrue(names.equals(Set.of("grey_bounds", "white_field", "dry_bounds", "boundary_thicket",
                 "nameless_sea", "elder_heights", "rift_waste")), "sampled " + names);
         var chunk = level.getChunk(0, 0);
         h.assertTrue(!chunk.getBlockState(net.minecraft.core.BlockPos.ZERO.below(64)).isAir(), "missing floor");

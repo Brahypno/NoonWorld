@@ -49,6 +49,28 @@
 
 护送岗附近 36 格内有玩家且允许生物和流浪商人生成时，可迎来一名流浪商人。商人通常停留两个加载中的游戏日，下一次到访间隔至少三个加载中的游戏日。护送岗换人后沿用原有商人和剩余间隔。
 
+### 边境本土结构
+
+在边境执行 `/locate structure #noonworld:bounds_landmarks` 查找就近的本土地标。要找特定建筑，可用 `/locate structure noonworld:white_forecourt`，把末尾的名称换成下表中的 ID。新地标在新生成的区块出现，群系交界处的建筑可能跨过分界线。
+
+| 群系 | 地标与 ID |
+| --- | --- |
+| 灰色边境 | 停灵庭 `funerary_court`、亡者行列石道 `procession_road` |
+| 干燥边境 | 军团要塞 `legion_fort`、商队营地 `caravan_camp` |
+| 苍老山地 | 山地哨塔 `high_watch`、隐居者隧道 `hermit_pass` |
+| 边境密林 | 采集者营地 `gatherer_camp`、废弃林场 `abandoned_sawmill` |
+| 无名海域 | 灯塔商埠 `lost_port`、礁石沉船 `reef_wreck` |
+| 罅隙荒野 | 地下市场 `sunken_market`、古代迷宫 `ancient_maze` |
+| 白色原野 | 纯白之门前庭 `white_forecourt` |
+
+白色原野占据低地较冷的部分，可用 `/locate biome noonworld:white_field` 查找。前庭仅供探索，抵达不会解锁入梦或过门资格。转轮之寺属于梦中的林地。
+
+### 边境与下界往返
+
+在边境用 10 块哭泣的黑曜石竖起外宽 3 格、高 4 格的完整门框，中央留出 1×2 格空气。用打火石右击底边正中方块的顶面，出现紫色粒子和蓝色火焰后步行穿过。下界出口在水平坐标缩至八分之一的位置附近生成。走出门框，稍等片刻再折返，即可回到配对的边境入口。
+
+两端门框和内部空间都要保持完好畅通。下界门框被拆后，可回到边境再次点火建立出口。这条通道仅供玩家步行通过，与普通下界门独立配对。
+
 ## 开发与许可
 
 使用 `./gradlew build` 构建，`./gradlew runGameTestServer` 运行游戏测试。

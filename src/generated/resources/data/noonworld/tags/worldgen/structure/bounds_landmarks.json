@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "noonworld:white_forecourt",
+    "noonworld:funerary_court",
+    "noonworld:procession_road",
+    "noonworld:legion_fort",
+    "noonworld:caravan_camp",
+    "noonworld:high_watch",
+    "noonworld:hermit_pass",
+    "noonworld:gatherer_camp",
+    "noonworld:abandoned_sawmill",
+    "noonworld:lost_port",
+    "noonworld:reef_wreck",
+    "noonworld:sunken_market",
+    "noonworld:ancient_maze"
+  ]
+}

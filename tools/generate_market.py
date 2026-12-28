@@ -482,7 +482,7 @@ def check_routes(x0, z0, w, depth):
     assert required <= seen, required - seen
 
 
-def save_piece(name, x0, z0, w, depth, *, market=True):
+def save_piece(name, x0, z0, w, depth, *, market=True, floor=0):
     if market:
         check_routes(x0, z0, w, depth)
     palette, indices, entries, entities = [], {}, [], []
@@ -506,9 +506,9 @@ def save_piece(name, x0, z0, w, depth, *, market=True):
         entries.append(entry)
     for x, z, nbt in people:
         if x0 <= x < x0+w and z0 <= z < z0+depth:
-            assert blocks[x, 1, z][0] == blocks[x, 2, z][0] == AIR
-            entities.append(Compound(pos=List[Double]([x-x0+.5, 1., z-z0+.5]),
-                                     blockPos=List[Int]([x-x0, 1, z-z0]), nbt=nbt))
+            assert blocks[x, floor+1, z][0] == blocks[x, floor+2, z][0] == AIR
+            entities.append(Compound(pos=List[Double]([x-x0+.5, float(floor+1), z-z0+.5]),
+                                     blockPos=List[Int]([x-x0, floor+1, z-z0]), nbt=nbt))
     height = 1 + max(e["pos"][1] for e in entries)
     template = File(dict(DataVersion=Int(3465), size=List[Int]([w, height, depth]),
                          blocks=List[Compound](entries), palette=List[Compound](palette),
