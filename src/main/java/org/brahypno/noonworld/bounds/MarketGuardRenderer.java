@@ -1,13 +1,10 @@
 package org.brahypno.noonworld.bounds;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.LargeSmokeParticle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -62,14 +59,11 @@ public final class MarketGuardRenderer extends HumanoidMobRenderer<MarketGuard, 
 
     private MarketGuardRenderer(EntityRendererProvider.Context context) {
         super(context, new HumanoidModel<>(uniform().bakeRoot()), .5F);
-        addLayer(new HumanoidArmorLayer<>(this,
-                new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
-                new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
     }
 
     @Override
     public void render(MarketGuard guard, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        model.hat.visible = guard.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+        // Keep the uniform and its hat visible regardless of the equipped armor.
         model.rightArmPose = guard.ranged() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.ITEM;
         super.render(guard, yaw, partialTick, pose, buffers, light);
     }
