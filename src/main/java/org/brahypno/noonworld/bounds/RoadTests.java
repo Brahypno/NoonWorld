@@ -11,6 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -172,6 +177,41 @@ public final class RoadTests {
                 }
                 x += 32;
             }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void explorerMap(GameTestHelper h) {
+        var level = h.getLevel().getServer().overworld();
+        if (level.getServer() instanceof GameTestServer) {
+            BlockPos target = null;
+            boolean skipped = false;
+            for (int x = -2400; x <= 2400 && (target == null || !skipped); x += 7) {
+                var pos = new BlockPos(x, 72, -1866);
+                boolean active = BoundsRoad.active(level.getSeed(), pos, 10000);
+                h.assertTrue(RoadMap.eligible(level, pos) == active, "same open roads");
+                if (active) target = pos;
+                else skipped = true;
+            }
+            h.assertTrue(target != null && skipped, "active and inactive examples");
+            var far = new BlockPos(100000, 64, -4000);
+            h.assertTrue(RoadMap.eligible(level, far) == BoundsRoad.active(level.getSeed(), far, 10000),
+                    "no short distance cutoff");
+            var offer = RoadMap.offer(level, target);
+            var gems = new ItemStack(Items.EMERALD, 14);
+            var compass = new ItemStack(Items.COMPASS);
+            h.assertTrue(!offer.satisfiedBy(gems, ItemStack.EMPTY), "compass required");
+            h.assertTrue(!offer.satisfiedBy(new ItemStack(Items.EMERALD, 13), compass), "price");
+            h.assertTrue(offer.take(gems, compass) && gems.isEmpty() && compass.isEmpty(), "payment");
+            var map = offer.getResult();
+            var data = MapItem.getSavedData(map, level);
+            h.assertTrue(map.is(Items.FILLED_MAP) && data != null && data.scale == 2
+                    && data.dimension == Level.OVERWORLD, "overworld explorer map");
+            var icon = map.getTag().getList("Decorations", net.minecraft.nbt.Tag.TAG_COMPOUND).getCompound(0);
+            h.assertTrue(icon.getByte("type") == MapDecoration.Type.RED_X.getIcon()
+                    && icon.getDouble("x") == target.getX() && icon.getDouble("z") == target.getZ(),
+                    "mark the actual threshold");
         }
         h.succeed();
     }

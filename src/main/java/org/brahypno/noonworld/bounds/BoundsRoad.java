@@ -92,6 +92,13 @@ public final class BoundsRoad {
         if (!start.isValid() || !(start.getPieces().get(0) instanceof PoolElementStructurePiece piece)) return null;
         var key = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
         if (key == null) return null;
+        var legacy = legacyAnchor(key, piece);
+        if (legacy != null && Way.at(level, legacy) == Way.ARCH) return legacy;
+        if (key.equals(BridgeRoad.BRIDGE.location())) return null;
+        return templateAnchor(level, key, piece);
+    }
+
+    static BlockPos legacyAnchor(ResourceLocation key, PoolElementStructurePiece piece) {
         // Earlier versions put a free-standing arch beside each ruin.
         var old = switch (key.getPath()) {
             case "broken_bridge" -> new BlockPos(4, 0, 10);
@@ -101,11 +108,11 @@ public final class BoundsRoad {
             case "unnamed_cemetery" -> new BlockPos(6, 0, 10);
             default -> null;
         };
-        if (old != null) {
-            var legacy = piece.getPosition().offset(old.rotate(piece.getRotation()));
-            if (Way.at(level, legacy) == Way.ARCH) return legacy;
-        }
-        if (key.equals(BridgeRoad.BRIDGE.location())) return null;
+        return old == null ? null : piece.getPosition().offset(old.rotate(piece.getRotation()));
+    }
+
+    static BlockPos templateAnchor(ServerLevel level, ResourceLocation key, PoolElementStructurePiece piece) {
+        if (key.equals(BridgeRoad.BRIDGE.location())) return BridgeRoad.pivot(piece);
         var settings = new StructurePlaceSettings().setRotation(piece.getRotation());
         return level.getStructureManager().get(key).stream()
                 .flatMap(template -> template.filterBlocks(piece.getPosition(), settings, Blocks.LODESTONE).stream())

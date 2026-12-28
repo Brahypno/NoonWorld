@@ -300,6 +300,7 @@
   "entity.noonworld.star_nosed_mole": "星鼻鼹鼠",
   "entity.noonworld.trader": "异乡商人",
   "entity.noonworld.vine_husk": "缠枝抽芽行尸",
+  "filled_map.noonworld.road": "边境遗迹探险家地图",
   "gui.noonworld.available": "可用 %s/%s",
   "gui.noonworld.awaken": "醒来",
   "gui.noonworld.cost": "醒来时枯竭 %s × 1",

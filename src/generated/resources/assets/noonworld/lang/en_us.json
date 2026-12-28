@@ -300,6 +300,7 @@
   "entity.noonworld.star_nosed_mole": "Star-nosed Mole",
   "entity.noonworld.trader": "Travelling Merchant",
   "entity.noonworld.vine_husk": "Vine Sprouting Husk",
+  "filled_map.noonworld.road": "Bounds Ruin Explorer Map",
   "gui.noonworld.available": "%s/%s available",
   "gui.noonworld.awaken": "Wake up",
   "gui.noonworld.cost": "Exhaust 1 %s on waking",
