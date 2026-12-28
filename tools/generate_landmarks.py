@@ -247,7 +247,26 @@ def fort():
             put(s*x,3,-21,"target")
             put(s*x,1,-19,"hay_block")
             fill(s*x,0,-16,s*x,0,-6,"red_terracotta")
-        awning(13*s,12,"red_wool")
+        # Open military stores face the drill ground.
+        x=13*s
+        deck(x,0,12,4,4,"polished_granite")
+        for dx in (-3,3):
+            for z in (9,15):
+                post(x+dx,z,1,5,"stripped_acacia_log")
+                put(x+dx,6,z,"chiseled_sandstone")
+            fill(x+dx,1,10,x+dx,2,14,"cut_sandstone")
+            fill(x+dx,3,10,x+dx,4,14,"iron_bars")
+        fill(x-2,1,9,x+2,4,9,"cut_sandstone")
+        deck(x,5,12,4,4,"cut_red_sandstone")
+        deck(x,6,12,2,2,"smooth_sandstone_slab")
+        for dx in (-2,2):
+            fill(x+dx,1,10,x+dx,1,12,"barrel")
+            put(x+dx,2,10,"barrel")
+            put(x+dx,4,15,"lantern",hanging="true")
+        put(x-1,1,10,"smithing_table")
+        put(x,1,10,"anvil")
+        put(x+1,1,10,"grindstone")
+        put(x,4,11,"lantern",hanging="true")
         for z in (19,22,25):
             deck(15*s,1,z,1,1,"hay_block")
             put(15*s,2,z,"barrel")
