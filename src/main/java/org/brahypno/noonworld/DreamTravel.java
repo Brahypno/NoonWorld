@@ -105,7 +105,8 @@ final class DreamTravel {
         if (p == null || !p.isAlive() || p.isSpectator()) return;
         switch (request.action) {
             case BEGIN -> {
-                if (p.level().dimension() != Level.OVERWORLD || !p.isSleeping() || !session(p).isEmpty()) return;
+                if (p.level().dimension() != Level.OVERWORLD || !p.isSleeping()
+                        || !DreamWay.WOOD.knownBy(p) || !session(p).isEmpty()) return;
                 p.getSleepingPos().ifPresent(pos -> BEDS.put(p, pos));
             }
             case CANCEL -> BEDS.remove(p);
