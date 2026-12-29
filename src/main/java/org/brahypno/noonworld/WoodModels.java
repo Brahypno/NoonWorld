@@ -16,6 +16,8 @@ final class WoodModels extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         DeskModels.generate(this);
+        itemModels().withExistingParent("dream_letter", mcLoc("item/generated"))
+                .texture("layer0", mcLoc("item/paper"));
         simpleBlock(org.brahypno.noonworld.bounds.Legion.DEN_VEIL.get(),
                 models().cubeAll("legion_den_veil", mcLoc("block/nether_portal")));
         for (var round : org.brahypno.noonworld.bounds.Legion.Round.values()) {

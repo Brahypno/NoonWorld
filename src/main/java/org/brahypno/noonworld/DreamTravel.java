@@ -127,7 +127,8 @@ final class DreamTravel {
 
     private static boolean enter(ServerPlayer p, BlockPos bed, DreamWay route, int[] counts) {
         ServerLevel source = p.serverLevel(), target = p.server.getLevel(route.dimension);
-        if (bed == null || target == null || source.dimension() != Level.OVERWORLD || !session(p).isEmpty()
+        if (bed == null || target == null || !route.knownBy(p)
+                || source.dimension() != Level.OVERWORLD || !session(p).isEmpty()
                 || !bed.closerToCenterThan(p.position(), 5)
                 || !source.getBlockState(bed).is(BlockTags.BEDS) || p.isPassenger() || p.isVehicle()
                 || p.containerMenu != p.inventoryMenu || !p.inventoryMenu.getCarried().isEmpty()

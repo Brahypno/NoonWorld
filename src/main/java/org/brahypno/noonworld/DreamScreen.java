@@ -164,7 +164,8 @@ public final class DreamScreen extends Screen {
     }
 
     private boolean known(DreamWay route) {
-        return minecraft.player != null && minecraft.player.connection.levels().contains(route.dimension);
+        return minecraft.player != null && minecraft.player.connection.levels().contains(route.dimension)
+                && route.knownBy(minecraft.player);
     }
 
     private boolean available(DreamWay route) {

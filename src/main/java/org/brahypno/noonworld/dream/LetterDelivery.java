@@ -13,9 +13,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.brahypno.noonworld.Aspect;
 import org.brahypno.noonworld.Aspects;
+import org.brahypno.noonworld.DreamWay;
 import org.brahypno.noonworld.Noonworld;
 
-/** Only deliver the note. The bed interaction and dream progression belong to the sleep UI. */
+/** Learn the route on a subsequent night without starting a dream. */
 @Mod.EventBusSubscriber(modid = Noonworld.MODID)
 public final class LetterDelivery {
     private static final String KEY = "noonworld:letter_delivery";
@@ -42,9 +43,7 @@ public final class LetterDelivery {
             CompoundTag persistent = root.getCompound(Player.PERSISTED_NBT_TAG);
             CompoundTag progress = persistent.getCompound(KEY);
             if (progress.getBoolean("delivered")) {
-                if (holdsGuide(player.getMainHandItem(), player.getOffhandItem())) {
-                    // TODO 接入已有入梦系统：若尚未知晓林地道路，调用其学习接口。此处不传送、不切屏。
-                }
+                learnFromHands(player);
                 continue;
             }
             boolean deliver = finishNight(progress, player.getRandom().nextInt(100));
@@ -54,6 +53,12 @@ public final class LetterDelivery {
                 ItemStack letter = DreamLetter.write(player.getGameProfile().getName());
                 player.getInventory().placeItemBackInInventory(letter);
             }
+        }
+    }
+
+    static void learnFromHands(Player player) {
+        if (!DreamWay.WOOD.knownBy(player) && holdsGuide(player.getMainHandItem(), player.getOffhandItem())) {
+            DreamWay.learnWood(player);
         }
     }
 

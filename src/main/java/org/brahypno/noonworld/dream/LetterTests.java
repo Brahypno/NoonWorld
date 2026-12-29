@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import org.brahypno.noonworld.DreamWay;
 import org.brahypno.noonworld.Noonworld;
 
 import static org.brahypno.noonworld.dream.LetterDelivery.finishNight;
@@ -51,6 +52,22 @@ public final class LetterTests {
         var dark = new ItemStack(Items.TORCH);
         dark.getOrCreateTagElement("noonworld:aspects").putInt("lantern", 0);
         h.assertTrue(!LetterDelivery.holdsGuide(dark, empty), "use actual aspects");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void learning(GameTestHelper h) {
+        var player = h.makeMockPlayer();
+        LetterDelivery.learnFromHands(player);
+        h.assertTrue(!DreamWay.WOOD.knownBy(player), "empty hands keep the Wood locked");
+        var feather = new ItemStack(Items.FEATHER);
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, feather);
+        LetterDelivery.learnFromHands(player);
+        h.assertTrue(DreamWay.WOOD.knownBy(player) && feather.getCount() == 1, "learn without consuming");
+        var other = h.makeMockPlayer();
+        h.assertTrue(!DreamWay.WOOD.knownBy(other), "personal discovery");
+        other.getPersistentData().merge(player.getPersistentData().copy());
+        h.assertTrue(DreamWay.WOOD.knownBy(other), "discovery survives restore");
         h.succeed();
     }
 
