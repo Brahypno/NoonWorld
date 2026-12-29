@@ -103,6 +103,8 @@ public record BoundsData(PackOutput output) implements DataProvider {
     private CompletableFuture<?> mixins(CachedOutput cache) {
         var config = template("templates/noonworld.mixins.json");
         config.getAsJsonArray("mixins").add("WhiteFieldSun");
+        config.getAsJsonArray("mixins").add("UndeadSpawning");
+        config.getAsJsonArray("mixins").add("SpawnBudget");
         config.getAsJsonArray("mixins").add("PackInventory");
         config.getAsJsonArray("mixins").add("PackClicks");
         config.getAsJsonArray("client").add("WhiteFieldSky");
@@ -148,14 +150,6 @@ public record BoundsData(PackOutput output) implements DataProvider {
         effects.addProperty("sky_color", 0x939ba5);
         effects.addProperty("fog_color", 0xb6bec6);
         effects.addProperty("water_color", 0x477bb3);
-        // Double the requested pack size, preserving vanilla darkness, space and cap checks.
-        for (var entry : field.getAsJsonObject("spawners").getAsJsonArray("monster")) {
-            var spawn = entry.getAsJsonObject();
-            if (List.of("minecraft:zombie", "minecraft:skeleton").contains(spawn.get("type").getAsString())) {
-                for (var key : List.of("minCount", "maxCount"))
-                    spawn.addProperty(key, 2 * spawn.get(key).getAsInt());
-            }
-        }
         var vegetation = new JsonArray();
         vegetation.add("minecraft:ice_spike");
         vegetation.add("minecraft:ice_patch");

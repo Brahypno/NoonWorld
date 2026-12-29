@@ -74,14 +74,14 @@
     "monster": [
       {
         "type": "minecraft:zombie",
-        "maxCount": 6,
-        "minCount": 2,
+        "maxCount": 3,
+        "minCount": 1,
         "weight": 75
       },
       {
         "type": "minecraft:skeleton",
-        "maxCount": 6,
-        "minCount": 2,
+        "maxCount": 3,
+        "minCount": 1,
         "weight": 60
       },
       {
