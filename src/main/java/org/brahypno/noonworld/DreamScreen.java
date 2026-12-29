@@ -85,12 +85,13 @@ public final class DreamScreen extends Screen {
 
     @SubscribeEvent
     public static void sleep(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof InBedChatScreen bed) || Minecraft.getInstance().level == null
-                || Minecraft.getInstance().level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+        if (!(event.getScreen() instanceof InBedChatScreen bed)) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD
+                || !DreamWay.WOOD.knownBy(mc.player)) return;
         for (var child : bed.children()) {
             if (child instanceof Button wake && wake.getMessage().equals(Component.translatable("multiplayer.stopSleeping"))) {
                 event.addListener(Button.builder(text("dream"), button -> {
-                    var mc = Minecraft.getInstance();
                     if (mc.player == null || !mc.player.isSleeping()) return;
                     DreamTravel.send(DreamTravel.Action.BEGIN);
                     bed.onClose(); // Vanilla STOP_SLEEPING cancels the server's countdown too.
@@ -164,7 +165,8 @@ public final class DreamScreen extends Screen {
     }
 
     private boolean known(DreamWay route) {
-        return minecraft.player != null && minecraft.player.connection.levels().contains(route.dimension);
+        return minecraft.player != null && minecraft.player.connection.levels().contains(route.dimension)
+                && route.knownBy(minecraft.player);
     }
 
     private boolean available(DreamWay route) {
