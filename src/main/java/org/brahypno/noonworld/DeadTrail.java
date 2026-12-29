@@ -18,6 +18,7 @@ import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.brahypno.noonworld.bounds.UndeadSpawns;
 
 @Mod.EventBusSubscriber(modid=Noonworld.MODID)
 final class DeadTrail {
@@ -76,6 +77,7 @@ final class DeadTrail {
                     if (level.getDifficulty()==Difficulty.PEACEFUL || !Mob.checkMobSpawnRules(type,level,reason,pos,random))
                         return false;
                     if (reason!=MobSpawnType.NATURAL) return true;
+                    if (level instanceof ServerLevel server && UndeadSpawns.ignoresLight(server,type,pos)) return true;
                     // The Wood dimension fixes its monster light threshold at zero. Use the
                     // Overworld's 0..7 darkness roll here so moonlit paths remain eligible.
                     return level.getBrightness(LightLayer.BLOCK,pos)==0

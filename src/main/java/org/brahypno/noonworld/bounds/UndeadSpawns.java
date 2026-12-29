@@ -40,6 +40,8 @@ import org.brahypno.noonworld.Noonworld;
 public final class UndeadSpawns {
     private static final ResourceKey<Structure> COURT = ResourceKey.create(Registries.STRUCTURE,
             BoundsData.id("funerary_court"));
+    private static final ResourceKey<Structure> FORECOURT = ResourceKey.create(Registries.STRUCTURE,
+            BoundsData.id("white_forecourt"));
     private static final TagKey<EntityType<?>> BOSSES = tag("c:bosses");
     private static final List<TagKey<EntityType<?>>> UNDEAD = List.of(
             tag("minecraft:undead"), tag("forge:undead"), tag("c:undead"));
@@ -114,6 +116,11 @@ public final class UndeadSpawns {
         }
     }
 
+    public static boolean ignoresLight(ServerLevel level, EntityType<?> type, BlockPos pos) {
+        return level.dimension() == Bounds.LEVEL && TYPES.contains(type) && !boss(type)
+                && level.structureManager().getStructureWithPieceAt(pos, FORECOURT).isValid();
+    }
+
     // A mob normally summoned by another entity may have no registered
     // placement. Don't let it materialize in mid-air or in fluid.
     @SubscribeEvent
@@ -126,6 +133,7 @@ public final class UndeadSpawns {
         if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                 || !level.getFluidState(pos).isEmpty()
                 || mob.getType().getCategory() == MobCategory.MONSTER
+                        && !ignoresLight(level, mob.getType(), pos)
                         && !Monster.isDarkEnoughToSpawn(level, pos, level.random))
             event.setResult(Event.Result.DENY);
     }

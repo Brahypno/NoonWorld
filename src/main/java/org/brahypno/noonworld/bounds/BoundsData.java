@@ -104,6 +104,8 @@ public record BoundsData(PackOutput output) implements DataProvider {
         var config = template("templates/noonworld.mixins.json");
         config.getAsJsonArray("mixins").add("WhiteFieldSun");
         config.getAsJsonArray("mixins").add("UndeadSpawning");
+        config.getAsJsonArray("mixins").add("ForecourtLight");
+        config.getAsJsonArray("mixins").add("ForecourtPosition");
         config.getAsJsonArray("mixins").add("SpawnBudget");
         config.getAsJsonArray("mixins").add("PackInventory");
         config.getAsJsonArray("mixins").add("PackClicks");
